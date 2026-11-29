@@ -1,3 +1,9 @@
+## [1.53.2-dev.1](https://github.com/byehi98/okish-morphe-patches/compare/v1.53.1...v1.53.2-dev.1) (2026-11-29)
+
+### 🚀 Updated App Support
+
+* **vitamahjong:** Update Vita Mahjong to 3.49.0 ([6ac4aa0](https://github.com/byehi98/okish-morphe-patches/commit/6ac4aa0615b0c68acbe6d5d699b03b60609458c5))
+
 ## [1.53.1](https://github.com/byehi98/okish-morphe-patches/compare/v1.53.0...v1.53.1) (2026-11-27)
 
 ### 🐛 Bug Fixes
