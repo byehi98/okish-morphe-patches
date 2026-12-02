@@ -1,3 +1,9 @@
+## [1.53.2-dev.2](https://github.com/byehi98/okish-morphe-patches/compare/v1.53.2-dev.1...v1.53.2-dev.2) (2026-12-02)
+
+### 🚀 Updated App Support
+
+* **crashofcars:** Update Crash of Cars to 1.9.37 ([8321fae](https://github.com/byehi98/okish-morphe-patches/commit/8321faebfa08675f6b42fde71975c13def4f318b))
+
 ## [1.53.2-dev.1](https://github.com/byehi98/okish-morphe-patches/compare/v1.53.1...v1.53.2-dev.1) (2026-11-29)
 
 ### 🚀 Updated App Support
