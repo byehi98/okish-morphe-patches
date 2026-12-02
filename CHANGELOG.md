@@ -1,3 +1,9 @@
+## [1.53.2-dev.4](https://github.com/byehi98/okish-morphe-patches/compare/v1.53.2-dev.3...v1.53.2-dev.4) (2026-12-02)
+
+### 🚀 Updated App Support
+
+* **swampattack:** Update Swamp Attack to 4.9.1.0 ([f53a3bb](https://github.com/byehi98/okish-morphe-patches/commit/f53a3bb99353bc57c90a7bda9a3df83bd283459b))
+
 ## [1.53.2-dev.3](https://github.com/byehi98/okish-morphe-patches/compare/v1.53.2-dev.2...v1.53.2-dev.3) (2026-12-02)
 
 ### 🚀 Updated App Support
