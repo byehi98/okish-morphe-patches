@@ -8,13 +8,13 @@ object Constants {
     val COMPATIBILITY_SWAMP_ATTACK = Compatibility(
         name = "Swamp Attack",
         packageName = "com.outfit7.movingeye.swampattack",
-        // XAPK container (2-arch): base APK + config.arm64_v8a.apk +
-        // config.armeabi_v7a.apk. morphe-cli is fed the .xapk directly and resolves
-        // the bundle itself (see analysis/swamp-attack/apk/manifest.json).
-        apkFileType = ApkFileType.XAPK,
+        // APKM container (2-arch): base.apk + split_config.arm64_v8a.apk +
+        // split_config.armeabi_v7a.apk. morphe-cli is fed the .apkm directly and
+        // resolves the bundle itself (see analysis/swamp-attack/apk/manifest.json).
+        apkFileType = ApkFileType.APKM,
         appIconColor = 0x6D9B39,
         targets = listOf(
-            AppTarget(version = "4.9.0.0"),
+            AppTarget(version = "4.9.1.0"),
         ),
     )
 }
