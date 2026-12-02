@@ -35,7 +35,7 @@ object IsPremiumFingerprint : Fingerprint(
  * EngineEntitlementSyncPatch): the game normally only calls Main.setIsPremium /
  * Unlocks.setInAppPurchaseState after a completed purchase (notifyPurchase).
  *
- * Confirmed smali (line 106):
+ * Confirmed smali (1.28.2):
  *   .method private constructor <init>(Landroid/content/Context;)V
  *     .registers 4
  *
@@ -43,7 +43,7 @@ object IsPremiumFingerprint : Fingerprint(
  * flag which breaks exact flag matching.
  */
 object PurchaseManagerInitFingerprint : Fingerprint(
-    definingClass = "Ljs0;",
+    definingClass = "Lcom/miniclip/plagueinc/PurchaseManager;",
     name = "<init>",
     returnType = "V",
     parameters = listOf("Landroid/content/Context;")
@@ -104,20 +104,32 @@ object DailyLevelSelectShowOnboardingPopupFingerprint : Fingerprint(
  *   .method public BeginOutbreakPurchaseUx()V  .registers 2
  */
 /**
- * DailyLevelSelect.r0() — trial-claim popup display. Stubbed to auto-claim + goPlay.
+ * DailyLevelSelect.showTrialLevelUx() — trial-claim popup display. Stubbed to
+ * auto-claim + goPlay instead of showing the popup.
+ *
+ * Confirmed smali (1.28.2, DailyLevelSelect.smali:3274):
+ *   .method private showTrialLevelUx()V  (.registers 6)
+ *
+ * 1.28.2 no longer has the obfuscated `r0()` wrapper — showTrialLevelUx is
+ * called directly from onPlayButtonPressed().
  */
 object DailyLevelSelectTrialPopupFingerprint : Fingerprint(
     definingClass = "Lcom/miniclip/plagueinc/menu/DailyLevelSelect;",
-    name = "r0",
-    returnType = "V"
+    name = "showTrialLevelUx",
+    returnType = "V",
+    accessFlags = listOf(AccessFlags.PRIVATE)
 )
 
 /**
- * DailyLevelSelect.R(I) — on-show-page handler; contains the onboarding popup trigger.
+ * DailyLevelSelect.onShowPage(I) — on-show-page handler; contains the
+ * onboarding popup trigger.
+ *
+ * Confirmed smali (1.28.2, DailyLevelSelect.smali:4489):
+ *   invoke-static {}, Lcom/miniclip/plagueinc/jni/GameSetup;->getOnboardingTrialUXPopupSingleton()Z
  */
 object DailyLevelSelectOnShowPageFingerprint : Fingerprint(
     definingClass = "Lcom/miniclip/plagueinc/menu/DailyLevelSelect;",
-    name = "R",
+    name = "onShowPage",
     returnType = "V",
     parameters = listOf("I"),
     filters = listOf(
