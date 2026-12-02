@@ -1,3 +1,9 @@
+## [1.53.2-dev.5](https://github.com/byehi98/okish-morphe-patches/compare/v1.53.2-dev.4...v1.53.2-dev.5) (2026-12-02)
+
+### 🚀 Updated App Support
+
+* **intothedead:** Update Into the Dead to 2.9.6 ([f71fd23](https://github.com/byehi98/okish-morphe-patches/commit/f71fd239596e6682c8aa4009949bf00002c7a7ec))
+
 ## [1.53.2-dev.4](https://github.com/byehi98/okish-morphe-patches/compare/v1.53.2-dev.3...v1.53.2-dev.4) (2026-12-02)
 
 ### 🚀 Updated App Support

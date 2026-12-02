@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.53.2-dev.4",
+  "version": "1.53.2-dev.5",
   "patches": [
     {
       "name": "AD Instant Rewards",
@@ -38,12 +38,12 @@
           "packageName": "com.sidheinteractive.sif.DR",
           "name": "Into the Dead",
           "description": null,
-          "apkFileType": "XAPK",
+          "apkFileType": "APKM",
           "appIconColor": "#8B0000",
           "signatures": null,
           "targets": [
             {
-              "version": "2.9.5",
+              "version": "2.9.6",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -2106,12 +2106,12 @@
           "packageName": "com.sidheinteractive.sif.DR",
           "name": "Into the Dead",
           "description": null,
-          "apkFileType": "XAPK",
+          "apkFileType": "APKM",
           "appIconColor": "#8B0000",
           "signatures": null,
           "targets": [
             {
-              "version": "2.9.5",
+              "version": "2.9.6",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
