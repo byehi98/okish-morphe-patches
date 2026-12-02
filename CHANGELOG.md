@@ -1,3 +1,9 @@
+## [1.53.2-dev.3](https://github.com/byehi98/okish-morphe-patches/compare/v1.53.2-dev.2...v1.53.2-dev.3) (2026-12-02)
+
+### 🚀 Updated App Support
+
+* **plagueinc:** Update Plague Inc. to 1.28.2 ([b777fa1](https://github.com/byehi98/okish-morphe-patches/commit/b777fa1ff53a233e86e3e9896113bd3f72d47d62))
+
 ## [1.53.2-dev.2](https://github.com/byehi98/okish-morphe-patches/compare/v1.53.2-dev.1...v1.53.2-dev.2) (2026-12-02)
 
 ### 🚀 Updated App Support
