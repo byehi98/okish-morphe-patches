@@ -1,3 +1,9 @@
+## [1.53.2-dev.6](https://github.com/byehi98/okish-morphe-patches/compare/v1.53.2-dev.5...v1.53.2-dev.6) (2026-12-03)
+
+### 🚀 Updated App Support
+
+* **magicsort:** Update Magic Sort to 0.0.3580 ([e4c5790](https://github.com/byehi98/okish-morphe-patches/commit/e4c5790618aef7fc4fc275ef908fb8435d7a3e67))
+
 ## [1.53.2-dev.5](https://github.com/byehi98/okish-morphe-patches/compare/v1.53.2-dev.4...v1.53.2-dev.5) (2026-12-02)
 
 ### 🚀 Updated App Support
