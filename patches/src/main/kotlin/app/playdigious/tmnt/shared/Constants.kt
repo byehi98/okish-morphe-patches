@@ -19,12 +19,12 @@ object Constants {
     val COMPATIBILITY_TMNT = Compatibility(
         name = "TMNT: Shredder's Revenge",
         packageName = "com.playdigious.tmnt",
-        // 1.2.20 is distributed as APKM / XAPK / APKS bundles (base + arm64 + assets splits).
+        // 1.2.22 is distributed as an XAPK bundle (base + arm64_v8a + assetsfeature splits + gpdeku/PairIP split).
         // morphe-cli resolves each container itself; the downloaded bundle is passed directly.
-        apkFileType = ApkFileType.APKM,
+        apkFileType = ApkFileType.XAPK,
         appIconColor = 0x2E6B34,
         targets = listOf(
-            AppTarget(version = "1.2.20")
+            AppTarget(version = "1.2.22")
         )
     )
 }
