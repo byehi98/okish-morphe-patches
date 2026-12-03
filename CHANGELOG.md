@@ -1,3 +1,9 @@
+## [1.53.2-dev.7](https://github.com/byehi98/okish-morphe-patches/compare/v1.53.2-dev.6...v1.53.2-dev.7) (2026-12-03)
+
+### 🚀 Updated App Support
+
+* **tmnt:** Update TMNT: Shredder's Revenge to 1.2.22 ([fcd24bd](https://github.com/byehi98/okish-morphe-patches/commit/fcd24bd2e4dcfd6c77d8c027f057038a8bbdbbe1))
+
 ## [1.53.2-dev.6](https://github.com/byehi98/okish-morphe-patches/compare/v1.53.2-dev.5...v1.53.2-dev.6) (2026-12-03)
 
 ### 🚀 Updated App Support

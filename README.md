@@ -35,7 +35,7 @@ Direct URL:
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.53.2-dev.6](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.53.2-dev.6)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;172 patches total
+> **[v1.53.2-dev.7](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.53.2-dev.7)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;173 patches total
 <details>
 <summary>📦 Into the Dead 2&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
 <br>
@@ -184,6 +184,22 @@ Direct URL:
 |----------|----------------|-----------|
 | [Bypass PairIP signature & license check](#bypass-pairip-signature-license-check) | Neutralises the PairIP v2 signature gate (SignatureTamperedException) and the Play licence flow (service bind, signed-response validation, paywall and its delayed System.exit) so a re-signed Brotato build launches. Required for every other Brotato patch. |  |
 | [Free IAP](#free-iap) | Every real-money shop, mall and DLC tile is granted locally the moment you tap it — no Play billing, no payment screen, no charge. Repeat purchases of the same tile keep working. Client-side only. |  |
+
+</details>
+
+<details>
+<summary>📦 TMNT: Shredder's Revenge&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
+<br>
+
+**🎯 Supported versions:**
+
+| 1.2.22 |
+| :---: |
+
+| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
+|----------|----------------|-----------|
+| [Bypass PairIP signature & license check](#bypass-pairip-signature-license-check) | Neutralises the PairIP v2 signature gate (SignatureTamperedException) and the Play licence flow (service bind, signed-response validation, paywall and its delayed System.exit), restores the obfuscated string vault and defuses the virtualised broadcast receivers so a re-signed TMNT build launches. Required for every other TMNT patch. |  |
+| [Full Game Unlock](#full-game-unlock) | Unlocks the full game, arcade, survival, custom game and DLC characters by faking Google Play purchase query results. |  |
 
 </details>
 
@@ -634,21 +650,6 @@ Direct URL:
 |----------|----------------|-----------|
 | [FreeJobAlert Ad Removal](#freejobalert-ad-removal) | Removes all Google AdMob ads (banner, interstitial, rewarded, app open, native). |  |
 | [FreeJobAlert License Bypass](#freejobalert-license-bypass) | Bypasses the Pairip Play Store installation check so the app launches normally. |  |
-
-</details>
-
-<details>
-<summary>📦 TMNT: Shredder's Revenge&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
-<br>
-
-**🎯 Supported versions:**
-
-| 1.2.20 |
-| :---: |
-
-| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
-|----------|----------------|-----------|
-| [Full Game Unlock](#full-game-unlock) | Unlocks the full game, arcade, survival, custom game and DLC characters by faking Google Play purchase query results. |  |
 
 </details>
 
