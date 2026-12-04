@@ -1,3 +1,9 @@
+## [1.54.0-dev.1](https://github.com/byehi98/okish-morphe-patches/compare/v1.53.2-dev.8...v1.54.0-dev.1) (2026-12-04)
+
+### ✨ New Features
+
+* **shadowfight2:** Shadow Fight 2 app support and patches ([e83bdbe](https://github.com/byehi98/okish-morphe-patches/commit/e83bdbefaf7eb7796e7aca07443fa17cad54be84))
+
 ## [1.53.2-dev.8](https://github.com/byehi98/okish-morphe-patches/compare/v1.53.2-dev.7...v1.53.2-dev.8) (2026-12-04)
 
 ### 🚀 Updated App Support
