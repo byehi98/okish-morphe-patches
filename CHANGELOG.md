@@ -1,3 +1,9 @@
+## [1.53.2-dev.8](https://github.com/byehi98/okish-morphe-patches/compare/v1.53.2-dev.7...v1.53.2-dev.8) (2026-12-04)
+
+### 🚀 Updated App Support
+
+* **fancypants:** Update Fancy Pants to 1.0.51 ([e23cdc3](https://github.com/byehi98/okish-morphe-patches/commit/e23cdc332e2e20b4380ef71ad0199f9dfbbaacc6))
+
 ## [1.53.2-dev.7](https://github.com/byehi98/okish-morphe-patches/compare/v1.53.2-dev.6...v1.53.2-dev.7) (2026-12-03)
 
 ### 🚀 Updated App Support
