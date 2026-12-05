@@ -1,0 +1,325 @@
+package app.swiftbackup.patches.encryption
+
+import app.morphe.patcher.extensions.InstructionExtensions.instructions
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.util.getReference
+import app.swiftbackup.patches.shared.Constants.COMPATIBILITY_SWIFTBACKUP
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.Instruction
+import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
+
+private const val SBA_PASSWORD_WRAPPER = "Lm97;"
+private const val SBA_NO_ENCRYPTION = "Ln97;->f:Ln97;"
+private const val LOCAL_METADATA = "Lorg/swiftapps/swiftbackup/model/app/LocalMetadata;"
+private const val LAZY_DELEGATE = "Lk68;"
+private const val PASSWORD_HELPER = "Lr66;"
+private const val SBA_APP_DATA_META =
+    "Lorg/swiftapps/swiftbackup/apptasks/sba/SbaAppDataRootRequestBuilder\$SbaAppDataArchiveMetadata;"
+private const val FOLDER_BACKUP = "Llp3;"
+private const val FOLDER_CREATOR = "Lwp3;"
+private const val BACKUP_PLAN = "Lll0;"
+private const val LONG_BOX = "Lxq6;"
+
+/**
+ * Lets Swift Backup write unencrypted SBA archives across App Data (.dat), External Data (.extdat),
+ * Media (.med), Call Logs (.cls), Messages (.msg), and Folders (local and cloud) while keeping
+ * restore support intact for both plain and previously encrypted archives.
+ */
+@Suppress("unused")
+val swiftBackupUnencryptedBackupsPatch = bytecodePatch(
+    name = "Swift Backup Unencrypted Backups",
+    description = "Writes unencrypted backups for app data, media, messages, call logs, and folders (local and cloud) while keeping restore support for both encrypted and unencrypted archives.",
+    default = false
+) {
+    compatibleWith(COMPATIBILITY_SWIFTBACKUP)
+
+    execute {
+        patchAppBackupExecution(AppBackupTaskExecuteFingerprint.method)
+        patchAppBackupPlan(AppBackupTaskPlanFingerprint.method)
+        patchSbaAppDataMetadata(SbaAppDataMetadataFingerprint.method)
+        patchEmptyCharArrayCall(CallsBackupTaskFingerprint.method, "g", "calls")
+        patchEmptyCharArrayCall(MessagesBackupTaskFingerprint.method, "h", "messages")
+        patchFolderArchiveCreator(FolderArchiveCreatorFingerprint.method)
+        println("SwiftBackup: enabled unencrypted backups for apps, calls, messages, and folders")
+    }
+}
+
+private fun patchAppBackupExecution(method: MutableMethod) {
+    val insns = method.instructions.toList()
+
+    // 1. Replace all three AEGIS-256 password wrappers (new m97(...)) with n97.f (no encryption).
+    val m97Ranges = mutableListOf<IntRange>()
+    var replacedWrappers = 0
+    for (i in insns.indices) {
+        val ins = insns[i]
+        if (ins.opcode != Opcode.NEW_INSTANCE) continue
+        if (ins.getReference<TypeReference>()?.type != SBA_PASSWORD_WRAPPER) continue
+
+        val initIdx = ((i + 1) until minOf(i + 12, insns.size)).firstOrNull { j ->
+            insns[j].opcode == Opcode.INVOKE_DIRECT &&
+                insns[j].getReference<MethodReference>()?.let {
+                    it.definingClass == SBA_PASSWORD_WRAPPER && it.name == "<init>"
+                } == true
+        } ?: throw PatchException("Missing m97.<init> after new-instance at index $i")
+
+        val destReg = (ins as OneRegisterInstruction).registerA
+        method.replaceInstruction(i, "sget-object v$destReg, $SBA_NO_ENCRYPTION")
+        for (k in (i + 1)..initIdx) {
+            method.replaceInstruction(k, "nop")
+        }
+        m97Ranges.add(i..initIdx)
+        replacedWrappers++
+    }
+    if (replacedWrappers != 3) {
+        throw PatchException("Expected 3 m97 encryption wrappers in om.a, found $replacedWrappers")
+    }
+
+    // 2. Skip om.o password derivation before the Data block (Data calls Arrays.fill(v14) later, so
+    // replace the pre-try Arrays.copyOf([CI)[C with an empty char[0] instead of null).
+    var clearedDataCopy = 0
+    for (i in 4 until insns.size - 1) {
+        if (m97Ranges.any { i in it }) continue
+        val ins = insns[i]
+        if (ins.opcode != Opcode.INVOKE_STATIC) continue
+        val ref = ins.getReference<MethodReference>() ?: continue
+        if (ref.definingClass != "Ljava/util/Arrays;" || ref.name != "copyOf" ||
+            ref.returnType != "[C"
+        ) continue
+
+        val getValIdx = i - 4
+        val moveTmpIdx = i - 3
+        val checkCastIdx = i - 2
+        val lenIdx = i - 1
+        val moveDestIdx = i + 1
+
+        if (!insns[getValIdx].isLazyGetValue() ||
+            insns[moveTmpIdx].opcode != Opcode.MOVE_RESULT_OBJECT ||
+            insns[checkCastIdx].opcode != Opcode.CHECK_CAST ||
+            insns[lenIdx].opcode != Opcode.ARRAY_LENGTH ||
+            insns[moveDestIdx].opcode != Opcode.MOVE_RESULT_OBJECT
+        ) {
+            throw PatchException("Unexpected Data password copy sequence around index $i")
+        }
+
+        val tempReg = (insns[moveTmpIdx] as OneRegisterInstruction).registerA
+        val destReg = (insns[moveDestIdx] as OneRegisterInstruction).registerA
+        if (tempReg >= 16 || destReg >= 16) {
+            throw PatchException("Data password copy registers exceed 4-bit limit: v$tempReg, v$destReg")
+        }
+
+        method.replaceInstruction(getValIdx, "const/4 v$tempReg, 0x0")
+        method.replaceInstruction(moveTmpIdx, "new-array v$destReg, v$tempReg, [C")
+        for (k in checkCastIdx..moveDestIdx) {
+            method.replaceInstruction(k, "nop")
+        }
+        clearedDataCopy++
+    }
+    if (clearedDataCopy != 1) {
+        throw PatchException("Expected 1 Data password copy sequence in om.a, found $clearedDataCopy")
+    }
+
+    // 3. Record unencrypted metadata in LocalMetadata.update(Data|ExtData|Media)Details so local,
+    // cloud-synced metadata, UI labels, and incremental checks see (FALSE, null, null).
+    val metadataMethods = setOf("updateDataDetails", "updateExtDataDetails", "updateMediaDetails")
+    var updatedMetadataCalls = 0
+    for (i in insns.indices) {
+        val ins = insns[i]
+        if (ins.opcode != Opcode.INVOKE_VIRTUAL_RANGE) continue
+        val ref = ins.getReference<MethodReference>() ?: continue
+        if (ref.definingClass != LOCAL_METADATA || ref.name !in metadataMethods) continue
+
+        val startReg = (ins as RegisterRangeInstruction).startRegister
+        val encryptedReg = startReg + 3
+        val methodReg = startReg + 4
+        val hashReg = startReg + 5
+        val searchStart = (i - 20).coerceAtLeast(0)
+
+        var patchedFlag = false
+        var patchedMethod = false
+        var patchedHash = false
+
+        for (j in i - 1 downTo searchStart) {
+            val prev = insns[j]
+            if (!patchedFlag && prev.opcode == Opcode.SGET_OBJECT &&
+                (prev as OneRegisterInstruction).registerA == encryptedReg &&
+                prev.getReference<FieldReference>()?.let {
+                    it.definingClass == "Ljava/lang/Boolean;" && it.name == "TRUE"
+                } == true
+            ) {
+                method.replaceInstruction(
+                    j,
+                    "sget-object v$encryptedReg, Ljava/lang/Boolean;->FALSE:Ljava/lang/Boolean;"
+                )
+                patchedFlag = true
+            } else if (!patchedMethod && prev.opcode == Opcode.CONST_STRING &&
+                (prev as OneRegisterInstruction).registerA == methodReg
+            ) {
+                method.replaceInstruction(j, "const/16 v$methodReg, 0x0")
+                patchedMethod = true
+            } else if (!patchedHash && prev.opcode == Opcode.CHECK_CAST &&
+                (prev as OneRegisterInstruction).registerA == hashReg
+            ) {
+                val getValIdx = ((j - 1) downTo searchStart).firstOrNull { k ->
+                    insns[k].isLazyGetValue()
+                } ?: throw PatchException("Missing Lk68.getValue before ${ref.name} at $i")
+                for (k in getValIdx until j) {
+                    method.replaceInstruction(k, "nop")
+                }
+                method.replaceInstruction(j, "const/16 v$hashReg, 0x0")
+                patchedHash = true
+            }
+        }
+
+        if (!patchedFlag || !patchedMethod || !patchedHash) {
+            throw PatchException(
+                "Incomplete metadata rewrite for ${ref.name} at $i " +
+                    "(flag=$patchedFlag method=$patchedMethod hash=$patchedHash)"
+            )
+        }
+        updatedMetadataCalls++
+    }
+    if (updatedMetadataCalls != 3) {
+        throw PatchException("Expected 3 LocalMetadata update calls in om.a, found $updatedMetadataCalls")
+    }
+}
+
+private fun patchAppBackupPlan(method: MutableMethod) {
+    val insns = method.instructions.toList()
+    val planInitIdx = insns.indexOfFirst { ins ->
+        ins.opcode == Opcode.INVOKE_DIRECT_RANGE &&
+            ins.getReference<MethodReference>()?.let {
+                it.definingClass == BACKUP_PLAN && it.name == "<init>"
+            } == true
+    }
+    if (planInitIdx < 0) {
+        throw PatchException("Missing ll0.<init> in om.h")
+    }
+
+    val startReg = (insns[planInitIdx] as RegisterRangeInstruction).startRegister
+    val hashReg = startReg + 4 // ll0.<init>(uz, fc3, Z, String passwordHash, mm, yj, Z)
+    val igetIdx = ((planInitIdx - 1) downTo 0).firstOrNull { i ->
+        insns[i].opcode == Opcode.IGET_OBJECT &&
+            insns[i].getReference<FieldReference>()?.let {
+                it.definingClass == "Lom;" && it.name == "p" && it.type == LAZY_DELEGATE
+            } == true
+    } ?: throw PatchException("Missing om.p lookup in om.h")
+
+    val checkCastIdx = ((igetIdx + 1) until planInitIdx).firstOrNull { i ->
+        insns[i].opcode == Opcode.CHECK_CAST &&
+            (insns[i] as OneRegisterInstruction).registerA == hashReg
+    } ?: throw PatchException("Missing String check-cast for om.p in om.h")
+
+    if (!insns[igetIdx + 1].isLazyGetValue()) {
+        throw PatchException("Expected Lk68.getValue after om.p in om.h")
+    }
+    for (k in igetIdx until checkCastIdx) {
+        method.replaceInstruction(k, "nop")
+    }
+    method.replaceInstruction(checkCastIdx, "const/16 v$hashReg, 0x0")
+}
+
+private fun patchSbaAppDataMetadata(method: MutableMethod) {
+    val insns = method.instructions
+    val initIdx = insns.indexOfFirst { ins ->
+        ins.opcode == Opcode.INVOKE_DIRECT_RANGE &&
+            ins.getReference<MethodReference>()?.let {
+                it.definingClass == SBA_APP_DATA_META && it.name == "<init>"
+            } == true
+    }
+    if (initIdx < 0) {
+        throw PatchException("Missing SbaAppDataArchiveMetadata.<init>")
+    }
+
+    val startReg = (insns[initIdx] as RegisterRangeInstruction).startRegister
+    val encryptedReg = startReg + 10 // (this, kind, version, pkg, appId, verName, verCode, cache, de, comp, encrypted, ...)
+    val loadIdx = ((initIdx - 1) downTo 0).firstOrNull { i ->
+        val ins = insns[i]
+        ins is OneRegisterInstruction && ins !is TwoRegisterInstruction && ins.registerA == encryptedReg
+    } ?: throw PatchException("Missing encrypted boolean load before SbaAppDataArchiveMetadata.<init>")
+
+    val loadIns = insns[loadIdx]
+    if (loadIns !is NarrowLiteralInstruction || loadIns.narrowLiteral != 1) {
+        throw PatchException("Unexpected encrypted constant ${loadIns.opcode} at $loadIdx")
+    }
+    method.replaceInstruction(loadIdx, "const/16 v$encryptedReg, 0x0")
+}
+
+private fun patchEmptyCharArrayCall(
+    method: MutableMethod,
+    passwordHelperMethod: String,
+    label: String
+) {
+    val insns = method.instructions
+    val callIdx = insns.indexOfFirst { ins ->
+        ins.opcode == Opcode.INVOKE_STATIC &&
+            ins.getReference<MethodReference>()?.let {
+                it.definingClass == PASSWORD_HELPER &&
+                    it.name == passwordHelperMethod &&
+                    it.returnType == "[C"
+            } == true
+    }
+    if (callIdx < 0) {
+        throw PatchException("Missing r66.$passwordHelperMethod call for $label")
+    }
+    if (callIdx + 1 >= insns.size || insns[callIdx + 1].opcode != Opcode.MOVE_RESULT_OBJECT) {
+        throw PatchException("Missing move-result-object after r66.$passwordHelperMethod for $label")
+    }
+
+    val destReg = (insns[callIdx + 1] as OneRegisterInstruction).registerA
+    if (destReg >= 16) {
+        throw PatchException("$label password register v$destReg exceeds 4-bit new-array limit")
+    }
+    method.replaceInstruction(callIdx, "const/4 v$destReg, 0x0")
+    method.replaceInstruction(callIdx + 1, "new-array v$destReg, v$destReg, [C")
+}
+
+private fun patchFolderArchiveCreator(method: MutableMethod) {
+    val insns = method.instructions
+    val startIdx = (0 until insns.size - 1).firstOrNull { i ->
+        insns[i].opcode == Opcode.IGET_OBJECT &&
+            insns[i].getReference<FieldReference>()?.let {
+                it.definingClass == FOLDER_CREATOR && it.type == FOLDER_BACKUP
+            } == true &&
+            insns[i + 1].opcode == Opcode.IGET_OBJECT &&
+            insns[i + 1].getReference<FieldReference>()?.let {
+                it.definingClass == FOLDER_BACKUP && it.name == "i" && it.type == LAZY_DELEGATE
+            } == true
+    } ?: throw PatchException("Missing FolderBackup.i lookup in wp3.f")
+
+    val xq6Idx = ((startIdx + 2) until insns.size).firstOrNull { i ->
+        insns[i].opcode == Opcode.NEW_INSTANCE &&
+            insns[i].getReference<TypeReference>()?.type == LONG_BOX
+    } ?: throw PatchException("Missing xq6 allocation after FolderBackup.i in wp3.f")
+
+    val movePasswordIdx = xq6Idx - 1
+    val moveIns = insns[movePasswordIdx]
+    if (moveIns.opcode !in setOf(
+            Opcode.MOVE_OBJECT,
+            Opcode.MOVE_OBJECT_FROM16,
+            Opcode.MOVE_OBJECT_16
+        )
+    ) {
+        throw PatchException("Expected move-object before xq6 in wp3.f, found ${moveIns.opcode}")
+    }
+
+    val passwordReg = (moveIns as TwoRegisterInstruction).registerA
+    method.replaceInstruction(startIdx, "const/16 v$passwordReg, 0x0")
+    for (k in (startIdx + 1)..movePasswordIdx) {
+        method.replaceInstruction(k, "nop")
+    }
+}
+
+private fun Instruction.isLazyGetValue(): Boolean =
+    (opcode == Opcode.INVOKE_VIRTUAL || opcode == Opcode.INVOKE_VIRTUAL_RANGE) &&
+        getReference<MethodReference>()?.let {
+            it.definingClass == LAZY_DELEGATE && it.name == "getValue"
+        } == true
