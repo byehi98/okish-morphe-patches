@@ -1,3 +1,9 @@
+## [1.54.0-dev.2](https://github.com/byehi98/okish-morphe-patches/compare/v1.54.0-dev.1...v1.54.0-dev.2) (2026-12-05)
+
+### 🚀 Updated App Support
+
+* **smashit:** Update Smash Hit to 1.5.15 and APKM ([22c7bee](https://github.com/byehi98/okish-morphe-patches/commit/22c7bee2f3bceacc492d79e42d50410a29f96685))
+
 ## [1.54.0-dev.1](https://github.com/byehi98/okish-morphe-patches/compare/v1.53.2-dev.8...v1.54.0-dev.1) (2026-12-04)
 
 ### ✨ New Features

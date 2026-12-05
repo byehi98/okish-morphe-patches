@@ -35,7 +35,7 @@ Direct URL:
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.54.0-dev.1](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.54.0-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;178 patches total
+> **[v1.54.0-dev.2](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.54.0-dev.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;178 patches total
 <details>
 <summary>📦 Into the Dead 2&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
 <br>
@@ -964,7 +964,7 @@ Direct URL:
 
 **🎯 Supported versions:**
 
-| 1.5.14 |
+| 1.5.15 |
 | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
