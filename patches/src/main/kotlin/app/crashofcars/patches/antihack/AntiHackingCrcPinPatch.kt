@@ -9,11 +9,17 @@ import app.morphe.patcher.patch.bytecodePatch
 /**
  * The class-definition CRC that `libil2cpp.so` was built against.
  *
- * Read straight off the device log
- * (`analysis/com.notdoppler.crashofcars/notes/deployment-waydroid.md`):
- * `Expected class definition crc 478359669`, and `478359669 == 0x1C833075`.
+ * Read straight off the device log on 1.9.37:
+ * `Expected class definition crc 3836798176`, and `3836798176 == 0xE4B0E4E0`.
+ * Independently confirmed as the CRC32 of the stock `classes.dex` entry inside
+ * the unpatched 1.9.37 APK.
+ *
+ * (1.9.34 pinned `478359669 == 0x1C833075`; Not Doppler rebuilds `libil2cpp.so`
+ * every release, so this value must be re-read from the log on each version bump
+ * — a stale pin trips the check and the game answers with
+ * *"Please download the game from Google Play"*.)
  */
-private const val EXPECTED_CLASS_DEFINITION_CRC = 478359669L // 0x1C833075
+private const val EXPECTED_CLASS_DEFINITION_CRC = 3836798176L // 0xE4B0E4E0
 
 /**
  * Crash of Cars — Anti-hacking CRC pin (`com.notdoppler.CRCTool`)
@@ -29,7 +35,7 @@ private const val EXPECTED_CLASS_DEFINITION_CRC = 478359669L // 0x1C833075
  *
  * ```
  * E Unity: Anti-hacking check failed, CRC not match.
- * E Unity: Expected class definition crc 478359669, actual value 958176894.
+ * E Unity: Expected class definition crc 3836798176, actual value 478359669.
  *          AntiHackingCheck:get_HasCodeBeenModified()
  *          com.notdoppler.utils.AntiHackingUtils:TestIsGenuine()
  *          com.notdoppler.crashofcars.<Start>d__19:MoveNext()

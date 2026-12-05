@@ -48,8 +48,8 @@ internal class NativeAnchor(
 /**
  * The per-ABI native edits for one patch, keyed by the split's ABI directory name.
  *
- * 0.0.3536 ships two `libil2cpp.so` builds — arm64-v8a 95,938,872 B and
- * armeabi-v7a 86,299,136 B (0.0.3497: 95,840,400 B / 86,299,048 B).
+ * 0.0.3580 ships two `libil2cpp.so` builds — arm64-v8a 95,962,192 B and
+ * armeabi-v7a 86,466,448 B (0.0.3536: 95,938,872 B / 86,299,136 B).
  * The two ABIs share the IL2CPP metadata but are separate compilations: identical
  * C# produces different instructions, different function ordering and therefore
  * different RVAs. Each ABI consequently needs its own [NativeAnchor] list — there
@@ -83,8 +83,8 @@ private const val SCAN_CHUNK = 1 shl 20
  * Magic Sort is Unity **2021.3.57f2** with the **IL2CPP** scripting backend. Every
  * piece of game logic — the ad pipeline, the IAP grant funnel, the local
  * entitlement getters — is C# compiled to native code inside `lib/<abi>/libil2cpp.so`
- * (95,938,872 B arm64-v8a / 86,299,136 B armeabi-v7a on 0.0.3536;
- * 95,840,400 B / 86,299,048 B on 0.0.3497).
+ * (95,962,192 B arm64-v8a / 86,466,448 B armeabi-v7a on 0.0.3580;
+ * 95,938,872 B / 86,299,136 B on 0.0.3536).
  * There is no
  * meaningful smali to fingerprint for those behaviours and no DEX-side hook that can
  * change what `InAppPurchaseHistoryService.HasNoAds()` *returns*.
@@ -100,19 +100,19 @@ private const val SCAN_CHUNK = 1 shl 20
  * ============================================================================
  * RVA == FILE OFFSET IN THIS APP (do not "fix" this to rva - 0x4000)
  * ============================================================================
- * `readelf -lW libil2cpp.so` on the 0.0.3536 arm64 lib (and on both 0.0.3497 libs):
+ * `readelf -lW libil2cpp.so` on the 0.0.3580 arm64 lib (and on the 0.0.3536 libs):
  * ```
+ * 0.0.3580 arm64-v8a: LOAD off 0x000000  vaddr 0x0          filesz 0x54230a0  R E
+ *                     LOAD off 0x5424fb0 vaddr 0x5428fb0    filesz 0x75eb98   RW  <-- delta -0x4000
  * 0.0.3536 arm64-v8a: LOAD off 0x000000  vaddr 0x0          filesz 0x541eab0  R E
  *                     LOAD off 0x5422460 vaddr 0x5426460    filesz 0x75bbd0   RW  <-- delta -0x4000
- * 0.0.3497 arm64-v8a: LOAD off 0x000000   vaddr 0x000000000   filesz 0x5407a14  R E
- *                     LOAD off 0x540a4b0  vaddr 0x000000540e4b0 filesz 0x75bad8   RW  <-- delta -0x4000
- * 0.0.3497 armeabi-v7a: LOAD off 0x000000   vaddr 0x00000000    filesz 0x4e9b655  R E
- *                     LOAD off 0x4e9e4c8  vaddr 0x000004ea24c8 filesz 0x3ae5b0  RW   <-- delta -0x4000
+ * 0.0.3580 armeabi-v7a: LOAD off 0x000000   vaddr 0x00000000    filesz 0x4ec1d25  R E
+ *                     LOAD off 0x4ec5a48  vaddr 0x04ec9a48  filesz 0x3afe18   RW   <-- delta -0x4000
  * ```
  * The **first** PT_LOAD — the one holding `.text`, `.plt` and `il2cpp` — has
  * `p_offset == p_vaddr == 0x0` on **every** build (`p_align 0x4000`, and the
  * executable segment is the first one). Every anchor in this patch set is below
- * `0x541eab0` (`0x5407a14` on 0.0.3497), so `fileOffset == rva` exactly. This is the opposite of Head
+ * `0x54230a0` (`0x4ec1d25` on armeabi-v7a), so `fileOffset == rva` exactly. This is the opposite of Head
  * Basketball, whose *executable* LOAD sits at `off 0x15048f4 / vaddr 0x15088f4`
  * (there the executable segment is the second header and every address is 0x4000
  * lower on disk). The second LOAD here does have a `-0x4000` delta, but nothing we

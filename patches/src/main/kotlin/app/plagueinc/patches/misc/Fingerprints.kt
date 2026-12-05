@@ -65,14 +65,16 @@ object HttpManagerGetClientFingerprint : app.morphe.patcher.Fingerprint(
  * PlagueApplication.onCreate() — app entry point. Used as an injection
  * anchor for the helper-method call (no registers needed).
  *
- * Confirmed smali (com/miniclip/plagueinc/PlagueApplication.smali):
+ * Confirmed smali (1.28.2, PlagueApplication.smali:31):
  *   .method public onCreate()V  (.registers 2)
+ *
+ * NOTE: no FINAL flag here — 1.28.2 ships onCreate as plain `public`.
  */
 object PlagueApplicationOnCreateFingerprint : app.morphe.patcher.Fingerprint(
     definingClass = "Lcom/miniclip/plagueinc/PlagueApplication;",
     name = "onCreate",
     returnType = "V",
-    accessFlags = listOf(com.android.tools.smali.dexlib2.AccessFlags.PUBLIC, com.android.tools.smali.dexlib2.AccessFlags.FINAL)
+    accessFlags = listOf(com.android.tools.smali.dexlib2.AccessFlags.PUBLIC)
 )
 
 /** Shared filter pair tail: move-result immediately after the isPremium call. */
