@@ -35,7 +35,7 @@ Direct URL:
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.54.0-dev.2](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.54.0-dev.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;178 patches total
+> **[v1.54.0-dev.3](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.54.0-dev.3)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;181 patches total
 <details>
 <summary>📦 Into the Dead 2&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
 <br>
@@ -316,6 +316,25 @@ Direct URL:
 | [Earn to Die 2 Free IAP](#earn-to-die-2-free-iap) | Intercepts all in-app purchases and calls the native on_purchase(String[], String) grant directly, unlocking paid content (cash doubler) for free without Play Billing. |  |
 | [Earn to Die 2 No Ads + Instant Rewards](#earn-to-die-2-no-ads-instant-rewards) | Removes interstitial and rewarded ads, and grants rewarded-video rewards instantly by firing the native callbacks. |  |
 | [Earn to Die 2 Remove Google Play Check](#earn-to-die-2-remove-google-play-check) | Bypasses the native Google Play distribution checks (installer package + signing signature) so the app runs when sideloaded. |  |
+
+</details>
+
+<details>
+<summary>📦 Vector&nbsp;&nbsp;•&nbsp;&nbsp;5 patches</summary>
+<br>
+
+**🎯 Supported versions:**
+
+| 3.1.0 |
+| :---: |
+
+| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
+|----------|----------------|-----------|
+| [Enable cheats panel](#enable-cheats-panel) | Enables the cheats/developer panel that ships inside the game (Settings → CHEATS or the backquote key): FULL toggle, heroes, trails, levels, skins and locations, plus run/VFX/payments/popups/debug sections. |  |
+| [Extract native libs (emulator)](#extract-native-libs-emulator) | Sets android:extractNativeLibs=true so the ARM-only build can run on x86_64 emulators/Waydroid with libhoudini. Not required on real ARM devices. |  |
+| [Remove ads](#remove-ads) | Disables interstitial and rewarded ad requests in assets/www/level.js. Rewarded-ad rewards (crate ad, ad hero, double coins) become unavailable as a consequence. The FULL edition patch already removes ads by itself. |  |
+| [Unlock FULL edition](#unlock-full-edition) | Unlocks the FULL edition by enabling the client-side "premiumBonus" feature flag: FULL skins, trails and heroes, the FULL badge, 2x race/star coins, and ads disabled. No purchase or server check is involved. |  |
+| [Unlock all heroes](#unlock-all-heroes) | Marks every hero in the shipped roster as owned by setting window.VECTOR_ALL_HEROES before the game boots. Hero trails and skins are entitlements and need the FULL edition patch. |  |
 
 </details>
 
@@ -1103,22 +1122,6 @@ Direct URL:
 |----------|----------------|-----------|
 | [Unlimited Cash](#unlimited-cash) | Cash reads as 2,147,483,647 everywhere and cash purchases never deduct it. The game's OBB data file (462.6 MiB main.20251202.com.naturalmotion.csrracing.obb) must still be installed for the game to boot. |  |
 | [Unlimited Gold](#unlimited-gold) | Gold reads as 268,435,455 everywhere and gold purchases never deduct it. The game's OBB data file (462.6 MiB main.20251202.com.naturalmotion.csrracing.obb) must still be installed for the game to boot. |  |
-
-</details>
-
-<details>
-<summary>📦 Vector&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
-<br>
-
-**🎯 Supported versions:**
-
-| 2.10.2 |
-| :---: |
-
-| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
-|----------|----------------|-----------|
-| [Vector Ad Spoof](#vector-ad-spoof) | Spoofs rewarded ad callbacks to grant coins/rewards without showing ads. |  |
-| [Vector Money Mod](#vector-money-mod) | Spending money increases your balance instead of decreasing it (native libil2cpp.so patch). |  |
 
 </details>
 

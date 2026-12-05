@@ -1,3 +1,9 @@
+## [1.54.0-dev.3](https://github.com/byehi98/okish-morphe-patches/compare/v1.54.0-dev.2...v1.54.0-dev.3) (2026-12-05)
+
+### ✨ New Features
+
+* **vector:** Update Vector to 3.1.0 and APKS, and multiple new patches. ([78946ca](https://github.com/byehi98/okish-morphe-patches/commit/78946cac733b47d0ecd23756bd0bd617208896f7))
+
 ## [1.54.0-dev.2](https://github.com/byehi98/okish-morphe-patches/compare/v1.54.0-dev.1...v1.54.0-dev.2) (2026-12-05)
 
 ### 🚀 Updated App Support
