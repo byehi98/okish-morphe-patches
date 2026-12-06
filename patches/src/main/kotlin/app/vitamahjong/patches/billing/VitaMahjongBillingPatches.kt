@@ -86,7 +86,7 @@ private val RESTORE_BODY = """
 
 /**
  * Vita Mahjong — Restore Purchases
- * (`com.vitastudio.mahjong` 3.49.0, XAPK).
+ * (`com.vitastudio.mahjong` 3.50.1, XAPK).
  *
  * ## What is forced
  *

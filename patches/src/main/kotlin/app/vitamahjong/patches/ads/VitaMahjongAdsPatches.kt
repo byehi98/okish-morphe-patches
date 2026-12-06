@@ -170,7 +170,7 @@ private fun replaceWholeBody(
 
 /**
  * Vita Mahjong — Remove Ads
- * (`com.vitastudio.mahjong` 3.49.0, XAPK).
+ * (`com.vitastudio.mahjong` 3.50.1, XAPK).
  *
  * One toggle covering every ad surface, with **whole-method replacement** and
  * **no helper methods**:
