@@ -35,7 +35,7 @@ Direct URL:
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.54.0](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.54.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;182 patches total
+> **[v1.55.0-dev.1](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.55.0-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;183 patches total
 <details>
 <summary>📦 Into the Dead 2&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
 <br>
@@ -927,7 +927,7 @@ Direct URL:
 </details>
 
 <details>
-<summary>📦 Shadow Fight 2&nbsp;&nbsp;•&nbsp;&nbsp;5 patches</summary>
+<summary>📦 Shadow Fight 2&nbsp;&nbsp;•&nbsp;&nbsp;6 patches</summary>
 <br>
 
 **🎯 Supported versions:**
@@ -939,6 +939,7 @@ Direct URL:
 |----------|----------------|-----------|
 | [Remove Ads](#remove-ads) | Stops interstitials from ever being registered, so none can be shown (native libil2cpp.so, arm64-v8a + armeabi-v7a). Rewarded ads stay registered for in-game rewards; this build has no banner ad type to remove. |  |
 | [Shadow Fight 2 Anti-Tamper](#shadow-fight-2-anti-tamper) | Disables Shadow Fight 2's DEX anti-tamper: every failed signature, installer-id, debug, emulator and pirate-app check is reported to Unity as a success, so a re-signed or sideloaded build starts normally. |  |
+| [Skip Google Play sign-in](#skip-google-play-sign-in) | Launches straight into the game as a guest: skips the Play Games sign-in prompt and the "progress will be lost" cloud-save warning at startup (native libil2cpp.so, arm64-v8a + armeabi-v7a). Signing in later from the in-game settings still works. |  |
 | [Unlimited Coins](#unlimited-coins) | Shows 1,000,000,000 gold and makes every gold purchase pass its affordability check (native libil2cpp.so, arm64-v8a + armeabi-v7a). The real stored balance is not modified. |  |
 | [Unlimited Energy](#unlimited-energy) | Keeps energy full: the native clamp in libil2cpp.so always stores the maximum value through the game's real setter, so spending never drains energy (arm64-v8a + armeabi-v7a). |  |
 | [Unlimited Gems](#unlimited-gems) | Shows 1,000,000,000 gems and makes every gem purchase pass its affordability check (native libil2cpp.so, arm64-v8a + armeabi-v7a). The real stored balance is not modified. |  |

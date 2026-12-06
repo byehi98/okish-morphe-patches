@@ -1,3 +1,13 @@
+## [1.55.0-dev.1](https://github.com/byehi98/okish-morphe-patches/compare/v1.54.0...v1.55.0-dev.1) (2026-12-06)
+
+### 🐛 Bug Fixes
+
+* **shadowfight2:** refactor native site application across ABIs - fixes ([d9c7d66](https://github.com/byehi98/okish-morphe-patches/commit/d9c7d6677bd9eb72c951fd71f9749ed3e4abe1c4))
+
+### ✨ New Features
+
+* **shadowfight2:** add skip google play sign-in patch ([864e93a](https://github.com/byehi98/okish-morphe-patches/commit/864e93aef15d4022999cbfe4ec2c2b1090ac3248))
+
 ## [1.54.0](https://github.com/byehi98/okish-morphe-patches/compare/v1.53.1...v1.54.0) (2026-12-06)
 
 ### ✨ New Features
