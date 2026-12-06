@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.54.0-dev.3",
+  "version": "1.54.0-dev.4",
   "patches": [
     {
       "name": "AD Instant Rewards",
@@ -3962,6 +3962,32 @@
       "name": "Swift Backup Tamper Protection",
       "description": "Stops the app from closing itself on patched installs.",
       "default": true,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "org.swiftapps.swiftbackup",
+          "name": "Swift Backup",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": "#1976D2",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "5.1.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Swift Backup Unencrypted Backups",
+      "description": "Writes unencrypted backups for app data, media, messages, call logs, and folders (local and cloud) while keeping restore support for both encrypted and unencrypted archives.",
+      "default": false,
       "dependencies": [],
       "compatiblePackages": [
         {

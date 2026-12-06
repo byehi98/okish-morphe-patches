@@ -1,3 +1,9 @@
+## [1.54.0-dev.4](https://github.com/byehi98/okish-morphe-patches/compare/v1.54.0-dev.3...v1.54.0-dev.4) (2026-12-06)
+
+### ✨ New Features
+
+* **swiftbackup:** add unencrypted backup patch ([6a2f8c0](https://github.com/byehi98/okish-morphe-patches/commit/6a2f8c084354bf8b25b6768377c32c8f7f9ab9d7))
+
 ## [1.54.0-dev.3](https://github.com/byehi98/okish-morphe-patches/compare/v1.54.0-dev.2...v1.54.0-dev.3) (2026-12-05)
 
 ### ✨ New Features
