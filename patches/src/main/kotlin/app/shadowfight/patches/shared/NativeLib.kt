@@ -40,28 +40,71 @@ internal class NativeSite(
 }
 
 /**
- * Applies [sites] to [libPath] inside the APK.
+ * Applies per-ABI [NativeSite]s to every library that actually ships in the APK.
  *
- * Resolve-then-write: every site is located and uniqueness-checked first, then all
- * replacements are written in place. A mismatch therefore aborts with zero bytes written
- * instead of leaving a half-patched library behind.
+ * Morphe Manager's "app optimization" strips the APK down to the device's ABI before the
+ * patches run (the log line is `Stripping libs (keeping architectures arm64-v8a)`), so a
+ * dual-ABI patch can legitimately be handed an APK that only contains `arm64-v8a` (or only
+ * `armeabi-v7a`). A missing ABI is therefore a **skip**, not a failure — the present ABI is
+ * patched normally. Patching only aborts when *none* of the supplied libraries exists, which
+ * means the input really was a lib-less base-only APK and the patch would silently do
+ * nothing.
+ *
+ * Resolve-then-write per library: every site is located and uniqueness-checked first, then
+ * all replacements are written in place. A mismatch therefore aborts with zero bytes written
+ * to that library instead of leaving a half-patched one behind.
+ *
+ * @param libs APK asset path (e.g. `lib/arm64-v8a/libil2cpp.so`) → sites to apply there.
  */
 internal fun ResourcePatchContext.applyNativeSites(
     patchName: String,
-    libPath: String,
-    sites: List<NativeSite>,
+    libs: Map<String, List<NativeSite>>,
 ) {
-    require(sites.isNotEmpty()) { "$patchName: no native sites supplied" }
+    require(libs.isNotEmpty()) { "$patchName: no native libraries supplied" }
 
-    val lib = runCatching { get(libPath, true) }.getOrNull()
-    if (lib == null || !lib.exists() || !lib.isFile) {
+    var patchedLibs = 0
+    val skippedAbis = mutableListOf<String>()
+
+    for ((libPath, sites) in libs) {
+        require(sites.isNotEmpty()) { "$patchName: $libPath has no native sites" }
+
+        val abi = libPath.split('/').getOrNull(1) ?: libPath
+        val lib = runCatching { get(libPath, true) }.getOrNull()
+        if (lib == null || !lib.exists() || !lib.isFile) {
+            skippedAbis += abi
+            println(
+                "$patchName: $libPath is not in the APK — skipping $abi " +
+                    "(ABI not shipped, e.g. stripped by Morphe Manager's optimization).",
+            )
+            continue
+        }
+
+        applySitesToLib("$patchName [$abi]", libPath, lib, sites)
+        patchedLibs++
+    }
+
+    if (patchedLibs == 0) {
         throw PatchException(
-            "$patchName: $libPath is not present in the APK — nothing was patched. " +
-                "Feed the full Shadow Fight 2 2.46.0 .apkm (base + config.arm64_v8a + " +
-                "config.armeabi_v7a), not a lib-less base-only APK.",
+            "$patchName: none of ${libs.keys.joinToString()} is present in the APK — nothing " +
+                "was patched. Feed the full Shadow Fight 2 2.46.0 .apkm (base + " +
+                "config.arm64_v8a + config.armeabi_v7a), not a lib-less base-only APK.",
         )
     }
 
+    if (skippedAbis.isNotEmpty()) {
+        println(
+            "$patchName: patched $patchedLibs of ${libs.size} native libraries; " +
+                "skipped ${skippedAbis.joinToString()} (not in this APK).",
+        )
+    }
+}
+
+private fun ResourcePatchContext.applySitesToLib(
+    patchName: String,
+    libPath: String,
+    lib: java.io.File,
+    sites: List<NativeSite>,
+) {
     val bytes = lib.readBytes()
     println("$patchName: ${lib.name} is ${bytes.size} bytes; resolving ${sites.size} site(s).")
 
@@ -78,7 +121,8 @@ internal fun ResourcePatchContext.applyNativeSites(
 
     lib.writeBytes(bytes)
     check(lib.length() == bytes.size.toLong()) {
-        "$patchName: ${lib.name} length changed during patching — the edit must be in place."
+        "$patchName: ${lib.name} length changed during patching ($libPath) — the edit must " +
+            "be in place."
     }
 }
 

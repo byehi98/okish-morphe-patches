@@ -52,27 +52,23 @@ val shadowFight2RemoveAdsPatch = rawResourcePatch(
 
     execute {
         applyNativeSites(
-            patchName = "Remove Ads (2.46.0, arm64-v8a)",
-            libPath = LIB_ARM64,
-            sites = listOf(
-                // §5.2 — INDMMCFHNCF: skip both interstitial registrations (types 16 and 17).
-                NativeSite(
-                    label = "interstitial registration (arm64)",
-                    verifyHex = "d4000094e00314aae10313aaf44f41a922028052fe0742f8ce000014fe0f1cf8",
-                    replacementHex = "1f2003d5e00314aae10313aaf44f41a922028052fe0742f8c0035fd6fe0f1cf8",
+            patchName = "Remove Ads (2.46.0)",
+            libs = linkedMapOf(
+                LIB_ARM64 to listOf(
+                    // §5.2 — INDMMCFHNCF: skip both interstitial registrations (types 16 and 17).
+                    NativeSite(
+                        label = "interstitial registration (arm64)",
+                        verifyHex = "d4000094e00314aae10313aaf44f41a922028052fe0742f8ce000014fe0f1cf8",
+                        replacementHex = "1f2003d5e00314aae10313aaf44f41a922028052fe0742f8c0035fd6fe0f1cf8",
+                    ),
                 ),
-            ),
-        )
-
-        applyNativeSites(
-            patchName = "Remove Ads (2.46.0, armeabi-v7a)",
-            libPath = LIB_V7A,
-            sites = listOf(
-                // §5.2 — INDMMCFHNCF: skip both interstitial registrations (types 16 and 17).
-                NativeSite(
-                    label = "interstitial registration (v7a)",
-                    verifyHex = "180100eb0500a0e10410a0e11120a0e33048bde8130100eaf0472de910449fe5",
-                    replacementHex = "0000a0e10500a0e10410a0e11120a0e33048bde81eff2fe1f0472de910449fe5",
+                LIB_V7A to listOf(
+                    // §5.2 — INDMMCFHNCF: skip both interstitial registrations (types 16 and 17).
+                    NativeSite(
+                        label = "interstitial registration (v7a)",
+                        verifyHex = "180100eb0500a0e10410a0e11120a0e33048bde8130100eaf0472de910449fe5",
+                        replacementHex = "0000a0e10500a0e10410a0e11120a0e33048bde81eff2fe1f0472de910449fe5",
+                    ),
                 ),
             ),
         )

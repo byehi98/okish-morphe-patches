@@ -45,42 +45,38 @@ val shadowFight2UnlimitedCoinsPatch = rawResourcePatch(
 
     execute {
         applyNativeSites(
-            patchName = "Unlimited Coins (2.46.0, arm64-v8a)",
-            libPath = LIB_ARM64,
-            sites = listOf(
-                // §2.1 — display getter IMLCNMCBEEN(): constant 1,000,000,000.
-                NativeSite(
-                    label = "coins getter (arm64)",
-                    verifyHex = "ffc300d1fe1300f908e00591010140ade0030091e1031faae10300adeca2ad97",
-                    replacementHex = "004099524073a772c0035fd6010140ade0030091e1031faae10300adeca2ad97",
+            patchName = "Unlimited Coins (2.46.0)",
+            libs = linkedMapOf(
+                LIB_ARM64 to listOf(
+                    // §2.1 — display getter IMLCNMCBEEN(): constant 1,000,000,000.
+                    NativeSite(
+                        label = "coins getter (arm64)",
+                        verifyHex = "ffc300d1fe1300f908e00591010140ade0030091e1031faae10300adeca2ad97",
+                        replacementHex = "004099524073a772c0035fd6010140ade0030091e1031faae10300adeca2ad97",
+                    ),
+                    // §2.2 — affordability BGAGPDBFPID(long): always true.
+                    NativeSite(
+                        label = "coins afford (arm64)",
+                        verifyHex = "fe0f1df8f65701a9f44f02a935a000d0968600f0a8d67a39d61646f9f30301aa",
+                        replacementHex = "20008052c0035fd6f44f02a935a000d0968600f0a8d67a39d61646f9f30301aa",
+                    ),
                 ),
-                // §2.2 — affordability BGAGPDBFPID(long): always true.
-                NativeSite(
-                    label = "coins afford (arm64)",
-                    verifyHex = "fe0f1df8f65701a9f44f02a935a000d0968600f0a8d67a39d61646f9f30301aa",
-                    replacementHex = "20008052c0035fd6f44f02a935a000d0968600f0a8d67a39d61646f9f30301aa",
-                ),
-            ),
-        )
-
-        applyNativeSites(
-            patchName = "Unlimited Coins (2.46.0, armeabi-v7a)",
-            libPath = LIB_V7A,
-            sites = listOf(
-                // §2.1 — display getter IMLCNMCBEEN(): constant 1,000,000,000 (r0:r1).
-                NativeSite(
-                    label = "coins getter (v7a)",
-                    verifyHex = "70402de918d04de2c8c090e5cce080e2dc4090e50060a0e3e05090e5e40090e5",
-                    replacementHex = "000a0ce39a0b43e30010a0e31eff2fe1dc4090e50060a0e3e05090e5e40090e5",
-                ),
-                // §2.2 — affordability BGAGPDBFPID(long): always true (64 B window; 32 B is
-                // ambiguous with MIFEPGNGDON, which shares the prologue).
-                NativeSite(
-                    label = "coins afford (v7a)",
-                    verifyHex = "f0482de910d04de254709fe50050a0e10340a0e10260a0e107708fe00000d7e5" +
-                        "000050e30400001a38009fe500009fe7345e9deb0100a0e30000c7e528009fe5",
-                    replacementHex = "0100a0e31eff2fe154709fe50050a0e10340a0e10260a0e107708fe00000d7e5" +
-                        "000050e30400001a38009fe500009fe7345e9deb0100a0e30000c7e528009fe5",
+                LIB_V7A to listOf(
+                    // §2.1 — display getter IMLCNMCBEEN(): constant 1,000,000,000 (r0:r1).
+                    NativeSite(
+                        label = "coins getter (v7a)",
+                        verifyHex = "70402de918d04de2c8c090e5cce080e2dc4090e50060a0e3e05090e5e40090e5",
+                        replacementHex = "000a0ce39a0b43e30010a0e31eff2fe1dc4090e50060a0e3e05090e5e40090e5",
+                    ),
+                    // §2.2 — affordability BGAGPDBFPID(long): always true (64 B window; 32 B is
+                    // ambiguous with MIFEPGNGDON, which shares the prologue).
+                    NativeSite(
+                        label = "coins afford (v7a)",
+                        verifyHex = "f0482de910d04de254709fe50050a0e10340a0e10260a0e107708fe00000d7e5" +
+                            "000050e30400001a38009fe500009fe7345e9deb0100a0e30000c7e528009fe5",
+                        replacementHex = "0100a0e31eff2fe154709fe50050a0e10340a0e10260a0e107708fe00000d7e5" +
+                            "000050e30400001a38009fe500009fe7345e9deb0100a0e30000c7e528009fe5",
+                    ),
                 ),
             ),
         )

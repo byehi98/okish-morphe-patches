@@ -48,42 +48,38 @@ val shadowFight2UnlimitedGemsPatch = rawResourcePatch(
 
     execute {
         applyNativeSites(
-            patchName = "Unlimited Gems (2.46.0, arm64-v8a)",
-            libPath = LIB_ARM64,
-            sites = listOf(
-                // §3.1 — display getter HEHFNBKGJLP(): constant 1,000,000,000.
-                NativeSite(
-                    label = "gems getter (arm64)",
-                    verifyHex = "ffc300d1fe1300f908600691010140ade0030091e1031faae10300adc07dad97",
-                    replacementHex = "004099524073a772c0035fd6010140ade0030091e1031faae10300adc07dad97",
+            patchName = "Unlimited Gems (2.46.0)",
+            libs = linkedMapOf(
+                LIB_ARM64 to listOf(
+                    // §3.1 — display getter HEHFNBKGJLP(): constant 1,000,000,000.
+                    NativeSite(
+                        label = "gems getter (arm64)",
+                        verifyHex = "ffc300d1fe1300f908600691010140ade0030091e1031faae10300adc07dad97",
+                        replacementHex = "004099524073a772c0035fd6010140ade0030091e1031faae10300adc07dad97",
+                    ),
+                    // §3.2 — affordability MIFEPGNGDON(long): always true.
+                    NativeSite(
+                        label = "gems afford (arm64)",
+                        verifyHex = "fe0f1df8f65701a9f44f02a955a000f0b68600b0a8ea7939d6a246f9f30301aa",
+                        replacementHex = "20008052c0035fd6f44f02a955a000f0b68600b0a8ea7939d6a246f9f30301aa",
+                    ),
                 ),
-                // §3.2 — affordability MIFEPGNGDON(long): always true.
-                NativeSite(
-                    label = "gems afford (arm64)",
-                    verifyHex = "fe0f1df8f65701a9f44f02a955a000f0b68600b0a8ea7939d6a246f9f30301aa",
-                    replacementHex = "20008052c0035fd6f44f02a955a000f0b68600b0a8ea7939d6a246f9f30301aa",
-                ),
-            ),
-        )
-
-        applyNativeSites(
-            patchName = "Unlimited Gems (2.46.0, armeabi-v7a)",
-            libPath = LIB_V7A,
-            sites = listOf(
-                // §3.1 — display getter HEHFNBKGJLP(): constant 1,000,000,000 (r0:r1).
-                NativeSite(
-                    label = "gems getter (v7a)",
-                    verifyHex = "70402de918d04de2e8c090e5ece080e2fc4090e50060a0e3005190e5040190e5",
-                    replacementHex = "000a0ce39a0b43e30010a0e31eff2fe1fc4090e50060a0e3005190e5040190e5",
-                ),
-                // §3.2 — affordability MIFEPGNGDON(long): always true (64 B window; 32 B is
-                // ambiguous with BGAGPDBFPID).
-                NativeSite(
-                    label = "gems afford (v7a)",
-                    verifyHex = "f0482de910d04de254709fe50050a0e10340a0e10260a0e107708fe00000d7e5" +
-                        "000050e30400001a38009fe500009fe7ee779deb0100a0e30000c7e528009fe5",
-                    replacementHex = "0100a0e31eff2fe154709fe50050a0e10340a0e10260a0e107708fe00000d7e5" +
-                        "000050e30400001a38009fe500009fe7ee779deb0100a0e30000c7e528009fe5",
+                LIB_V7A to listOf(
+                    // §3.1 — display getter HEHFNBKGJLP(): constant 1,000,000,000 (r0:r1).
+                    NativeSite(
+                        label = "gems getter (v7a)",
+                        verifyHex = "70402de918d04de2e8c090e5ece080e2fc4090e50060a0e3005190e5040190e5",
+                        replacementHex = "000a0ce39a0b43e30010a0e31eff2fe1fc4090e50060a0e3005190e5040190e5",
+                    ),
+                    // §3.2 — affordability MIFEPGNGDON(long): always true (64 B window; 32 B is
+                    // ambiguous with BGAGPDBFPID).
+                    NativeSite(
+                        label = "gems afford (v7a)",
+                        verifyHex = "f0482de910d04de254709fe50050a0e10340a0e10260a0e107708fe00000d7e5" +
+                            "000050e30400001a38009fe500009fe7ee779deb0100a0e30000c7e528009fe5",
+                        replacementHex = "0100a0e31eff2fe154709fe50050a0e10340a0e10260a0e107708fe00000d7e5" +
+                            "000050e30400001a38009fe500009fe7ee779deb0100a0e30000c7e528009fe5",
+                    ),
                 ),
             ),
         )
