@@ -28,12 +28,12 @@ import com.android.tools.smali.dexlib2.AccessFlags
  * live on Waydroid after patching:
  * ```
  * E Unity: Anti-hacking check failed, CRC not match.
- * E Unity: Expected class definition crc 478359669, actual value 958176894.
+ * E Unity: Expected class definition crc 3836798176, actual value 478359669.
  *          AntiHackingCheck:get_HasCodeBeenModified()
  *          com.notdoppler.utils.AntiHackingUtils:TestIsGenuine()
  *          com.notdoppler.crashofcars.<Start>d__19:MoveNext()
  * ```
- * `478359669 == 0x1C833075` — that is the constant pinned by
+ * `3836798176 == 0xE4B0E4E0` — that is the constant pinned by
  * [CrashOfCarsAntiHackingCrcPinPatch].
  *
  * **Any** `bytecodePatch` rewrites `classes.dex`, so this CRC necessarily changes

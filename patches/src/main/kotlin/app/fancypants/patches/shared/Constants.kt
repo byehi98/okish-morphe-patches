@@ -3,6 +3,7 @@ package app.fancypants.patches.shared
 import app.morphe.patcher.patch.ApkFileType
 import app.morphe.patcher.patch.AppTarget
 import app.morphe.patcher.patch.Compatibility
+import app.morphe.patcher.patch.SupportedAbi
 
 object Constants {
     val COMPATIBILITY_FANCYPANTS = Compatibility(
@@ -13,7 +14,15 @@ object Constants {
         apkFileType = ApkFileType.XAPK,
         appIconColor = 0xFF9800,
         targets = listOf(
-            AppTarget(version = "1.0.50")
+            // 1.0.52 / versionCode 70 — published splits for both arm64-v8a and
+            // armeabi-v7a (the Uptodown bundle ships both ABI splits in one XAPK).
+            AppTarget(
+                version = "1.0.52",
+                versionCodes = mapOf(
+                    SupportedAbi.ARM64_V8A to 70,
+                    SupportedAbi.ARMEABI_V7A to 70,
+                ),
+            )
         )
     )
 }

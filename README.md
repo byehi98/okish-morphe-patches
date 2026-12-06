@@ -35,7 +35,7 @@ Direct URL:
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.53.1](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.53.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;172 patches total
+> **[v1.54.0-dev.5](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.54.0-dev.5)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;182 patches total
 <details>
 <summary>📦 Into the Dead 2&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
 <br>
@@ -59,7 +59,7 @@ Direct URL:
 
 **🎯 Supported versions:**
 
-| 2.9.5 |
+| 2.9.6 |
 | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
@@ -188,6 +188,22 @@ Direct URL:
 </details>
 
 <details>
+<summary>📦 TMNT: Shredder's Revenge&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
+<br>
+
+**🎯 Supported versions:**
+
+| 1.2.22 |
+| :---: |
+
+| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
+|----------|----------------|-----------|
+| [Bypass PairIP signature & license check](#bypass-pairip-signature-license-check) | Neutralises the PairIP v2 signature gate (SignatureTamperedException) and the Play licence flow (service bind, signed-response validation, paywall and its delayed System.exit), restores the obfuscated string vault and defuses the virtualised broadcast receivers so a re-signed TMNT build launches. Required for every other TMNT patch. |  |
+| [Full Game Unlock](#full-game-unlock) | Unlocks the full game, arcade, survival, custom game and DLC characters by faking Google Play purchase query results. |  |
+
+</details>
+
+<details>
 <summary>📦 20 Minutes Till Dawn&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
 <br>
 
@@ -210,7 +226,7 @@ Direct URL:
 
 **🎯 Supported versions:**
 
-| 1.9.36 |
+| 1.9.37 |
 | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
@@ -304,12 +320,31 @@ Direct URL:
 </details>
 
 <details>
+<summary>📦 Vector&nbsp;&nbsp;•&nbsp;&nbsp;5 patches</summary>
+<br>
+
+**🎯 Supported versions:**
+
+| 3.1.0 |
+| :---: |
+
+| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
+|----------|----------------|-----------|
+| [Enable cheats panel](#enable-cheats-panel) | Enables the cheats/developer panel that ships inside the game (Settings → CHEATS or the backquote key): FULL toggle, heroes, trails, levels, skins and locations, plus run/VFX/payments/popups/debug sections. |  |
+| [Extract native libs (emulator)](#extract-native-libs-emulator) | Sets android:extractNativeLibs=true so the ARM-only build can run on x86_64 emulators/Waydroid with libhoudini. Not required on real ARM devices. |  |
+| [Remove ads](#remove-ads) | Disables interstitial and rewarded ad requests in assets/www/level.js. Rewarded-ad rewards (crate ad, ad hero, double coins) become unavailable as a consequence. The FULL edition patch already removes ads by itself. |  |
+| [Unlock FULL edition](#unlock-full-edition) | Unlocks the FULL edition by enabling the client-side "premiumBonus" feature flag: FULL skins, trails and heroes, the FULL badge, 2x race/star coins, and ads disabled. No purchase or server check is involved. |  |
+| [Unlock all heroes](#unlock-all-heroes) | Marks every hero in the shipped roster as owned by setting window.VECTOR_ALL_HEROES before the game boots. Hero trails and skins are entitlements and need the FULL edition patch. |  |
+
+</details>
+
+<details>
 <summary>📦 Fancy Pants Adventures&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
 **🎯 Supported versions:**
 
-| 1.0.50 |
+| 1.0.52 |
 | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
@@ -527,7 +562,7 @@ Direct URL:
 
 **🎯 Supported versions:**
 
-| 0.0.3536 |
+| 0.0.3580 |
 | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
@@ -580,7 +615,7 @@ Direct URL:
 
 **🎯 Supported versions:**
 
-| 4.9.0.0 |
+| 4.9.1.0 |
 | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
@@ -634,21 +669,6 @@ Direct URL:
 |----------|----------------|-----------|
 | [FreeJobAlert Ad Removal](#freejobalert-ad-removal) | Removes all Google AdMob ads (banner, interstitial, rewarded, app open, native). |  |
 | [FreeJobAlert License Bypass](#freejobalert-license-bypass) | Bypasses the Pairip Play Store installation check so the app launches normally. |  |
-
-</details>
-
-<details>
-<summary>📦 TMNT: Shredder's Revenge&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
-<br>
-
-**🎯 Supported versions:**
-
-| 1.2.20 |
-| :---: |
-
-| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
-|----------|----------------|-----------|
-| [Full Game Unlock](#full-game-unlock) | Unlocks the full game, arcade, survival, custom game and DLC characters by faking Google Play purchase query results. |  |
 
 </details>
 
@@ -854,7 +874,7 @@ Direct URL:
 
 **🎯 Supported versions:**
 
-| 1.27.5 |
+| 1.28.2 |
 | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
@@ -907,6 +927,25 @@ Direct URL:
 </details>
 
 <details>
+<summary>📦 Shadow Fight 2&nbsp;&nbsp;•&nbsp;&nbsp;5 patches</summary>
+<br>
+
+**🎯 Supported versions:**
+
+| 2.46.0 |
+| :---: |
+
+| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
+|----------|----------------|-----------|
+| [Remove Ads](#remove-ads) | Stops interstitials from ever being registered, so none can be shown (native libil2cpp.so, arm64-v8a + armeabi-v7a). Rewarded ads stay registered for in-game rewards; this build has no banner ad type to remove. |  |
+| [Shadow Fight 2 Anti-Tamper](#shadow-fight-2-anti-tamper) | Disables Shadow Fight 2's DEX anti-tamper: every failed signature, installer-id, debug, emulator and pirate-app check is reported to Unity as a success, so a re-signed or sideloaded build starts normally. |  |
+| [Unlimited Coins](#unlimited-coins) | Shows 1,000,000,000 gold and makes every gold purchase pass its affordability check (native libil2cpp.so, arm64-v8a + armeabi-v7a). The real stored balance is not modified. |  |
+| [Unlimited Energy](#unlimited-energy) | Keeps energy full: the native clamp in libil2cpp.so always stores the maximum value through the game's real setter, so spending never drains energy (arm64-v8a + armeabi-v7a). |  |
+| [Unlimited Gems](#unlimited-gems) | Shows 1,000,000,000 gems and makes every gem purchase pass its affordability check (native libil2cpp.so, arm64-v8a + armeabi-v7a). The real stored balance is not modified. |  |
+
+</details>
+
+<details>
 <summary>📦 Rodeo Stampede: Sky Zoo Safari&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
 <br>
 
@@ -944,7 +983,7 @@ Direct URL:
 
 **🎯 Supported versions:**
 
-| 1.5.14 |
+| 1.5.15 |
 | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
@@ -971,7 +1010,7 @@ Direct URL:
 </details>
 
 <details>
-<summary>📦 Swift Backup&nbsp;&nbsp;•&nbsp;&nbsp;6 patches</summary>
+<summary>📦 Swift Backup&nbsp;&nbsp;•&nbsp;&nbsp;7 patches</summary>
 <br>
 
 **🎯 Supported versions:**
@@ -986,6 +1025,7 @@ Direct URL:
 | [Swift Backup Local Cloud Metadata](#swift-backup-local-cloud-metadata) | Makes cloud backups work by keeping their metadata on the device and the connected cloud instead of the Swift Backup server. |  |
 | [Swift Backup Premium Unlock](#swift-backup-premium-unlock) | Unlocks all Premium features. |  |
 | [Swift Backup Tamper Protection](#swift-backup-tamper-protection) | Stops the app from closing itself on patched installs. |  |
+| [Swift Backup Unencrypted Backups](#swift-backup-unencrypted-backups) | Writes unencrypted backups for app data, media, messages, call logs, and folders (local and cloud) while keeping restore support for both encrypted and unencrypted archives. |  |
 | [Swift Backup Web Login](#swift-backup-web-login) | Makes Google sign-in work for connecting cloud accounts. |  |
 
 </details>
@@ -1087,28 +1127,12 @@ Direct URL:
 </details>
 
 <details>
-<summary>📦 Vector&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
-<br>
-
-**🎯 Supported versions:**
-
-| 2.10.2 |
-| :---: |
-
-| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
-|----------|----------------|-----------|
-| [Vector Ad Spoof](#vector-ad-spoof) | Spoofs rewarded ad callbacks to grant coins/rewards without showing ads. |  |
-| [Vector Money Mod](#vector-money-mod) | Spending money increases your balance instead of decreasing it (native libil2cpp.so patch). |  |
-
-</details>
-
-<details>
 <summary>📦 Vita Mahjong&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
 <br>
 
 **🎯 Supported versions:**
 
-| 3.48.0 |
+| 3.50.1 |
 | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |

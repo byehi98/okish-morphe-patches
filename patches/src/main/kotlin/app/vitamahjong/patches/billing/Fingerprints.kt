@@ -8,7 +8,7 @@ import app.morphe.patcher.string
 import com.android.tools.smali.dexlib2.AccessFlags
 
 // ============================================================================
-// Vita Mahjong 3.48.0 — Learnings purchase bridge
+// Vita Mahjong 3.49.0 — Learnings purchase bridge (unchanged shape from 3.48.0)
 // (`classes8.dex`).
 //
 // `com.learnings.unity.unikit.module.*` is called from Unity C# by exact

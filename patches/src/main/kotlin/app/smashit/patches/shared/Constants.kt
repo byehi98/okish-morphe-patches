@@ -8,10 +8,10 @@ object Constants {
     val COMPATIBILITY_SMASHIT = Compatibility(
         name = "Smash Hit",
         packageName = "com.mediocre.smashhit",
-        apkFileType = ApkFileType.APK,
+        apkFileType = ApkFileType.APKM,
         appIconColor = 0x1E88E5,
         targets = listOf(
-            AppTarget(version = "1.5.14")
+            AppTarget(version = "1.5.15")
         )
     )
 }

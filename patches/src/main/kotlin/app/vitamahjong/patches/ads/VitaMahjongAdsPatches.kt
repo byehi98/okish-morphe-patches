@@ -20,11 +20,11 @@ private const val PATCH_NAME = "Vita Mahjong Remove Ads"
  *
  * | # | Target | Frame |
  * |---|---|---|
- * | 1 | `vd/a.show()` | 5 regs, `p0 = v4` |
- * | 2 | `sd/a.show()` | 5 regs, `p0 = v4` |
+ * | 1 | `Ldf/a.show()Lhf/i;` (RewardLoadApi) | 5 regs, `p0 = v4` |
+ * | 2 | `Laf/a.show()Lhf/i;` (InterLoadApi) | 5 regs, `p0 = v4` |
  * | 3 | `AdModuleBridge.showBanner(…)V` | 13 regs (stock) |
- * | 4 | `ne/o.o(…)Z` | 8 regs (stock) |
- * | 5 | `ne/o.p(String)Z` | 5 regs (stock) |
+ * | 4 | `Lse/o.o(…)Z` | 8 regs (stock) |
+ * | 5 | `Lse/o.p(String)Z` | 5 regs (stock) |
  */
 private const val REWARDED_REGISTERS = 5
 private const val INTERSTITIAL_REGISTERS = 5
@@ -35,19 +35,20 @@ private const val INTERSTITIAL_REGISTERS = 5
  * `p0 = v4` (5-register frame, instance method, no parameters), so `v0` /
  * `v1` are free locals.
  *
- * The listener is read from the *protected* `Lte/a;->c` field rather than via a
- * getter. `show()` can legitimately run before `setADListener`, in which case
- * the field is `null` — real, not theoretical — so the guard stays.
+ * The listener is read from the *protected* `Lye/a;->c` field (the 3.49.0
+ * BaseLoadStrategy, 3.48.0's `Lte/a`) rather than via a getter. `show()` can
+ * legitimately run before `setADListener`, in which case the field is `null` —
+ * real, not theoretical — so the guard stays.
  *
  * Callback order is the SDK's own reward order, as emitted by the stock
- * `Lqd/a` helper bodies: `onADWillShow` → `onRewardedVideoCompleted` →
+ * `Lye/a` helper bodies: `onADWillShow` → `onRewardedVideoCompleted` →
  * `onADClose`. Reordering them would close the ad before the reward is
  * credited and the C# layer would drop the payout.
  */
 private val REWARDED_BODY = """
-    iget-object v0, p0, Lte/a;->c:Lcom/meevii/adsdk/common/IADListener;
+    iget-object v0, p0, Lye/a;->c:Lcom/meevii/adsdk/common/IADListener;
     if-eqz v0, :morphe_no_listener
-    invoke-virtual {p0}, Lte/a;->h()Ljava/lang/String;
+    invoke-virtual {p0}, Lye/a;->h()Ljava/lang/String;
     move-result-object v1
     invoke-virtual {v0, v1}, Lcom/meevii/adsdk/common/IADListener;->onADWillShow(Ljava/lang/String;)V
     invoke-virtual {v0, v1}, Lcom/meevii/adsdk/common/IADListener;->onRewardedVideoCompleted(Ljava/lang/String;)V
@@ -65,9 +66,9 @@ private val REWARDED_BODY = """
  * listener contract.
  */
 private val INTERSTITIAL_BODY = """
-    iget-object v0, p0, Lte/a;->c:Lcom/meevii/adsdk/common/IADListener;
+    iget-object v0, p0, Lye/a;->c:Lcom/meevii/adsdk/common/IADListener;
     if-eqz v0, :morphe_no_listener
-    invoke-virtual {p0}, Lte/a;->h()Ljava/lang/String;
+    invoke-virtual {p0}, Lye/a;->h()Ljava/lang/String;
     move-result-object v1
     invoke-virtual {v0, v1}, Lcom/meevii/adsdk/common/IADListener;->onADWillShow(Ljava/lang/String;)V
     invoke-virtual {v0, v1}, Lcom/meevii/adsdk/common/IADListener;->onADClose(Ljava/lang/String;)V
@@ -169,18 +170,18 @@ private fun replaceWholeBody(
 
 /**
  * Vita Mahjong — Remove Ads
- * (`com.vitastudio.mahjong` 3.48.0, XAPK).
+ * (`com.vitastudio.mahjong` 3.50.1, XAPK).
  *
  * One toggle covering every ad surface, with **whole-method replacement** and
  * **no helper methods**:
  *
- * 1. **Rewarded** (`Lye/a.show()Lbf/i;`) — emit the reward callbacks in stock
- *    order and return `null`; no video loads and none plays.
- * 2. **Interstitial** (`Lve/a.show()Lbf/i;`) — emit `onADWillShow` +
- *    `onADClose` and return `null`; no full-screen/app-open ad.
+ * 1. **Rewarded** (`Ldf/a.show()Lhf/i;`, RewardLoadApi) — emit the reward
+ *    callbacks in stock order and return `null`; no video loads and none plays.
+ * 2. **Interstitial** (`Laf/a.show()Lhf/i;`, InterLoadApi) — emit
+ *    `onADWillShow` + `onADClose` and return `null`; no full-screen/app-open ad.
  * 3. **Banners** (`AdModuleBridge.showBanner(…)V`) — `return-void` at entry, so
  *    the banner Runnable is never even constructed.
- * 4. **Gates** (`Lne/o.o(…)Z` = `isReady`, `Lne/o.p(String)Z` = `isValid`) —
+ * 4. **Gates** (`Lse/o.o(…)Z` = `isReady`, `Lse/o.p(String)Z` = `isValid`) —
  *    forced `true` so the C# layer still enables ad-gated buttons when the
  *    placement config is missing or nothing was filled (now the normal state).
  *
@@ -191,12 +192,15 @@ private fun replaceWholeBody(
  *   → AdModuleBridge.show
  *     → u.run
  *       → AdModuleBridge.m
- *         → oc/b.r
- *           → kd/g.o
- *             → kd/h.f, kd/h.g     (isReady / isValid — both forced true here)
- *               → md/c.show
- *                 → lld/a.show     (→ Lye/a.show / Lve/a.show — replaced here)
+ *         → se/o.B  (mixer show)
+ *           → ue/b.show  (BaseAd wrapper → strategy field `a`)
+ *             → df/b.show / af/b.show   (RewardLoadImpl / InterLoadImpl,
+ *                                        inherited from Ldf/a / Laf/a —
+ *                                        replaced here)
  * ```
+ *
+ * `Lse/o.o` / `Lse/o.p` are the C#-visible readiness/validity gates above the
+ * mixer; they are forced `true` so ad-gated UI stays enabled.
  *
  * The show methods are the last Java frames before the MEeVii adapter actually
  * presents an Activity, so replacing them removes the display without touching
@@ -204,12 +208,10 @@ private fun replaceWholeBody(
  *
  * ## Why returning `null` from `show()` is safe
  *
- * `null` is the SDK's **own no-fill value**, not an invention: the stock body
- * does `const/4 v1, 0x0` … `if-nez v0, :cond_b` … `return-object v1` when
- * `h()` reports nothing to show, and the catch handler ends with `return-object
- * v1` as well. Every caller (`md/c.show`, `lld/a.show`, the C# bridge) already
- * handles a null show result. The `Lyd/i;` object is a *session handle*, not a
- * signal the game waits on.
+ * `null` is the SDK's **own no-fill value**, not an invention: `Lue/b.show()`
+ * (BaseAd) is literally `const/4 v0, 0x0; return-object v0`, and every caller
+ * (`ue/c.show`, `ue/e.show`, the C# bridge) already handles a null show result.
+ * The `Lhf/i;` object is a *session handle*, not a signal the game waits on.
  *
  * ## Why the callbacks are still emitted
  *
@@ -232,18 +234,19 @@ private fun replaceWholeBody(
  *
  * ## Deliberately NOT touched (DO NOT list)
  *
- *  * **Do not stub `oc/b.r`** — it is the shared mediation/load dispatcher; a
- *    no-op there breaks non-ad paths that share it.
- *  * **Do not patch `md/c.show`** — it is the format dispatcher shared by
- *    rewarded *and* interstitial; replacing it there loses the per-format
- *    callback ordering.
- *  * **Do not touch `kd/h.f` / `kd/h.g`** — the C#-visible gate entry points; forcing it
- *    directly bypasses placement bookkeeping for every ad type at once.
+ *  * **Do not stub `Lse/o.B`** — it is the shared mixer show dispatcher; a
+ *    no-op there breaks the interval bookkeeping and non-ad paths that share it.
+ *  * **Do not patch `ue/b.show` / `ue/c.show` / `ue/e.show`** — they are thin
+ *    delegating wrappers shared by every format; replacing them loses the
+ *    per-format callback ordering.
+ *  * **Do not touch `Lue/b.a` / `Lue/b.isValid`** — the C#-visible gate entry
+ *    points; forcing them directly bypasses placement bookkeeping for every ad
+ *    type at once.
  *  * **Do not fake `onADLoaded`** — a load event without a real ad object makes
  *    the SDK hand out a `null` session to callers that do not null-check, and
  *    leaves stale entries in the placement cache.
  *  * **Do not add helper methods** (`morpheReward`, `morpheInter`, …) — the
- *    whole point of this rewrite is that neither `Lye/a;` nor `Lve/a;` grows a
+ *    whole point of this rewrite is that neither `Ldf/a;` nor `Laf/a;` grows a
  *    method, so no `.catch`/dead-code scaffolding is needed.
  *  * **Do not call the SDK's JNI/native ad player directly** — irrelevant here
  *    and unsafe: the native player assumes a loaded ad object.
@@ -259,18 +262,18 @@ val vitaMahjongRemoveAdsPatch = bytecodePatch(
     execute {
         // ── Fail loudly rather than ship an APK with a silently skipped hook ──
         RewardedShowFingerprint.matchAllOrNull()
-            .requireExactlyOne("Lye/a;->show()Lbf/i;", PATCH_NAME)
+            .requireExactlyOne("Ldf/a;->show()Lhf/i;", PATCH_NAME)
         InterstitialShowFingerprint.matchAllOrNull()
-            .requireExactlyOne("Lve/a;->show()Lbf/i;", PATCH_NAME)
+            .requireExactlyOne("Laf/a;->show()Lhf/i;", PATCH_NAME)
         ShowBannerFingerprint.matchAllOrNull()
             .requireExactlyOne(
                 "AdModuleBridge.showBanner(String,int,int,String,boolean,String)V",
                 PATCH_NAME
             )
         AdReadyFingerprint.matchAllOrNull()
-            .requireExactlyOne("Lne/o;->o(String,String,String,Lne/e;)Z", PATCH_NAME)
+            .requireExactlyOne("Lse/o;->o(String,String,String,Lse/e;)Z", PATCH_NAME)
         AdValidFingerprint.matchAllOrNull()
-            .requireExactlyOne("Lne/o;->p(String)Z", PATCH_NAME)
+            .requireExactlyOne("Lse/o;->p(String)Z", PATCH_NAME)
 
         // ══ 1. Rewarded: instant reward, no video ════════════════════════════
         replaceWholeBody(

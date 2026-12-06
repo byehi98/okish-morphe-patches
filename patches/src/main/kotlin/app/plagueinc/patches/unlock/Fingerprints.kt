@@ -180,8 +180,10 @@ object UnlocksUnlockRandomGeneFingerprint : Fingerprint(
 /**
  * GenesMenu.showMainPage(Z) — gene menu entry, Option B injection target.
  *
- * Confirmed smali (classes6/com/miniclip/plagueinc/menu/GenesMenu.smali line 2421):
+ * Confirmed smali (1.28.2, GenesMenu.smali:2419):
  *   .method private showMainPage(Z)V (.registers 7)
+ *
+ * (1.27.5 obfuscated this to `k0(Z)`; 1.28.2 ships it unobfuscated.)
  *
  * Menu entry is safe: the engine is already init here (the method itself calls
  * Genes.firstActiveGeneInCategory / getDisplayUnlockedGeneCount further down),
@@ -190,7 +192,7 @@ object UnlocksUnlockRandomGeneFingerprint : Fingerprint(
  */
 object GenesMenuShowMainPageFingerprint : Fingerprint(
     definingClass = "Lcom/miniclip/plagueinc/menu/GenesMenu;",
-    name = "k0",
+    name = "showMainPage",
     returnType = "V",
     parameters = listOf("Z")
 )

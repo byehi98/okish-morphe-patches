@@ -1,3 +1,82 @@
+## [1.54.0-dev.5](https://github.com/byehi98/okish-morphe-patches/compare/v1.54.0-dev.4...v1.54.0-dev.5) (2026-12-06)
+
+### 🚀 Updated App Support
+
+* **fancypants:** Update app target to version 1.0.52 ([091e9ae](https://github.com/byehi98/okish-morphe-patches/commit/091e9ae362ea0e98a37d7f91a3198e933bc38535))
+* **vitamahjong:** Update app target to version 3.50.1 ([654b6af](https://github.com/byehi98/okish-morphe-patches/commit/654b6afdb12a639e11a39b9bd0e7b0b6511eafe4))
+
+## [1.54.0-dev.4](https://github.com/byehi98/okish-morphe-patches/compare/v1.54.0-dev.3...v1.54.0-dev.4) (2026-12-06)
+
+### ✨ New Features
+
+* **swiftbackup:** add unencrypted backup patch ([6a2f8c0](https://github.com/byehi98/okish-morphe-patches/commit/6a2f8c084354bf8b25b6768377c32c8f7f9ab9d7))
+
+## [1.54.0-dev.3](https://github.com/byehi98/okish-morphe-patches/compare/v1.54.0-dev.2...v1.54.0-dev.3) (2026-12-05)
+
+### ✨ New Features
+
+* **vector:** Update Vector to 3.1.0 and APKS, and multiple new patches. ([78946ca](https://github.com/byehi98/okish-morphe-patches/commit/78946cac733b47d0ecd23756bd0bd617208896f7))
+
+## [1.54.0-dev.2](https://github.com/byehi98/okish-morphe-patches/compare/v1.54.0-dev.1...v1.54.0-dev.2) (2026-12-05)
+
+### 🚀 Updated App Support
+
+* **smashit:** Update Smash Hit to 1.5.15 and APKM ([22c7bee](https://github.com/byehi98/okish-morphe-patches/commit/22c7bee2f3bceacc492d79e42d50410a29f96685))
+
+## [1.54.0-dev.1](https://github.com/byehi98/okish-morphe-patches/compare/v1.53.2-dev.8...v1.54.0-dev.1) (2026-12-04)
+
+### ✨ New Features
+
+* **shadowfight2:** Shadow Fight 2 app support and patches ([e83bdbe](https://github.com/byehi98/okish-morphe-patches/commit/e83bdbefaf7eb7796e7aca07443fa17cad54be84))
+
+## [1.53.2-dev.8](https://github.com/byehi98/okish-morphe-patches/compare/v1.53.2-dev.7...v1.53.2-dev.8) (2026-12-04)
+
+### 🚀 Updated App Support
+
+* **fancypants:** Update Fancy Pants to 1.0.51 ([e23cdc3](https://github.com/byehi98/okish-morphe-patches/commit/e23cdc332e2e20b4380ef71ad0199f9dfbbaacc6))
+
+## [1.53.2-dev.7](https://github.com/byehi98/okish-morphe-patches/compare/v1.53.2-dev.6...v1.53.2-dev.7) (2026-12-03)
+
+### 🚀 Updated App Support
+
+* **tmnt:** Update TMNT: Shredder's Revenge to 1.2.22 ([fcd24bd](https://github.com/byehi98/okish-morphe-patches/commit/fcd24bd2e4dcfd6c77d8c027f057038a8bbdbbe1))
+
+## [1.53.2-dev.6](https://github.com/byehi98/okish-morphe-patches/compare/v1.53.2-dev.5...v1.53.2-dev.6) (2026-12-03)
+
+### 🚀 Updated App Support
+
+* **magicsort:** Update Magic Sort to 0.0.3580 ([e4c5790](https://github.com/byehi98/okish-morphe-patches/commit/e4c5790618aef7fc4fc275ef908fb8435d7a3e67))
+
+## [1.53.2-dev.5](https://github.com/byehi98/okish-morphe-patches/compare/v1.53.2-dev.4...v1.53.2-dev.5) (2026-12-02)
+
+### 🚀 Updated App Support
+
+* **intothedead:** Update Into the Dead to 2.9.6 ([f71fd23](https://github.com/byehi98/okish-morphe-patches/commit/f71fd239596e6682c8aa4009949bf00002c7a7ec))
+
+## [1.53.2-dev.4](https://github.com/byehi98/okish-morphe-patches/compare/v1.53.2-dev.3...v1.53.2-dev.4) (2026-12-02)
+
+### 🚀 Updated App Support
+
+* **swampattack:** Update Swamp Attack to 4.9.1.0 ([f53a3bb](https://github.com/byehi98/okish-morphe-patches/commit/f53a3bb99353bc57c90a7bda9a3df83bd283459b))
+
+## [1.53.2-dev.3](https://github.com/byehi98/okish-morphe-patches/compare/v1.53.2-dev.2...v1.53.2-dev.3) (2026-12-02)
+
+### 🚀 Updated App Support
+
+* **plagueinc:** Update Plague Inc. to 1.28.2 ([b777fa1](https://github.com/byehi98/okish-morphe-patches/commit/b777fa1ff53a233e86e3e9896113bd3f72d47d62))
+
+## [1.53.2-dev.2](https://github.com/byehi98/okish-morphe-patches/compare/v1.53.2-dev.1...v1.53.2-dev.2) (2026-12-02)
+
+### 🚀 Updated App Support
+
+* **crashofcars:** Update Crash of Cars to 1.9.37 ([8321fae](https://github.com/byehi98/okish-morphe-patches/commit/8321faebfa08675f6b42fde71975c13def4f318b))
+
+## [1.53.2-dev.1](https://github.com/byehi98/okish-morphe-patches/compare/v1.53.1...v1.53.2-dev.1) (2026-11-29)
+
+### 🚀 Updated App Support
+
+* **vitamahjong:** Update Vita Mahjong to 3.49.0 ([6ac4aa0](https://github.com/byehi98/okish-morphe-patches/commit/6ac4aa0615b0c68acbe6d5d699b03b60609458c5))
+
 ## [1.53.1](https://github.com/byehi98/okish-morphe-patches/compare/v1.53.0...v1.53.1) (2026-11-27)
 
 ### 🐛 Bug Fixes

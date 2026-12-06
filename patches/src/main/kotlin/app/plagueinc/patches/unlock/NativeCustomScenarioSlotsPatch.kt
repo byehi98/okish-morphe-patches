@@ -26,17 +26,12 @@ import app.plagueinc.patches.shared.Constants.COMPATIBILITY_PLAGUEINC
  * `GetFreeSlotIndex() == -1` and `OnlineScenarios::PrepareToPlay` then returns
  * false *silently* - which is exactly the "download does nothing" symptom.
  *
- * This patch rewrites the first two instructions of
- * `UnlockManager::CustomScenarioSlotUnlockTier` (vaddr 0x939898, which is also
- * the file offset since .text is mapped 1:1) into:
+ * This patch rewrites the function prologue of
+ * `UnlockManager::CustomScenarioSlotUnlockTier` to `return 3`, for both ABIs.
  *
- *   mov w0, #3
- *   ret
- *   nop
- *   nop
- *
- * so the engine always reports the top slot tier. `MaxSlots()` therefore
- * returns 8 and `MaxDownloads()` returns INT_MAX.
+ * 1.28.2 symbols (still exported, so re-derive with `readelf -sW`):
+ *   arm64-v8a  _ZNK13UnlockManager28CustomScenarioSlotUnlockTierEv @ 0x93c10c (84 bytes)
+ *   armeabi-v7a _ZNK13UnlockManager28CustomScenarioSlotUnlockTierEv @ 0x8b03d8 (96 bytes, ARM mode)
  */
 @Suppress("unused")
 val plagueIncNativeCustomScenarioSlotsPatch = rawResourcePatch(
@@ -47,19 +42,32 @@ val plagueIncNativeCustomScenarioSlotsPatch = rawResourcePatch(
     compatibleWith(COMPATIBILITY_PLAGUEINC)
 
     dependsOn(
-        hexPatch(block = {
-            // _ZNK13UnlockManager28CustomScenarioSlotUnlockTierEv @ 0x939898
-            //   stp x29, x30, [sp, #-0x10]!
-            //   mov x29, sp
-            //   adrp x1, 0x2b8000        ; "cust_scen_b"
-            //   add x1, x1, #0xa9e
-            "fd 7b bf a9 fd 03 00 91 e1 cb ff f0 21 78 2a 91" asPatternTo
-            //   mov w0, #3
-            //   ret
-            //   nop
-            //   nop
-            "60 00 80 52 c0 03 5f d6 1f 20 03 d5 1f 20 03 d5" inFile
-                "lib/arm64-v8a/libPlagueIncAndroidNative.so"
-        })
+        hexPatch(
+            ignoreMissingTargetFiles = true,
+            block = {
+                // ── arm64-v8a ────────────────────────────────────────────────
+                // @0x93c10c
+                //   stp x29, x30, [sp, #-0x10]!
+                //   mov x29, sp
+                //   adrp x1, <"cust_scen_b">
+                //   add  x1, x1, #imm
+                // -> mov w0, #3 ; ret ; nop ; nop
+                "fd 7b bf a9 fd 03 00 91 e1 cb ff b0 21 80 20 91" asPatternTo
+                    "60 00 80 52 c0 03 5f d6 1f 20 03 d5 1f 20 03 d5" inFile
+                    "lib/arm64-v8a/libPlagueIncAndroidNative.so"
+
+                // ── armeabi-v7a (ARM mode) ───────────────────────────────────
+                // @0x8b03d8
+                //   push {r4, sl, fp, lr}
+                //   add  fp, sp, #8
+                //   ldr  r1, [pc, #0x44]
+                //   add  r1, pc, r1
+                //   bl   <PurchasedWrapper>
+                // -> mov r0, #3 ; bx lr ; nop ; nop
+                "10 4c 2d e9 08 b0 8d e2 44 10 9f e5 01 10 8f e0" asPatternTo
+                    "03 00 a0 e3 1e ff 2f e1 00 00 a0 e1 00 00 a0 e1" inFile
+                    "lib/armeabi-v7a/libPlagueIncAndroidNative.so"
+            }
+        )
     )
 }
