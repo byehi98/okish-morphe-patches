@@ -1,3 +1,9 @@
+## [1.55.0-dev.3](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.2...v1.55.0-dev.3) (2026-12-07)
+
+### 🚀 Updated App Support
+
+* **fancypants:** update app target to version 1.0.53 ([8f31088](https://github.com/byehi98/okish-morphe-patches/commit/8f310888091cd1d9573dc5a7e69ac4b5ca4b1f47))
+
 ## [1.55.0-dev.2](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.1...v1.55.0-dev.2) (2026-12-07)
 
 ### 🚀 Updated App Support
