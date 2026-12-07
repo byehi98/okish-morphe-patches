@@ -1,3 +1,9 @@
+## [1.55.0-dev.4](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.3...v1.55.0-dev.4) (2026-12-07)
+
+### 🚀 Updated App Support
+
+* **crossyroad:** update app target to version 7.16.0 ([00d6add](https://github.com/byehi98/okish-morphe-patches/commit/00d6add61ac4d32cc5f08502aad6731e88de3b81))
+
 ## [1.55.0-dev.3](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.2...v1.55.0-dev.3) (2026-12-07)
 
 ### 🚀 Updated App Support
