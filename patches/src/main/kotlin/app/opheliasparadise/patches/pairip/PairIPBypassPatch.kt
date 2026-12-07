@@ -30,9 +30,13 @@ import app.opheliasparadise.patches.shared.Constants.COMPATIBILITY_OPHELIAS_PARA
  * scratch register except `LicenseContentProvider.onCreate` (which already carries
  * the boolean result in `v0`).
  *
- * Verified against 26.11.15 (9003): all seven fingerprints still match unchanged; the
- * only SDK drift is `processResponse` becoming `public` and the new trial classes,
- * both of which are already covered (see Fingerprints.kt).
+ * Verified against 26.12.6 (9005): all seven fingerprints match unchanged even though
+ * the bundled Play licensing SDK moved to the V2 listener API (`ILicenseV2ResultListener`,
+ * `LicenseClient-IA`, `LicenseClient$DelayedTaskExecutorImpl`, `reportSuccessfulLicenseCheck`,
+ * `scheduleRepeatedLicenseCheck`, `performLocalInstallerCheck`) and `processResponse` is
+ * `private` again. Every new route is downstream of `checkLicense` / `initializeLicenseCheck`
+ * / `processResponse`, which are all neutered here, so none of them can run (see
+ * Fingerprints.kt).
  *
  * `default = true` — the app cannot run past the licence gate without it.
  */
