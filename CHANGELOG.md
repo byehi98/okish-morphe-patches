@@ -1,3 +1,9 @@
+## [1.55.0-dev.5](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.4...v1.55.0-dev.5) (2026-12-08)
+
+### 🚀 Updated App Support
+
+* **swampattack:** update app target to version 4.9.2.0 ([e1a9082](https://github.com/byehi98/okish-morphe-patches/commit/e1a9082976291494bc529131b2e3dbfe3a58908d))
+
 ## [1.55.0-dev.4](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.3...v1.55.0-dev.4) (2026-12-07)
 
 ### 🚀 Updated App Support
