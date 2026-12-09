@@ -1,3 +1,9 @@
+## [1.55.0-dev.6](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.5...v1.55.0-dev.6) (2026-12-09)
+
+### 🚀 Updated App Support
+
+* **hillclimb:** update app target to version 1.75.0 ([c89d8c1](https://github.com/byehi98/okish-morphe-patches/commit/c89d8c14082d1d9b203a358ac8268a1ba9beacb0))
+
 ## [1.55.0-dev.5](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.4...v1.55.0-dev.5) (2026-12-08)
 
 ### 🚀 Updated App Support
