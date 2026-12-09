@@ -1,3 +1,9 @@
+## [1.55.0-dev.8](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.7...v1.55.0-dev.8) (2026-12-09)
+
+### ✨ New Features
+
+* **ninjaarashi3:** add comprehensive patch suite for version 1.6 ([f95d9eb](https://github.com/byehi98/okish-morphe-patches/commit/f95d9eb8187d18128270d67797d128a95dbb1fdf))
+
 ## [1.55.0-dev.7](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.6...v1.55.0-dev.7) (2026-12-09)
 
 ### 🚀 Updated App Support

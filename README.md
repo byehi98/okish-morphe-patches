@@ -35,7 +35,7 @@ Direct URL:
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.55.0-dev.7](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.55.0-dev.7)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;183 patches total
+> **[v1.55.0-dev.8](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.55.0-dev.8)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;192 patches total
 <details>
 <summary>📦 Into the Dead 2&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
 <br>
@@ -152,6 +152,29 @@ Direct URL:
 | [Bypass installer tamper check](#bypass-installer-tamper-check) | Disables the installer-package blacklist in CrazyGamesApplication.onCreate and in the portal's document-start bundle. Without it, an APK installed by Morphe Manager (installer app.morphe.manager) is SIGKILLed during startup and, if it survives, shows the "Time to update" wall. adb-installed builds are unaffected. No gameplay impact. |  |
 | [Google login via MicroG-RE](#google-login-via-microg-re) | Redirects Google Play Services to MicroG-RE (app.revanced.android.gms), spoofs the original package + signing certificate for Google's OAuth check, and forces the legacy Google Sign-In flow, so "Continue with Google" works on a re-signed build. Requires MicroG-RE installed and signed in; the patched app must replace the Play install. Does not help with stock GMS; the email login needs no patch. |  |
 | [Remove ads and unlock ad rewards](#remove-ads-and-unlock-ad-rewards) | Suppresses every midroll and rewarded ad (native AdMob and Web ad providers) and answers the game's ad request locally, so rewards are granted without watching a video. No ad request ever reaches the portal or AdMob. |  |
+
+</details>
+
+<details>
+<summary>📦 Ninja Arashi 3&nbsp;&nbsp;•&nbsp;&nbsp;9 patches</summary>
+<br>
+
+**🎯 Supported versions:**
+
+| 1.6 |
+| :---: |
+
+| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
+|----------|----------------|-----------|
+| [Bypass PairIP license check](#bypass-pairip-license-check) | Disables PairIP (com.pairip.licensecheck) verification: no install-source check, no Play licensing bind, no paywall and no delayed process exit. Required for sideloaded or re-signed APKs, which PairIP would otherwise close with LicenseActivity and System.exit(0). |  |
+| [Free Ad Rewards](#free-ad-rewards) | Every "watch an ad" button grants its reward immediately without playing an ad (free gold/diamonds, stamina, revive, artifact chest, dungeon doublers). Works offline. Rewards can be claimed repeatedly. |  |
+| [Free IAP Entries](#free-iap-entries) | Daily Offer, Battle Pass, artifact flash-sale and equipment-pack buttons grant their rewards locally instead of opening Google Play Billing, and the remaining IAPController purchase entries are redirected to the game's own grant methods. Works offline. |  |
+| [Free In-App Purchases](#free-in-app-purchases) | Every shop button grants its item with no Play Billing sheet and no payment: remove-ads becomes owned and the four diamond packs pay out 1,000 / 2,500 / 7,500 / 20,000 gems. Works offline. |  |
+| [Free Store Purchases](#free-store-purchases) | The Gems, Gold, Chapter Pack, Daily Offer and First/Second Purchase store buttons grant their rewards locally instead of opening Google Play Billing. Gem packs grant 200 / 1,000 / 2,000 / 4,000 / 10,000 gems. Works offline. |  |
+| [Play Offline](#play-offline) | Skips the Google Play Games cloud-save login that can never succeed on a re-signed build: the title screen shows the game's own "tap to play" button instead of a RETRY dead-end. Local progress is kept; only cloud sync is absent. |  |
+| [Remove Ads](#remove-ads) | The game behaves as if the no-ads pack is owned: interstitial and banner ads are suppressed and "watch ad" buttons pay out without playing an ad. Works offline and needs no purchase. |  |
+| [Unlimited Currency](#unlimited-currency) | Gems, gold, stamina and keys are never spent: the CharacterStats DecreaseGem/DecreaseKey/DecreaseKeyRare/ConsumeStamina/ConsumeGold methods are no-ops. Normal increases and all free grant patches keep working. |  |
+| [Unlock Battle Pass Premium](#unlock-battle-pass-premium) | Unlocks the premium Battle Pass track for free: the purchase button runs the game's own reward grant instead of starting a Play Billing purchase. The super-premium track is unchanged. |  |
 
 </details>
 
