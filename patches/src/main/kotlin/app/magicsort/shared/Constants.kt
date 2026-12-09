@@ -28,8 +28,8 @@ object Constants {
         appIconColor = 0x6C4AB6,
         targets = listOf(
             // Every RVA below is version-specific: IL2CPP compiles to fixed
-            // addresses, so the native anchors are only valid for 0.0.3580.
-            AppTarget(version = "0.0.3580"),
+            // addresses, so the native anchors are only valid for 0.0.3630.
+            AppTarget(version = "0.0.3630"),
         ),
     )
 }
