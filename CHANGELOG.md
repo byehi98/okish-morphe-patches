@@ -1,3 +1,9 @@
+## [1.55.0-dev.9](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.8...v1.55.0-dev.9) (2026-12-09)
+
+### ✨ New Features
+
+* **pianotiles2:** add comprehensive patch suite for version 1.13.8 ([0980ebb](https://github.com/byehi98/okish-morphe-patches/commit/0980ebbc7fb45d6961c59ce97a0f9951af775fb0))
+
 ## [1.55.0-dev.8](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.7...v1.55.0-dev.8) (2026-12-09)
 
 ### ✨ New Features

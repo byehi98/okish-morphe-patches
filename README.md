@@ -35,7 +35,7 @@ Direct URL:
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.55.0-dev.8](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.55.0-dev.8)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;192 patches total
+> **[v1.55.0-dev.9](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.55.0-dev.9)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;197 patches total
 <details>
 <summary>📦 Into the Dead 2&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
 <br>
@@ -661,6 +661,25 @@ Direct URL:
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
 | [Free Store Purchases](#free-store-purchases) | Everything in the shop is free. Tap a Bandit Chips pack, a Smash Bucks pack, a starter bundle or Remove Ads and the content is granted immediately — no Play purchase sheet, no charge.<br><br>⚠ Requires the game assets (OBB). This APK does not contain the ~238 MB asset bundle, so the game stays on the loading screen until it is installed: extract main.1100506.com.hutchgames.smashbandits.obb from the original APKM/XAPK and copy it to /sdcard/Android/obb/com.hutchgames.smashbandits/ (internal storage, not the SD card). |  |
+
+</details>
+
+<details>
+<summary>📦 Piano Tiles 2&nbsp;&nbsp;•&nbsp;&nbsp;5 patches</summary>
+<br>
+
+**🎯 Supported versions:**
+
+| 1.13.8 |
+| :---: |
+
+| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
+|----------|----------------|-----------|
+| [Free ad rewards](#free-ad-rewards) | Rewarded videos are granted instantly — tap "watch ad" for a revive, boost or bonus and the reward is paid out without playing a video. The reward button is always available. |  |
+| [Free in-app purchases](#free-in-app-purchases) | Real-money store products (diamond packs, bundles, album, resurrection boxes, remove-ads) are granted instantly and locally instead of opening Play Billing, so no payment sheet and no server receipt check is involved. |  |
+| [Free store items](#free-store-items) | Revives and the speed/miss/exp boosts cost 0 coins or diamonds in the store. Real-money products keep their price. |  |
+| [Remove ads](#remove-ads) | Interstitial ads never load, request or show; gameplay resumes through the game's own ad-hidden callback. Banner/preload traffic stops as well. |  |
+| [Unlock VIP](#unlock-vip) | Forces the native PianoIapManager to report an active VIP subscription (isVip = true, subscriber type = 3), unlocking VIP albums, benefits and badges without a server check. |  |
 
 </details>
 
