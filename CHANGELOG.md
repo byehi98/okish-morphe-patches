@@ -1,3 +1,9 @@
+## [1.55.0-dev.7](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.6...v1.55.0-dev.7) (2026-12-09)
+
+### 🚀 Updated App Support
+
+* **magicsort:** update app target to version 0.0.3630 ([5e84966](https://github.com/byehi98/okish-morphe-patches/commit/5e8496649d7de9d78b4de0d5a8edf2758ae34971))
+
 ## [1.55.0-dev.6](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.5...v1.55.0-dev.6) (2026-12-09)
 
 ### 🚀 Updated App Support
