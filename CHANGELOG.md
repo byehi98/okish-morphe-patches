@@ -1,3 +1,9 @@
+## [1.55.0-dev.11](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.10...v1.55.0-dev.11) (2026-12-10)
+
+### 🚀 Updated App Support
+
+* **ninjaarashi3:** update target to version 1.7 (v10) ([3feab65](https://github.com/byehi98/okish-morphe-patches/commit/3feab65dea641ad0c3149171ab2eef45f3cade58))
+
 ## [1.55.0-dev.10](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.9...v1.55.0-dev.10) (2026-12-10)
 
 ### 🚀 Updated App Support
