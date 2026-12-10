@@ -1,3 +1,9 @@
+## [1.55.0-dev.14](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.13...v1.55.0-dev.14) (2026-12-10)
+
+### 🚀 Updated App Support
+
+* **intothedead2:** update target to version 1.89.1 ([43ae988](https://github.com/byehi98/okish-morphe-patches/commit/43ae9880bc6da81ce814673a2109f66f7ceaba73))
+
 ## [1.55.0-dev.13](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.12...v1.55.0-dev.13) (2026-12-10)
 
 ### 🚀 Updated App Support
