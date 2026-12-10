@@ -1,3 +1,9 @@
+## [1.55.0-dev.13](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.12...v1.55.0-dev.13) (2026-12-10)
+
+### 🚀 Updated App Support
+
+* **swampattack2:** update target to version 1.5.3 ([5e87ea6](https://github.com/byehi98/okish-morphe-patches/commit/5e87ea69e8a710c9c285bbed0e9e729e453a9e1b))
+
 ## [1.55.0-dev.12](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.11...v1.55.0-dev.12) (2026-12-10)
 
 ### 🚀 Updated App Support
