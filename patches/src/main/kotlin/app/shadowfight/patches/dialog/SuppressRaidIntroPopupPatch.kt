@@ -16,7 +16,12 @@ private const val LIB_V7A = "lib/armeabi-v7a/libil2cpp.so"
  * "Are you trying to correct your mistake? You opened the Gates, but only the Eternals can
  * eliminate the Shadow contagion. Not being one of us, you are weak." (word key `dlgRaidIntro1`,
  * single **MORE** button, followed by a 13.42 MB bundle download). The tutorial needs an online
- * session to advance, so on an offline / re-signed build it never completes and the popup keeps
+ * session to advance, so on an offline /￼
+Shadow Fight 2
+￼com.nekki.shadowfight
+￼
+close
+Prepare to fight with shadows! re-signed build it never completes and the popup keeps
  * coming back.
  *
  * Instance logcat (Unity) shows **two independent** quest paths that queue that tutorial:
@@ -81,11 +86,11 @@ private const val LIB_V7A = "lib/armeabi-v7a/libil2cpp.so"
 val shadowFight2SuppressRaidIntroPopupPatch = rawResourcePatch(
     name = "Suppress VOLCANO raid popup",
     description = "Stops the VOLCANO raid-intro dialog (\"You opened the Gates…\", MORE button) " +
-        "that the forced Raids tutorial re-queues on map load and after every match on an offline " +
-        "build. Two native call sites are NOPed in libil2cpp.so (arm64-v8a + armeabi-v7a): the " +
-        "tutorial's quest registration and the \"start quest by name\" step. Stories, quests and " +
-        "dialogs are otherwise untouched. Side effect: child quests that only show starter-pack, " +
-        "news and offer/discount popups are no longer started; raids stay unavailable.",
+            "that the forced Raids tutorial re-queues on map load and after every match on an offline " +
+            "build. Two native call sites are NOPed in libil2cpp.so (arm64-v8a + armeabi-v7a): the " +
+            "tutorial's quest registration and the \"start quest by name\" step. Stories, quests and " +
+            "dialogs are otherwise untouched. Side effect: child quests that only show starter-pack, " +
+            "news and offer/discount popups are no longer started; raids stay unavailable.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_SHADOW_FIGHT_2)
