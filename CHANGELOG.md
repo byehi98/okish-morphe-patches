@@ -1,3 +1,9 @@
+## [1.55.0-dev.10](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.9...v1.55.0-dev.10) (2026-12-10)
+
+### 🚀 Updated App Support
+
+* **adda247:** update target to version 12.8.7 ([1884fda](https://github.com/byehi98/okish-morphe-patches/commit/1884fdacfec7f528244ba16fc686ee7e09d78e44))
+
 ## [1.55.0-dev.9](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.8...v1.55.0-dev.9) (2026-12-09)
 
 ### ✨ New Features
