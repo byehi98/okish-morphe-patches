@@ -2,6 +2,7 @@ package app.hillclimb.patches.ad
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.util.returnEarly
 import app.hillclimb.patches.shared.Constants.COMPATIBILITY_HILLCLIMB
 
 // Smali class descriptors.
@@ -45,6 +46,16 @@ val hillClimbRewardedVideoPatch = bytecodePatch(
     compatibleWith(COMPATIBILITY_HILLCLIMB)
 
     execute {
+        // Advertise a rewarded video as ALWAYS available. The native engine calls
+        // MainActivity.hasVideoCampaigns() -> CFirebaseAds.isRewardedVideoLoaded()
+        // before starting a reward. With an adblocker (AdGuard) no ad network can
+        // fill, so this returns false and the engine shows "Please try again /
+        // Is your Internet connection enabled?" WITHOUT ever calling
+        // playRewardedVideoAd — meaning the reward block below never runs.
+        // Forcing true makes the engine proceed to playRewardedVideoAd, which we
+        // short-circuit into an instant reward grant below.
+        IsRewardedVideoLoadedFingerprint.method.returnEarly(true)
+
         // Fire the exact same native JNI callbacks the ad SDK's onVideoStarted /
         // onVideoClosed handlers deliver to the engine. We call them directly
         // instead of queuing the app's synthetic "ExternalSyntheticLambdaN"

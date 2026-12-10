@@ -6,7 +6,7 @@ import app.morphe.patcher.patch.Compatibility
 
 object Constants {
     /**
-     * Brotato 1.3.951 (versionCode 1030951) — Unity IL2CPP 29, **PairIP v2** protected.
+     * Brotato 1.3.956 (versionCode 1030956) — Unity IL2CPP 29, **PairIP v2** protected.
      *
      * Published as an APKM bundle: `base.apk` carries the nine `classes*.dex` files and
      * `assets/`, while every native library lives in the ABI splits
@@ -15,7 +15,7 @@ object Constants {
      * `apkFileType = APKM` is mandatory.
      *
      * No per-ABI `versionCodes` map is declared on purpose: all four splits share
-     * versionCode 1030951 and the patches in this bundle are either DEX-only (the PairIP
+     * versionCode 1030956 and the patches in this bundle are either DEX-only (the PairIP
      * bypass) or keyed by per-ABI native anchors, so pinning an ABI here would only make
      * the bundle reject devices that install the x86_64 split (Waydroid/emulators).
      */
@@ -25,7 +25,7 @@ object Constants {
         apkFileType = ApkFileType.APKM,
         appIconColor = 0xFFC107,
         targets = listOf(
-            AppTarget(version = "1.3.951")
+            AppTarget(version = "1.3.956")
         )
     )
 }

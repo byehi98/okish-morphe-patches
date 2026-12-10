@@ -31,3 +31,36 @@ object PlayRewardedVideoAdFingerprint : Fingerprint(
         methodCall(definingClass = "Lcom/fingersoft/game/firebase/CFirebaseAds;", name = "showVideoAd")
     )
 )
+
+/**
+ * CFirebaseAds.isRewardedVideoLoaded()Z — public, no params. Returns whether a
+ * rewarded video is ready to show.
+ *
+ * This is the SINGLE gate that blocks rewarded videos when no ad can be loaded
+ * (e.g. a network-level adblocker such as AdGuard kills Unity Ads / AppLovin /
+ * AdMob fills). The native C++ engine calls the JNI wrapper
+ * MainActivity.hasVideoCampaigns(I)I, which in turn calls this method. If it
+ * returns false the engine shows the "Please try again / Is your Internet
+ * connection enabled?" dialog and NEVER reaches playRewardedVideoAd — so the
+ * existing "Instant Rewarded Video Rewards" patch is never triggered.
+ *
+ * Confirmed smali: CFirebaseAds.smali:1505 (classes.dex). It is:
+ *     nextAvailableVideo() != null ? 1 : 0
+ *
+ * Patching it to always return true makes the engine believe a rewarded video
+ * is available, so it proceeds to playRewardedVideoAd (which the rewarded-video
+ * patch short-circuits into an instant reward grant).
+ *
+ * Filters land in exact instruction order:
+ *   0. CFirebaseAds.nextAvailableVideo()   (index 0 — the only call in the body)
+ */
+object IsRewardedVideoLoadedFingerprint : Fingerprint(
+    definingClass = "Lcom/fingersoft/game/firebase/CFirebaseAds;",
+    name = "isRewardedVideoLoaded",
+    returnType = "Z",
+    accessFlags = listOf(AccessFlags.PUBLIC),
+    parameters = listOf(),
+    filters = listOf(
+        methodCall(definingClass = "Lcom/fingersoft/game/firebase/CFirebaseAds;", name = "nextAvailableVideo")
+    )
+)

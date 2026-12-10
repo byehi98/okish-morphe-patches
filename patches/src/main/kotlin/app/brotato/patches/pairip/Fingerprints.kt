@@ -6,10 +6,10 @@ import app.morphe.patcher.string
 import com.android.tools.smali.dexlib2.AccessFlags
 
 /**
- * PairIP v2 anchors for Brotato 1.3.951 (versionCode 1030951).
+ * PairIP v2 anchors for Brotato 1.3.956 (versionCode 1030956).
  *
- * Verified against `analysis/brotato/smali/classes/com/pairip/` (baksmali 3.0.9, api 36).
- * Every `com.pairip` class of this build lives in **classes.dex**, so the anchors below are
+ * Verified against `analysis/brotato/smali/classes2/com/pairip/` (baksmali 3.0.9, api 36).
+ * Every `com.pairip` class of this build lives in **classes2.dex**, so the anchors below are
  * unambiguous across the nine-dex bundle.
  *
  * Enforcement chain in this build (v2 generation — `ILicenseV2ResultListener`,
@@ -17,16 +17,18 @@ import com.android.tools.smali.dexlib2.AccessFlags
  *
  *   AndroidManifest application = com.pairip.application.Application
  *     extends com.safedk.android.SafeDKApplication
- *       <clinit> -> StartupLauncher.launch() -> VMRunner.invoke("FboEAJrc2eprcyK4", null)
+ *       <clinit> -> StartupLauncher.launch() -> VMRunner.invoke("sVoVxhNPOfNVBcHC", null)
  *     attachBaseContext
  *       -> VMRunner.setContext
  *       -> SignatureCheck.verifyIntegrity     [T1 signature gate — re-sign crash]
  *       -> LicenseClient.checkLicense         [T3 licence gate   — Play bind / paywall]
  *
  * `LicenseContentProvider` exists but is **not** declared in `AndroidManifest.xml`, and
- * `StartupLauncher.launch()` has exactly one caller (the SafeDK `<clinit>`). The VM layer is
- * therefore only reachable through those two paths; the app's own logic is not virtualised
- * (IL2CPP binaries are stock and metadata v29 dumps cleanly).
+ * `StartupLauncher.launch()` has exactly one caller (the SafeDK `<clinit>`). The game's own
+ * logic is not virtualised (IL2CPP binaries are stock and metadata v29 dumps cleanly), but the
+ * startup program **also** installs the reflective `Method` handles used by a few SDK/Unity
+ * lifecycle trampolines. Those bodies therefore have to be rebuilt once the VM is skipped —
+ * see T17–T28 below and the crash analysis in `PairIPBypassPatch`.
  */
 
 /**
@@ -35,7 +37,7 @@ import com.android.tools.smali.dexlib2.AccessFlags
  * The **first** thing that runs: `com.safedk.android.SafeDKApplication.<clinit>` calls this
  * from the Application's superclass initialiser, i.e. during `ActivityThread.handleBindApplication`
  * and *before* `attachBaseContext`. It runs the PairIP startup VM program
- * `FboEAJrc2eprcyK4` through `VMRunner.invoke`.
+ * `sVoVxhNPOfNVBcHC` through `VMRunner.invoke`.
  *
  * That program is keyed to the original signing certificate. On a re-signed install
  * `executeVM` faults inside `libpairipcore.so` (verified on-device: SIGSEGV in the FNV-1
@@ -167,7 +169,7 @@ object PairipLicenseActivityOnStartFingerprint : Fingerprint(
  * ---------------------------------------------------------------------------------------
  * VM-free mode (T6–T9)
  *
- * The PairIP startup program `FboEAJrc2eprcyK4` does two things: it restores the 52-entry
+ * The PairIP startup program `sVoVxhNPOfNVBcHC` does two things: it restores the 32-class
  * static string vault `Landroidx/collection/internal/syT/hnsQGas;` (no Java code ever writes
  * those fields), and it registers PairIP's own glue. If `StartupLauncher.launch()` is
  * stubbed, every consumer of that vault sees `null`.
@@ -184,20 +186,21 @@ object PairipLicenseActivityOnStartFingerprint : Fingerprint(
  * ---------------------------------------------------------------------------------------
  */
 
-/** T6 — `public onCreate()V` (`SafeDKApplication.smali:98`). */
+/**
+ * T6 — `public onCreate()V` (`classes6/com/safedk/android/SafeDKApplication.smali`).
+ *
+ * 1.3.956 no longer calls `SafeDK.a(Context, Application)` directly: the body loads the
+ * reflective `Method` handle from the vault class
+ * `Lcom/iab/omid/library/applovin/attestation/zdL/BlkEeEDhtrYUc;->btlYWSakH` and
+ * `Method.invoke`s it. The class/name/descriptor tuple is already unique, so no body filter
+ * is needed (the old `SafeDK.a` call filter stopped matching).
+ */
 object SafedkApplicationOnCreateFingerprint : Fingerprint(
     definingClass = "Lcom/safedk/android/SafeDKApplication;",
     name = "onCreate",
     returnType = "V",
     accessFlags = listOf(AccessFlags.PUBLIC),
     parameters = listOf(),
-    filters = listOf(
-        methodCall(
-            definingClass = "Lcom/safedk/android/SafeDK;",
-            name = "a",
-            parameters = listOf("Landroid/content/Context;", "Landroid/app/Application;"),
-        ),
-    ),
 )
 
 /**
@@ -404,4 +407,133 @@ object ProfileInstallerWriteProfileFingerprint : Fingerprint(
     filters = listOf(
         methodCall(definingClass = "Landroidx/profileinstaller/ProfileInstaller;", name = "transcodeAndWrite"),
     ),
+)
+
+/*
+ * ---------------------------------------------------------------------------------------
+ * T17–T27 — VM-off de-virtualisation (reflective `Method` trampolines)
+ *
+ * The PairIP startup program does a **second** job besides the signature check: it installs
+ * `java.lang.reflect.Method` handles into a handful of obfuscated "trampoline vault" classes
+ * (`IvNnGHcYKInY`, `jQlLhVM`, `IXyhNiReLDfadr`, `BlkEeEDhtrYUc`). On the original signed build
+ * a few SDK/Unity lifecycle bodies are *replaced* by
+ *
+ *     new-array args = { this[, savedInstanceState] }
+ *     sget-object m, <vault>;-><field>:Ljava/lang/reflect/Method;
+ *     m.invoke(null, args)
+ *
+ * With the VM skipped those fields stay `null` and every such method dies with
+ * `NullPointerException ... Method.invoke on a null object reference`. The first one to run is
+ * `FacebookContentProvider.onCreate` (a manifest provider), which is exactly the boot crash on
+ * 1.3.956. The real bodies are plain SDK/Unity boilerplate, so they are re-implemented here.
+ *
+ * The game itself is unaffected: its logic is IL2CPP (`Assembly-CSharp`), not DEX.
+ * ---------------------------------------------------------------------------------------
+ */
+
+/** T17 — `UnityPlayerActivity.onCreate(Bundle)`: rebuild the stock Unity player view. */
+object UnityPlayerActivityOnCreateFingerprint : Fingerprint(
+    definingClass = "Lcom/unity3d/player/UnityPlayerActivity;",
+    name = "onCreate",
+    returnType = "V",
+    parameters = listOf("Landroid/os/Bundle;"),
+)
+
+/** T18 — `UnityPlayerActivity.onStart()`: stock body is only `super.onStart()`. */
+object UnityPlayerActivityOnStartFingerprint : Fingerprint(
+    definingClass = "Lcom/unity3d/player/UnityPlayerActivity;",
+    name = "onStart",
+    returnType = "V",
+    parameters = listOf(),
+)
+
+/** T19 — `UnityPlayerActivity.onPause()`: `mUnityPlayer.pause(); super.onPause()`. */
+object UnityPlayerActivityOnPauseFingerprint : Fingerprint(
+    definingClass = "Lcom/unity3d/player/UnityPlayerActivity;",
+    name = "onPause",
+    returnType = "V",
+    parameters = listOf(),
+)
+
+/** T20 — `UnityPlayerActivity.onStop()`: stock body is only `super.onStop()`. */
+object UnityPlayerActivityOnStopFingerprint : Fingerprint(
+    definingClass = "Lcom/unity3d/player/UnityPlayerActivity;",
+    name = "onStop",
+    returnType = "V",
+    parameters = listOf(),
+)
+
+/** T21 — `UnityPlayerActivity.onDestroy()`: `mUnityPlayer.destroy(); super.onDestroy()`. */
+object UnityPlayerActivityOnDestroyFingerprint : Fingerprint(
+    definingClass = "Lcom/unity3d/player/UnityPlayerActivity;",
+    name = "onDestroy",
+    returnType = "V",
+    parameters = listOf(),
+)
+
+/** T22 — `FacebookContentProvider.onCreate()`: provider init only, always `true`. */
+object FacebookContentProviderOnCreateFingerprint : Fingerprint(
+    definingClass = "Lcom/facebook/FacebookContentProvider;",
+    name = "onCreate",
+    returnType = "Z",
+    parameters = listOf(),
+)
+
+/** T23 — `FacebookContentProvider.query(...)`: stock body returns `null`. */
+object FacebookContentProviderQueryFingerprint : Fingerprint(
+    definingClass = "Lcom/facebook/FacebookContentProvider;",
+    name = "query",
+    returnType = "Landroid/database/Cursor;",
+    parameters = listOf(
+        "Landroid/net/Uri;",
+        "[Ljava/lang/String;",
+        "Ljava/lang/String;",
+        "[Ljava/lang/String;",
+        "Ljava/lang/String;",
+    ),
+)
+
+/** T24 — `FacebookContentProvider.insert(...)`: stock body returns `null`. */
+object FacebookContentProviderInsertFingerprint : Fingerprint(
+    definingClass = "Lcom/facebook/FacebookContentProvider;",
+    name = "insert",
+    returnType = "Landroid/net/Uri;",
+    parameters = listOf("Landroid/net/Uri;", "Landroid/content/ContentValues;"),
+)
+
+/** T25 — `FacebookContentProvider.delete(...)`: stock body returns `0`. */
+object FacebookContentProviderDeleteFingerprint : Fingerprint(
+    definingClass = "Lcom/facebook/FacebookContentProvider;",
+    name = "delete",
+    returnType = "I",
+    parameters = listOf("Landroid/net/Uri;", "Ljava/lang/String;", "[Ljava/lang/String;"),
+)
+
+/** T26 — `FacebookContentProvider.update(...)`: stock body returns `0`. */
+object FacebookContentProviderUpdateFingerprint : Fingerprint(
+    definingClass = "Lcom/facebook/FacebookContentProvider;",
+    name = "update",
+    returnType = "I",
+    parameters = listOf(
+        "Landroid/net/Uri;",
+        "Landroid/content/ContentValues;",
+        "Ljava/lang/String;",
+        "[Ljava/lang/String;",
+    ),
+)
+
+/** T27 — `CustomTabActivity.onCreate(Bundle)`: FB login / ad tab, not used by the game. */
+object FacebookCustomTabActivityOnCreateFingerprint : Fingerprint(
+    definingClass = "Lcom/facebook/CustomTabActivity;",
+    name = "onCreate",
+    returnType = "V",
+    parameters = listOf("Landroid/os/Bundle;"),
+)
+
+/** T28 — `CustomTabActivity.onDestroy()`. */
+object FacebookCustomTabActivityOnDestroyFingerprint : Fingerprint(
+    definingClass = "Lcom/facebook/CustomTabActivity;",
+    name = "onDestroy",
+    returnType = "V",
+    parameters = listOf(),
 )

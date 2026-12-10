@@ -35,14 +35,14 @@ Direct URL:
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.54.0](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.54.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;182 patches total
+> **[v1.55.0-dev.14](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.55.0-dev.14)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;197 patches total
 <details>
 <summary>📦 Into the Dead 2&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
 <br>
 
 **🎯 Supported versions:**
 
-| 1.89.0 |
+| 1.89.1 |
 | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
@@ -75,7 +75,7 @@ Direct URL:
 
 **🎯 Supported versions:**
 
-| 12.8.5 |
+| 12.8.7 |
 | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
@@ -156,18 +156,41 @@ Direct URL:
 </details>
 
 <details>
+<summary>📦 Ninja Arashi 3&nbsp;&nbsp;•&nbsp;&nbsp;9 patches</summary>
+<br>
+
+**🎯 Supported versions:**
+
+| 1.7 |
+| :---: |
+
+| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
+|----------|----------------|-----------|
+| [Bypass PairIP license check](#bypass-pairip-license-check) | Disables PairIP (com.pairip.licensecheck) verification: no install-source check, no Play licensing bind, no paywall and no delayed process exit. Required for sideloaded or re-signed APKs, which PairIP would otherwise close with LicenseActivity and System.exit(0). |  |
+| [Free Ad Rewards](#free-ad-rewards) | Every "watch an ad" button grants its reward immediately without playing an ad (free gold/diamonds, stamina, revive, artifact chest, dungeon doublers). Works offline. Rewards can be claimed repeatedly. |  |
+| [Free IAP Entries](#free-iap-entries) | Daily Offer, Battle Pass, artifact flash-sale and equipment-pack buttons grant their rewards locally instead of opening Google Play Billing, and the remaining IAPController purchase entries are redirected to the game's own grant methods. Works offline. |  |
+| [Free In-App Purchases](#free-in-app-purchases) | Every shop button grants its item with no Play Billing sheet and no payment: remove-ads becomes owned and the four diamond packs pay out 1,000 / 2,500 / 7,500 / 20,000 gems. Works offline. |  |
+| [Free Store Purchases](#free-store-purchases) | The Gems, Gold, Chapter Pack, Daily Offer and First/Second Purchase store buttons grant their rewards locally instead of opening Google Play Billing. Gem packs grant 200 / 1,000 / 2,000 / 4,000 / 10,000 gems. Works offline. |  |
+| [Play Offline](#play-offline) | Skips the Google Play Games cloud-save login that can never succeed on a re-signed build: the title screen shows the game's own "tap to play" button instead of a RETRY dead-end. Local progress is kept; only cloud sync is absent. |  |
+| [Remove Ads](#remove-ads) | The game behaves as if the no-ads pack is owned: interstitial and banner ads are suppressed and "watch ad" buttons pay out without playing an ad. Works offline and needs no purchase. |  |
+| [Unlimited Currency](#unlimited-currency) | Gems, gold, stamina and keys are never spent: the CharacterStats DecreaseGem/DecreaseKey/DecreaseKeyRare/ConsumeStamina/ConsumeGold methods are no-ops. Normal increases and all free grant patches keep working. |  |
+| [Unlock Battle Pass Premium](#unlock-battle-pass-premium) | Unlocks the premium Battle Pass track for free: the purchase button runs the game's own reward grant instead of starting a Play Billing purchase. The super-premium track is unchanged. |  |
+
+</details>
+
+<details>
 <summary>📦 Ophelia's Paradise&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
 <br>
 
 **🎯 Supported versions:**
 
-| 26.11.15 |
+| 26.12.6 |
 | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
 | [Bypass PairIP license check](#bypass-pairip-license-check) | Disables the PairIP licence check (Play licensing service, signed-response validation, paywall/error dialog and the delayed System.exit) so the re-signed app launches instead of closing itself. Required for every other Ophelia's Paradise patch. |  |
-| [Unlock full version](#unlock-full-version) | Makes PremiumUpgrade.HasPremiumUpgrade() always return true, unlocking the full version: no lives/energy system, unlocked character and gem selection, and no out-of-lives ad popup. The check is a local PlayerPrefs flag with no server-side validation, so the entitlement persists. |  |
+| [Unlock full version](#unlock-full-version) | Makes PremiumUpgrade.HasPremiumUpgrade() always return true, unlocking the full version: no lives/energy system, unlocked character and gem selection, no out-of-lives ad popup and no interstitial ads for premium users. The check is a local PlayerPrefs flag with no server-side validation, so the entitlement persists. |  |
 
 </details>
 
@@ -177,7 +200,7 @@ Direct URL:
 
 **🎯 Supported versions:**
 
-| 1.3.951 |
+| 1.3.956 |
 | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
@@ -344,7 +367,7 @@ Direct URL:
 
 **🎯 Supported versions:**
 
-| 1.0.52 |
+| 1.0.53 |
 | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
@@ -562,7 +585,7 @@ Direct URL:
 
 **🎯 Supported versions:**
 
-| 0.0.3580 |
+| 0.0.3630 |
 | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
@@ -615,7 +638,7 @@ Direct URL:
 
 **🎯 Supported versions:**
 
-| 4.9.1.0 |
+| 4.9.2.0 |
 | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
@@ -642,12 +665,31 @@ Direct URL:
 </details>
 
 <details>
+<summary>📦 Piano Tiles 2&nbsp;&nbsp;•&nbsp;&nbsp;5 patches</summary>
+<br>
+
+**🎯 Supported versions:**
+
+| 1.13.8 |
+| :---: |
+
+| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
+|----------|----------------|-----------|
+| [Free ad rewards](#free-ad-rewards) | Rewarded videos are granted instantly — tap "watch ad" for a revive, boost or bonus and the reward is paid out without playing a video. The reward button is always available. |  |
+| [Free in-app purchases](#free-in-app-purchases) | Real-money store products (diamond packs, bundles, album, resurrection boxes, remove-ads) are granted instantly and locally instead of opening Play Billing, so no payment sheet and no server receipt check is involved. |  |
+| [Free store items](#free-store-items) | Revives and the speed/miss/exp boosts cost 0 coins or diamonds in the store. Real-money products keep their price. |  |
+| [Remove ads](#remove-ads) | Interstitial ads never load, request or show; gameplay resumes through the game's own ad-hidden callback. Banner/preload traffic stops as well. |  |
+| [Unlock VIP](#unlock-vip) | Forces the native PianoIapManager to report an active VIP subscription (isVip = true, subscriber type = 3), unlocking VIP albums, benefits and badges without a server check. |  |
+
+</details>
+
+<details>
 <summary>📦 Crossy Road&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
 **🎯 Supported versions:**
 
-| 7.15.0 |
+| 7.16.0 |
 | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
@@ -708,7 +750,7 @@ Direct URL:
 
 **🎯 Supported versions:**
 
-| 1.74.0 |
+| 1.75.0 |
 | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
@@ -927,7 +969,7 @@ Direct URL:
 </details>
 
 <details>
-<summary>📦 Shadow Fight 2&nbsp;&nbsp;•&nbsp;&nbsp;5 patches</summary>
+<summary>📦 Shadow Fight 2&nbsp;&nbsp;•&nbsp;&nbsp;6 patches</summary>
 <br>
 
 **🎯 Supported versions:**
@@ -939,6 +981,7 @@ Direct URL:
 |----------|----------------|-----------|
 | [Remove Ads](#remove-ads) | Stops interstitials from ever being registered, so none can be shown (native libil2cpp.so, arm64-v8a + armeabi-v7a). Rewarded ads stay registered for in-game rewards; this build has no banner ad type to remove. |  |
 | [Shadow Fight 2 Anti-Tamper](#shadow-fight-2-anti-tamper) | Disables Shadow Fight 2's DEX anti-tamper: every failed signature, installer-id, debug, emulator and pirate-app check is reported to Unity as a success, so a re-signed or sideloaded build starts normally. |  |
+| [Skip Google Play sign-in](#skip-google-play-sign-in) | Launches straight into the game as a guest: skips the Play Games sign-in prompt and the "progress will be lost" cloud-save warning at startup (native libil2cpp.so, arm64-v8a + armeabi-v7a). Signing in later from the in-game settings still works. |  |
 | [Unlimited Coins](#unlimited-coins) | Shows 1,000,000,000 gold and makes every gold purchase pass its affordability check (native libil2cpp.so, arm64-v8a + armeabi-v7a). The real stored balance is not modified. |  |
 | [Unlimited Energy](#unlimited-energy) | Keeps energy full: the native clamp in libil2cpp.so always stores the maximum value through the game's real setter, so spending never drains energy (arm64-v8a + armeabi-v7a). |  |
 | [Unlimited Gems](#unlimited-gems) | Shows 1,000,000,000 gems and makes every gem purchase pass its affordability check (native libil2cpp.so, arm64-v8a + armeabi-v7a). The real stored balance is not modified. |  |
@@ -998,7 +1041,7 @@ Direct URL:
 
 **🎯 Supported versions:**
 
-| 1.5.2 |
+| 1.5.3 |
 | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |

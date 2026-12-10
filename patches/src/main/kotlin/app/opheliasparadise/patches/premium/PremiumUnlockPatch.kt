@@ -18,20 +18,28 @@ import app.opheliasparadise.patches.shared.Constants.COMPATIBILITY_OPHELIAS_PARA
  * anywhere in the C# assembly — so forcing the predicate to `true` is the entire
  * unlock.
  *
- * Only three call sites consume it (all verified in the arm64 disassembly):
- *   LifeManager.OnEnable+0x10                          — hides the hearts/life UI
- *   CircleRotator.<ShowAndSelectUiElements>d__20+0x238 — unlocks character/gem selection
+ * 26.12.6 (9005) widened the number of consumers from 3 to 6 — all verified as
+ * direct `BL` calls to the method in the arm64 disassembly:
+ *   LifeManager.OnEnable+0x40                          — hides the hearts/life UI
  *   MainMenuButtons.Play+0x3c                          — skips the "out of lives" ad popup
+ *   BoxDropAnimation.MoveNext+0x238                    — unlocks character/gem selection
+ *   WaveLevel.MoveNext+0x110                           — level-flow premium branch
+ *   AdsManager.TryShowInterstitial+0x3c                — premium users skip interstitials
+ *   AdsManager.CreateInterstitialAd+0xa0               — no interstitial is even built
+ *
+ * Since every consumer goes through the static method, one body replacement covers
+ * all of them.
  *
  * Site (arm64, on-disk offset = vaddr - 0x4000):
- *   vaddr 0x29B1F24 → file 0x29ADF24, function start   (26.11.15 — was 0x29B1E1C / 0x29ADE1C)
+ *   vaddr 0x29B9608 → file 0x29B5608, function start
+ *     (26.12.6 — was 0x29B1F24 / 0x29ADF24 in 26.11.15)
  *
- * Verify window (16 bytes, unique in libil2cpp.so):
- *   FE 0F 1E F8 F4 4F 01 A9 13 A6 01 B0 D4 88 01 90
+ * Verify window (16 bytes, unique in libil2cpp.so — 1 hit on 26.12.6):
+ *   FE 0F 1E F8 F4 4F 01 A9 53 A6 01 D0 14 89 01 90
  *     str  x30, [sp, #-0x20]!
  *     stp  x20, x19, [sp, #0x10]
- *     adrp x19, 0x5e72000
- *     adrp x20, 0x5ac9000   (prologue of the original body)
+ *     adrp x19, ...   (PlayerPrefs statics / lazy class init)
+ *     adrp x20, ...
  *
  * Replacement (same length — the hex patch library zero-pads shorter replacements,
  * so the windows must match):
@@ -47,9 +55,9 @@ import app.opheliasparadise.patches.shared.Constants.COMPATIBILITY_OPHELIAS_PARA
 val premiumUnlockPatch = rawResourcePatch(
     name = "Unlock full version",
     description = "Makes PremiumUpgrade.HasPremiumUpgrade() always return true, unlocking the " +
-        "full version: no lives/energy system, unlocked character and gem selection, and no " +
-        "out-of-lives ad popup. The check is a local PlayerPrefs flag with no server-side " +
-        "validation, so the entitlement persists.",
+        "full version: no lives/energy system, unlocked character and gem selection, no " +
+        "out-of-lives ad popup and no interstitial ads for premium users. The check is a local " +
+        "PlayerPrefs flag with no server-side validation, so the entitlement persists.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_OPHELIAS_PARADISE)
@@ -58,8 +66,8 @@ val premiumUnlockPatch = rawResourcePatch(
     dependsOn(pairipBypassPatch)
 
     dependsOn(hexPatch(block = {
-        // PremiumUpgrade.HasPremiumUpgrade() @ vaddr 0x29B1F24 (file 0x29ADF24)
-        "FE 0F 1E F8 F4 4F 01 A9 13 A6 01 B0 D4 88 01 90" asPatternTo
+        // PremiumUpgrade.HasPremiumUpgrade() @ vaddr 0x29B9608 (file 0x29B5608)
+        "FE 0F 1E F8 F4 4F 01 A9 53 A6 01 D0 14 89 01 90" asPatternTo
             "20 00 80 52 C0 03 5F D6 1F 20 03 D5 1F 20 03 D5" inFile
             "lib/arm64-v8a/libil2cpp.so"
     }))

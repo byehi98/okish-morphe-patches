@@ -6,7 +6,7 @@ import app.morphe.patches.all.misc.hex.HexPatchBuilder
 import app.morphe.patches.all.misc.hex.hexPatch
 
 /**
- * Static (on-disk) native IAP patch for Into the Dead 2 1.89.0, arm64-v8a **and** armeabi-v7a.
+ * Static (on-disk) native IAP patch for Into the Dead 2 1.89.1, arm64-v8a **and** armeabi-v7a.
  *
  * Replaces the old approach of shipping a helper .so that patched libil2cpp.so in memory at
  * runtime: the decision points are rewritten directly in both libil2cpp.so files while the
@@ -23,13 +23,15 @@ import app.morphe.patches.all.misc.hex.hexPatch
  *   SubscriptionManager.ProcessSubscriptionRewards        -> 1
  *   PurchaseManager.get_Busy                              -> false
  *
- * 1.89.0 anchors were derived as follows: the 1.88.0 XAPK (arm64 lib sha256
- * 877bca6f4583f6be9490a057326ab366d02c636074272f0d6a890d38bb1572bc, armv7 lib
- * a4daf830ea3122b91166a4c66adda954875b79689ef3e8a6bdcbdb02160b0355) was dumped with
- * Il2CppDumper, every 1.88.0 patch site was mapped to its containing method, and the same
- * methods were re-located in the 1.89.0 dump:
- *   arm64 lib sha256 aa3e3403da3fb6942353a5b4c35357a9d5802a9208c5ca164c0f4175d798c6dc
- *   armv7 lib sha256 2969b4405ee3218d9179b6786fc454d381d4d00dfb7b7afb57eed0a1f7bda77b
+ * 1.89.1 anchors were re-derived from a fresh Il2CppDumper run (metadata v31) on both 1.89.1
+ * libil2cpp.so files:
+ *   arm64 lib sha256 d95912e1f70c6cc46ee9b014a16f69e987309b7e7cdffa37ca61a0d8e13f540c
+ *   armv7 lib sha256 3221b4ba9b7850aaa65a36a12dcbee4f4d503f14825798faa9855cf2823c5c8b
+ * Each of the eight IL2CPP methods above was located via its RVA in dump.cs, the patch site
+ * was identified by disassembly, and the anchor was rebuilt from the bytes actually present
+ * at that site. Only RELOCATION-DEPENDENT words (bl targets, adrp page immediates, PC-relative
+ * literal pool offsets) changed between 1.89.0 and 1.89.1; the patched instruction semantics
+ * are identical.
  *
  * Every anchor below was verified to occur exactly once in its target file. hexPatch throws a
  * PatchException when a pattern is missing, so a stale anchor fails the build instead of
@@ -58,32 +60,32 @@ private val iapSitesArm64: HexPatchBuilder.() -> Unit = {
         "E8 03 00 2A 60 1A 40 F9 1F 20 03 D5 40 19 00 B4 34 19 00 B4" inFile LIB_ARM64
 
     // DR2PurchaseFlowHandler.<VerifyReceipt>.MoveNext — receipt status store (w8 -> wzr).
-    "E8 17 9F 1A 08 79 1F 53 88 1A 00 B9 49 18 00 B4 2A 26 01 B0" asPatternTo
-        "E8 17 9F 1A 08 79 1F 53 9F 1A 00 B9 49 18 00 B4 2A 26 01 B0" inFile LIB_ARM64
+    "E8 17 9F 1A 08 79 1F 53 88 1A 00 B9 49 18 00 B4 2A 26 01 F0" asPatternTo
+        "E8 17 9F 1A 08 79 1F 53 9F 1A 00 B9 49 18 00 B4 2A 26 01 F0" inFile LIB_ARM64
 
     // APurchaseFlowHandler.<VerifyReceipt>.MoveNext — receipt status store (w8 -> wzr).
-    "E8 17 9F 1A 08 79 1F 53 88 1A 00 B9 69 12 00 B4 8A 10 01 F0" asPatternTo
-        "E8 17 9F 1A 08 79 1F 53 9F 1A 00 B9 69 12 00 B4 8A 10 01 F0" inFile LIB_ARM64
+    "E8 17 9F 1A 08 79 1F 53 88 1A 00 B9 69 12 00 B4 AA 10 01 90" asPatternTo
+        "E8 17 9F 1A 08 79 1F 53 9F 1A 00 B9 69 12 00 B4 AA 10 01 90" inFile LIB_ARM64
 
     // DefaultPikPokFlowHandler.<PurchaseCompleteFlow>.MoveNext — completion gate (w8 = 0).
     "08 11 40 F9 28 44 00 B4 08 19 40 B9 08 21 00 34 69 12 40 F9" asPatternTo
         "08 11 40 F9 28 44 00 B4 08 00 80 52 08 21 00 34 69 12 40 F9" inFile LIB_ARM64
 
     // PurchaseManager.OnSubscriptionDataRecieved — subscription verdict branch (tbz -> nop).
-    "E1 03 1F AA 6C A4 01 94 20 05 00 36 08 11 01 B0 E1 03 13 AA" asPatternTo
-        "E1 03 1F AA 6C A4 01 94 1F 20 03 D5 08 11 01 B0 E1 03 13 AA" inFile LIB_ARM64
+    "E1 03 1F AA 76 A4 01 94 20 05 00 36 08 11 01 B0 E1 03 13 AA" asPatternTo
+        "E1 03 1F AA 76 A4 01 94 1F 20 03 D5 08 11 01 B0 E1 03 13 AA" inFile LIB_ARM64
 
     // VIPManager.get_VIPActive — always true (prologue -> mov w0, #1 ; ret).
-    "FE 0F 1E F8 F4 4F 01 A9 F4 3A 01 F0 F3 03 00 AA 88 12 7C 39" asPatternTo
-        "20 00 80 52 C0 03 5F D6 F4 3A 01 F0 F3 03 00 AA 88 12 7C 39" inFile LIB_ARM64
+    "FE 0F 1E F8 F4 4F 01 A9 14 3B 01 90 F3 03 00 AA 88 4A 53 39" asPatternTo
+        "20 00 80 52 C0 03 5F D6 14 3B 01 90 F3 03 00 AA 88 4A 53 39" inFile LIB_ARM64
 
     // SubscriptionManager.CheckExpiryDate — subscriptions never expire (prologue -> ret).
-    "FE 57 BE A9 F4 4F 01 A9 15 3B 01 D0 F4 03 01 AA F3 03 00 AA A8 A2 7B 39" asPatternTo
-        "C0 03 5F D6 F4 4F 01 A9 15 3B 01 D0 F4 03 01 AA F3 03 00 AA A8 A2 7B 39" inFile LIB_ARM64
+    "FE 57 BE A9 F4 4F 01 A9 15 3B 01 F0 F4 03 01 AA F3 03 00 AA A8 C2 52 39" asPatternTo
+        "C0 03 5F D6 F4 4F 01 A9 15 3B 01 F0 F4 03 01 AA F3 03 00 AA A8 C2 52 39" inFile LIB_ARM64
 
     // SubscriptionManager.ProcessSubscriptionRewards — report one reward (prologue -> mov w0, #1 ; ret).
-    "FF 03 01 D1 FE 5F 01 A9 F6 57 02 A9 F4 4F 03 A9 14 3B 01 B0 F3 03 01 AA" asPatternTo
-        "20 00 80 52 C0 03 5F D6 F6 57 02 A9 F4 4F 03 A9 14 3B 01 B0 F3 03 01 AA" inFile LIB_ARM64
+    "FF 03 01 D1 FE 5F 01 A9 F6 57 02 A9 F4 4F 03 A9 14 3B 01 D0 F3 03 01 AA" asPatternTo
+        "20 00 80 52 C0 03 5F D6 F6 57 02 A9 F4 4F 03 A9 14 3B 01 D0 F3 03 01 AA" inFile LIB_ARM64
 
     // PurchaseManager.get_Busy — never busy (prologue -> mov w0, #0 ; ret).
     "FF 43 01 D1 FE 67 01 A9 F8 5F 02 A9 F6 57 03 A9 F4 4F 04 A9 F4 27 01 90" asPatternTo
@@ -107,32 +109,32 @@ private val iapSitesArmv7: HexPatchBuilder.() -> Unit = {
         "18 60 94 E5 00 00 50 E3 00 00 A0 E1 00 00 56 E3 00 00 00 1A" inFile LIB_ARMV7
 
     // DR2PurchaseFlowHandler.<VerifyReceipt>.MoveNext — receipt status value (lsl -> mov r5, #0).
-    "10 0F 6F E1 A0 02 A0 E1 80 50 A0 E1 00 00 00 1A 49 60 F7 EB" asPatternTo
-        "10 0F 6F E1 A0 02 A0 E1 00 50 A0 E3 00 00 00 1A 49 60 F7 EB" inFile LIB_ARMV7
+    "10 0F 6F E1 A0 02 A0 E1 80 50 A0 E1 00 00 00 1A A1 5F F7 EB" asPatternTo
+        "10 0F 6F E1 A0 02 A0 E1 00 50 A0 E3 00 00 00 1A A1 5F F7 EB" inFile LIB_ARMV7
 
     // APurchaseFlowHandler.<VerifyReceipt>.MoveNext — receipt status value (lsl -> mov r5, #0).
-    "10 0F 6F E1 A0 02 A0 E1 80 50 A0 E1 00 00 00 1A 24 95 E9 EB" asPatternTo
-        "10 0F 6F E1 A0 02 A0 E1 00 50 A0 E3 00 00 00 1A 24 95 E9 EB" inFile LIB_ARMV7
+    "10 0F 6F E1 A0 02 A0 E1 80 50 A0 E1 00 00 00 1A E0 8D E9 EB" asPatternTo
+        "10 0F 6F E1 A0 02 A0 E1 00 50 A0 E3 00 00 00 1A E0 8D E9 EB" inFile LIB_ARMV7
 
     // DefaultPikPokFlowHandler.<PurchaseCompleteFlow>.MoveNext — completion gate (ldr -> mov r0, #0).
-    "00 00 55 E3 00 00 00 1A 02 92 E9 EB 0C 00 95 E5 00 00 50 E3" asPatternTo
-        "00 00 55 E3 00 00 00 1A 02 92 E9 EB 00 00 A0 E3 00 00 50 E3" inFile LIB_ARMV7
+    "00 00 55 E3 00 00 00 1A BE 8A E9 EB 0C 00 95 E5 00 00 50 E3" asPatternTo
+        "00 00 55 E3 00 00 00 1A BE 8A E9 EB 00 00 A0 E3 00 00 50 E3" inFile LIB_ARMV7
 
     // PurchaseManager.OnSubscriptionDataRecieved — subscription verdict branch (beq -> nop).
-    "00 10 A0 E3 8E 0A 02 EB 00 00 50 E3 2D 00 00 0A 18 04 9F E5" asPatternTo
-        "00 10 A0 E3 8E 0A 02 EB 00 00 50 E3 00 00 A0 E1 18 04 9F E5" inFile LIB_ARMV7
+    "00 10 A0 E3 9D 0A 02 EB 00 00 50 E3 2D 00 00 0A 18 04 9F E5" asPatternTo
+        "00 10 A0 E3 9D 0A 02 EB 00 00 50 E3 00 00 A0 E1 18 04 9F E5" inFile LIB_ARMV7
 
     // VIPManager.get_VIPActive — always true (prologue -> mov r0, #1 ; bx lr).
-    "30 48 2D E9 4C 50 9F E5 00 40 A0 E1 05 50 8F E0 00 00 D5 E5 00 00 50 E3 04 00 00 1A 38 00 9F E5 00 00 9F E7 98 D1 F5 EB" asPatternTo
-        "01 00 A0 E3 1E FF 2F E1 00 40 A0 E1 05 50 8F E0 00 00 D5 E5 00 00 50 E3 04 00 00 1A 38 00 9F E5 00 00 9F E7 98 D1 F5 EB" inFile LIB_ARMV7
+    "30 48 2D E9 4C 50 9F E5 00 40 A0 E1 05 50 8F E0 00 00 D5 E5 00 00 50 E3 04 00 00 1A 38 00 9F E5 00 00 9F E7 4E CB F5 EB" asPatternTo
+        "01 00 A0 E3 1E FF 2F E1 00 40 A0 E1 05 50 8F E0 00 00 D5 E5 00 00 50 E3 04 00 00 1A 38 00 9F E5 00 00 9F E7 4E CB F5 EB" inFile LIB_ARMV7
 
     // SubscriptionManager.CheckExpiryDate — subscriptions never expire (prologue -> bx lr).
     "F0 48 2D E9 FC 60 9F E5 00 40 A0 E1 01 50 A0 E1 06 60 8F E0 00 00 D6 E5 00 00 50 E3 0A 00 00 1A" asPatternTo
         "1E FF 2F E1 FC 60 9F E5 00 40 A0 E1 01 50 A0 E1 06 60 8F E0 00 00 D6 E5 00 00 50 E3 0A 00 00 1A" inFile LIB_ARMV7
 
     // SubscriptionManager.ProcessSubscriptionRewards — report one reward (prologue -> mov r0, #1 ; bx lr).
-    "F0 4B 2D E9 18 D0 4D E2 84 42 9F E5 00 70 A0 E1 01 80 A0 E1" asPatternTo
-        "01 00 A0 E3 1E FF 2F E1 84 42 9F E5 00 70 A0 E1 01 80 A0 E1" inFile LIB_ARMV7
+    "F0 47 2D E9 18 D0 4D E2 D0 42 9F E5 00 70 A0 E1 01 90 A0 E1" asPatternTo
+        "01 00 A0 E3 1E FF 2F E1 D0 42 9F E5 00 70 A0 E1 01 90 A0 E1" inFile LIB_ARMV7
 
     // PurchaseManager.get_Busy — never busy (prologue -> mov r0, #0 ; bx lr).
     "F0 48 2D E9 10 D0 4D E2 70 51 9F E5 00 40 A0 E1 05 50 8F E0 00 00 D5 E5 00 00 50 E3 0D 00 00 1A" asPatternTo

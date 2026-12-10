@@ -8,7 +8,7 @@ import kotlin.io.readBytes
 import kotlin.io.writeBytes
 
 /**
- * Swamp Attack 2 v1.5.2 · **Unlimited Currency (static native patch)**.
+ * Swamp Attack 2 v1.5.3 · **Unlimited Currency (static native patch)**.
  *
  * Unity IL2CPP title: game logic lives 100 % in `libil2cpp.so`, there is no
  * game DEX code (see notes/premium-bypass.md §3, targets C1–C8). This patch
@@ -51,11 +51,11 @@ import kotlin.io.writeBytes
  * DISPLAY PIN — GetResourceAmount -> 99999999 (1 site per ABI)
  * ============================================================================
  * Target: `PlayerData.PlayerProfile.GetResourceAmount(GenericResource)`
- * (script.json `PlayerData.PlayerProfile$$GetResourceAmount`; 1.5.2 arm64
- * RVA `0x22D49C8`, arm32 RVA `0x11BA9E0`).
+ * (script.json `PlayerData.PlayerProfile$$GetResourceAmount`; 1.5.3 arm64
+ * RVA `0x22D4EA8`, arm32 RVA `0x11BACF8`).
  * The method is a 16-byte fast-path forwarder: load `inventory` (`[x0,#0x140]`
  * arm64 / `[r0,#0xD0]` arm32), null-check, zero the 3rd arg, tail-branch to
- * `ResourcePack.GetAmount` (arm64 RVA `0x2319688` in 1.5.2 —
+ * `ResourcePack.GetAmount` (arm64 RVA `0x2319B74` in 1.5.3 —
  * confirmed via script.json, NOT via GetResourceAmount itself). Overwriting
  * the prologue with a constant-return stub is therefore safe by the same
  * argument as the spend gates (immediate return, no stack touched; the
@@ -70,16 +70,17 @@ import kotlin.io.writeBytes
  *   arm32  `movw r0, #0xE0FF ; movt r0, #0x5F5 ; bx lr ; nop` (ARM state)
  *       =  FF 00 0E E3  F5 05 40 E3  1E FF 2F E1  00 00 A0 E1
  *
- * Gate widths are deliberately WIDE (32 bytes / 8 words, all verified
- * byte-exact against the 1.5.2 XAPK's own splits):
- * * arm64 needs only 16 (word 4 `1401132D` already differs from every
- *   `CanAfford` prologue), but 32 pins the forwarder + the null-path head.
+ * Gate widths (all verified byte-exact against the 1.5.3 XAPK's own splits):
+ * * arm64 is 16 bytes: the forwarder is exactly 16 bytes (word 3
+ *   `14011330` = B `ResourcePack.GetAmount`, already differs from every
+ *   `CanAfford` prologue); words 4+ belong to the next function and are
+ *   deliberately NOT pinned.
  * * arm32 NEEDS >16: the first 16 bytes of `GetResourceAmount` are
  *   byte-identical to `CanAfford(ResourcePack)` and
  *   `CanAfford(InventoryItem)` (`E92D4830 E59050D0 E1A04001 E3550000` —
- *   same compiler prologue shape). Word 5 disambiguates (`EBF85F57` vs
- *   `EBF85F7A`/`EBF85F6F`), so the 32-byte gate can never mis-hit a spend
- *   gate even though the pinned offsets already differ.
+ *   same compiler prologue shape). Word 5 disambiguates (`EBF85F49` vs
+ *   `EBF85F6C`/`EBF85F61`/`EBF85F55`), so the 32-byte gate can never mis-hit
+ *   a spend gate even though the pinned offsets already differ.
  *
  * ----------------------------------------------------------------------------
  * TRADEOFF VERDICT — return-constant (all types) vs type-conditional (Currency)
@@ -126,12 +127,14 @@ import kotlin.io.writeBytes
  * ============================================================================
  * SITES — RVAs from dump.cs + script.json, gate words from the shipping libs
  * ============================================================================
- * arm64 file offset = RVA − 0x4000 (R-E LOAD off 0x1E57640 = vaddr 0x1E5B640,
- * verified from the ELF program headers of the 1.5.2 XAPK's own
+ * arm64 file offset = RVA − 0x4000 (R-E LOAD off 0x1E59820 = vaddr 0x1E5D820,
+ * verified from the ELF program headers of the 1.5.3 XAPK's own
  * config.arm64_v8a.apk split). arm32 file offset = RVA (single R-E LOAD at
- * off 0 / vaddr 0). All 12 first-16-byte gate words (plus the arm32 32-byte
- * display gate) were verified byte-exact against the 1.5.2 XAPK's own
- * config.arm64_v8a.apk / config.armeabi_v7a.apk splits.
+ * off 0 / vaddr 0). All 13 first-16-byte gate words (plus the arm32 32-byte
+ * display gate) were verified byte-exact against the 1.5.3 XAPK's own
+ * config.arm64_v8a.apk / config.armeabi_v7a.apk splits (1.5.2 -> 1.5.3 code
+ * layout shift: arm64 +0x4E0, arm32 +0x318; the arm64 forwarders' tail-branch
+ * words were re-read because those BL displacements moved).
  *
  * Each site is gated on its exact 16 expected bytes at the pinned offset: a
  * mismatch SKIPS that site (logged, never written blind). A new game build
@@ -248,38 +251,38 @@ private const val PIN_ARM32 = "FF000EE3F50540E31EFF2FE10000A0E1"
 private val ARM64_SITES = listOf(
     SpendGate(
         label = "profile.CanAfford(ResourcePack) -> true",
-        rva = 0x22D4980,
-        fileOffset = 0x22D0980,
-        expectWords = arrayOf("F940A000", "B4000060", "AA1F03E2", "140112AC"),
+        rva = 0x22D4E60,
+        fileOffset = 0x22D0E60,
+        expectWords = arrayOf("F940A000", "B4000060", "AA1F03E2", "140112AF"),
     ),
     SpendGate(
         label = "profile.CanAfford(InventoryItem) -> true",
-        rva = 0x22D4998,
-        fileOffset = 0x22D0998,
-        expectWords = arrayOf("F940A000", "B4000060", "AA1F03E2", "1401161D"),
+        rva = 0x22D4E78,
+        fileOffset = 0x22D0E78,
+        expectWords = arrayOf("F940A000", "B4000060", "AA1F03E2", "14011620"),
     ),
     SpendGate(
         label = "profile.CanAfford(GenericResource,int) -> true",
-        rva = 0x22D49B0,
-        fileOffset = 0x22D09B0,
-        expectWords = arrayOf("F940A000", "B4000060", "AA1F03E3", "140115CB"),
+        rva = 0x22D4E90,
+        fileOffset = 0x22D0E90,
+        expectWords = arrayOf("F940A000", "B4000060", "AA1F03E3", "140115CE"),
     ),
     SpendGate(
         label = "profile.TryTakeResource(string,GenericResource,int,bool) -> true",
-        rva = 0x22D50B8,
-        fileOffset = 0x22D10B8,
+        rva = 0x22D5598,
+        fileOffset = 0x22D1598,
         expectWords = arrayOf("F81C0FFE", "A9015FF8", "A90257F6", "A9034FF4"),
     ),
     SpendGate(
         label = "profile.TryTakeResource(string,InventoryItem,bool) -> true",
-        rva = 0x22D53A4,
-        fileOffset = 0x22D13A4,
+        rva = 0x22D5884,
+        fileOffset = 0x22D1884,
         expectWords = arrayOf("B40000E2", "F9400C48", "B9401049", "12000064"),
     ),
     SpendGate(
         label = "profile.TryTakeResources(string,ResourcePack) -> true",
-        rva = 0x22D53C8,
-        fileOffset = 0x22D13C8,
+        rva = 0x22D58A8,
+        fileOffset = 0x22D18A8,
         expectWords = arrayOf("D10283FF", "F90023FE", "A9056FFC", "A90667FA"),
     ),
 )
@@ -287,57 +290,61 @@ private val ARM64_SITES = listOf(
 private val ARM32_SITES = listOf(
     SpendGate(
         label = "profile.CanAfford(ResourcePack) -> true",
-        rva = 0x11BA954,
-        fileOffset = 0x11BA954,
+        rva = 0x11BAC6C,
+        fileOffset = 0x11BAC6C,
         expectWords = arrayOf("E92D4830", "E59050D0", "E1A04001", "E3550000"),
     ),
     SpendGate(
         label = "profile.CanAfford(InventoryItem) -> true",
-        rva = 0x11BA980,
-        fileOffset = 0x11BA980,
+        rva = 0x11BAC98,
+        fileOffset = 0x11BAC98,
         expectWords = arrayOf("E92D4830", "E59050D0", "E1A04001", "E3550000"),
     ),
     SpendGate(
         label = "profile.CanAfford(GenericResource,int) -> true",
-        rva = 0x11BA9AC,
-        fileOffset = 0x11BA9AC,
+        rva = 0x11BACC4,
+        fileOffset = 0x11BACC4,
         expectWords = arrayOf("E92D4070", "E59060D0", "E1A04002", "E1A05001"),
     ),
     SpendGate(
         label = "profile.TryTakeResource(string,GenericResource,int,bool) -> true",
-        rva = 0x11BB23C,
-        fileOffset = 0x11BB23C,
+        rva = 0x11BB554,
+        fileOffset = 0x11BB554,
         expectWords = arrayOf("E92D4BF0", "E24DD008", "E59F5178", "E1A07000"),
     ),
     SpendGate(
         label = "profile.TryTakeResource(string,InventoryItem,bool) -> true",
-        rva = 0x11BB5C4,
-        fileOffset = 0x11BB5C4,
+        rva = 0x11BB8DC,
+        fileOffset = 0x11BB8DC,
         expectWords = arrayOf("E92D4BF0", "E24DD008", "E1A05003", "E1A07002"),
     ),
     SpendGate(
         label = "profile.TryTakeResources(string,ResourcePack) -> true",
-        rva = 0x11BB60C,
-        fileOffset = 0x11BB60C,
+        rva = 0x11BB924,
+        fileOffset = 0x11BB924,
         expectWords = arrayOf("E92D4FF0", "E24DD02C", "E59F4254", "E1A0A000"),
     ),
 )
 
 /**
  * Display pins: `PlayerProfile.GetResourceAmount` → 99999999 (see DISPLAY PIN
- * in the file KDoc for the forwarder analysis + tradeoff verdict). 32-byte
- * gates, byte-verified against the 1.5.2 XAPK's own splits.
+ * in the file KDoc for the forwarder analysis + tradeoff verdict). Gate widths
+ * are the minimum that can never mis-hit, byte-verified against the 1.5.3
+ * XAPK's own splits.
  * The arm32 gate MUST be 32 bytes: its first 16 bytes are identical to both
- * `CanAfford` prologues above (word 5 `EBF85F57` disambiguates).
+ * `CanAfford` prologues above (word 5 `EBF85F49` disambiguates).
+ * The arm64 gate is 16 bytes: the forwarder is only 16 bytes long (word 3
+ * `14011330` = B ResourcePack.GetAmount already differs from every
+ * `CanAfford` prologue), so words 4+ belong to the NEXT function and must not
+ * be pinned.
  */
 private val ARM64_DISPLAY = listOf(
     SpendGate(
         label = "profile.GetResourceAmount(*) -> 99999999 (wallet/display)",
-        rva = 0x22D49C8,
-        fileOffset = 0x22D09C8,
+        rva = 0x22D4EA8,
+        fileOffset = 0x22D0EA8,
         expectWords = arrayOf(
-            "F940A000", "B4000060", "AA1F03E2", "1401132D",
-            "F81F0FFE", "97F8C8BE", "D101C3FF", "F9001BFE",
+            "F940A000", "B4000060", "AA1F03E2", "14011330",
         ),
         stubHex = PIN_ARM64,
     ),
@@ -346,11 +353,11 @@ private val ARM64_DISPLAY = listOf(
 private val ARM32_DISPLAY = listOf(
     SpendGate(
         label = "profile.GetResourceAmount(*) -> 99999999 (wallet/display)",
-        rva = 0x11BA9E0,
-        fileOffset = 0x11BA9E0,
+        rva = 0x11BACF8,
+        fileOffset = 0x11BACF8,
         expectWords = arrayOf(
             "E92D4830", "E59050D0", "E1A04001", "E3550000",
-            "1A000000", "EBF85F57", "E1A00005", "E1A01004",
+            "1A000000", "EBF85F49", "E1A00005", "E1A01004",
         ),
         stubHex = PIN_ARM32,
     ),

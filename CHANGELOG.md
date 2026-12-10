@@ -1,3 +1,91 @@
+## [1.55.0-dev.14](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.13...v1.55.0-dev.14) (2026-12-10)
+
+### 🚀 Updated App Support
+
+* **intothedead2:** update target to version 1.89.1 ([43ae988](https://github.com/byehi98/okish-morphe-patches/commit/43ae9880bc6da81ce814673a2109f66f7ceaba73))
+
+## [1.55.0-dev.13](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.12...v1.55.0-dev.13) (2026-12-10)
+
+### 🚀 Updated App Support
+
+* **swampattack2:** update target to version 1.5.3 ([5e87ea6](https://github.com/byehi98/okish-morphe-patches/commit/5e87ea69e8a710c9c285bbed0e9e729e453a9e1b))
+
+## [1.55.0-dev.12](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.11...v1.55.0-dev.12) (2026-12-10)
+
+### 🚀 Updated App Support
+
+* **brotato:** update target to version 1.3.956 (v1030956) ([2ddd93a](https://github.com/byehi98/okish-morphe-patches/commit/2ddd93a395a334d0ca4ee98b4baec0b73097646d))
+
+## [1.55.0-dev.11](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.10...v1.55.0-dev.11) (2026-12-10)
+
+### 🚀 Updated App Support
+
+* **ninjaarashi3:** update target to version 1.7 (v10) ([3feab65](https://github.com/byehi98/okish-morphe-patches/commit/3feab65dea641ad0c3149171ab2eef45f3cade58))
+
+## [1.55.0-dev.10](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.9...v1.55.0-dev.10) (2026-12-10)
+
+### 🚀 Updated App Support
+
+* **adda247:** update target to version 12.8.7 ([1884fda](https://github.com/byehi98/okish-morphe-patches/commit/1884fdacfec7f528244ba16fc686ee7e09d78e44))
+
+## [1.55.0-dev.9](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.8...v1.55.0-dev.9) (2026-12-09)
+
+### ✨ New Features
+
+* **pianotiles2:** add comprehensive patch suite for version 1.13.8 ([0980ebb](https://github.com/byehi98/okish-morphe-patches/commit/0980ebbc7fb45d6961c59ce97a0f9951af775fb0))
+
+## [1.55.0-dev.8](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.7...v1.55.0-dev.8) (2026-12-09)
+
+### ✨ New Features
+
+* **ninjaarashi3:** add comprehensive patch suite for version 1.6 ([f95d9eb](https://github.com/byehi98/okish-morphe-patches/commit/f95d9eb8187d18128270d67797d128a95dbb1fdf))
+
+## [1.55.0-dev.7](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.6...v1.55.0-dev.7) (2026-12-09)
+
+### 🚀 Updated App Support
+
+* **magicsort:** update app target to version 0.0.3630 ([5e84966](https://github.com/byehi98/okish-morphe-patches/commit/5e8496649d7de9d78b4de0d5a8edf2758ae34971))
+
+## [1.55.0-dev.6](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.5...v1.55.0-dev.6) (2026-12-09)
+
+### 🚀 Updated App Support
+
+* **hillclimb:** update app target to version 1.75.0 ([c89d8c1](https://github.com/byehi98/okish-morphe-patches/commit/c89d8c14082d1d9b203a358ac8268a1ba9beacb0))
+
+## [1.55.0-dev.5](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.4...v1.55.0-dev.5) (2026-12-08)
+
+### 🚀 Updated App Support
+
+* **swampattack:** update app target to version 4.9.2.0 ([e1a9082](https://github.com/byehi98/okish-morphe-patches/commit/e1a9082976291494bc529131b2e3dbfe3a58908d))
+
+## [1.55.0-dev.4](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.3...v1.55.0-dev.4) (2026-12-07)
+
+### 🚀 Updated App Support
+
+* **crossyroad:** update app target to version 7.16.0 ([00d6add](https://github.com/byehi98/okish-morphe-patches/commit/00d6add61ac4d32cc5f08502aad6731e88de3b81))
+
+## [1.55.0-dev.3](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.2...v1.55.0-dev.3) (2026-12-07)
+
+### 🚀 Updated App Support
+
+* **fancypants:** update app target to version 1.0.53 ([8f31088](https://github.com/byehi98/okish-morphe-patches/commit/8f310888091cd1d9573dc5a7e69ac4b5ca4b1f47))
+
+## [1.55.0-dev.2](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0-dev.1...v1.55.0-dev.2) (2026-12-07)
+
+### 🚀 Updated App Support
+
+* **opheliasparadise:** update app target to version 26.12.6 ([889b564](https://github.com/byehi98/okish-morphe-patches/commit/889b5647fda1a7f187cfcd90dcc6f6564dc10460))
+
+## [1.55.0-dev.1](https://github.com/byehi98/okish-morphe-patches/compare/v1.54.0...v1.55.0-dev.1) (2026-12-06)
+
+### 🐛 Bug Fixes
+
+* **shadowfight2:** refactor native site application across ABIs - fixes ([d9c7d66](https://github.com/byehi98/okish-morphe-patches/commit/d9c7d6677bd9eb72c951fd71f9749ed3e4abe1c4))
+
+### ✨ New Features
+
+* **shadowfight2:** add skip google play sign-in patch ([864e93a](https://github.com/byehi98/okish-morphe-patches/commit/864e93aef15d4022999cbfe4ec2c2b1090ac3248))
+
 ## [1.54.0](https://github.com/byehi98/okish-morphe-patches/compare/v1.53.1...v1.54.0) (2026-12-06)
 
 ### ✨ New Features

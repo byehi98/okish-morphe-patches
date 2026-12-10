@@ -44,27 +44,23 @@ val shadowFight2UnlimitedEnergyPatch = rawResourcePatch(
 
     execute {
         applyNativeSites(
-            patchName = "Unlimited Energy (2.46.0, arm64-v8a)",
-            libPath = LIB_ARM64,
-            sites = listOf(
-                // §4.1 — KBKGBCEGIJF: csel w20,w20,w8,gt -> mov w20,w8 (store max).
-                NativeSite(
-                    label = "energy clamp (arm64)",
-                    verifyHex = "600a41f9610e41f9e2031faa1f01146b94c2881a577fad979f02006b80030054",
-                    replacementHex = "600a41f9610e41f9e2031faa1f01146bf403082a577fad979f02006b80030054",
+            patchName = "Unlimited Energy (2.46.0)",
+            libs = linkedMapOf(
+                LIB_ARM64 to listOf(
+                    // §4.1 — KBKGBCEGIJF: csel w20,w20,w8,gt -> mov w20,w8 (store max).
+                    NativeSite(
+                        label = "energy clamp (arm64)",
+                        verifyHex = "600a41f9610e41f9e2031faa1f01146b94c2881a577fad979f02006b80030054",
+                        replacementHex = "600a41f9610e41f9e2031faa1f01146bf403082a577fad979f02006b80030054",
+                    ),
                 ),
-            ),
-        )
-
-        applyNativeSites(
-            patchName = "Unlimited Energy (2.46.0, armeabi-v7a)",
-            libPath = LIB_V7A,
-            sites = listOf(
-                // §4.2 — KBKGBCEGIJF: movgt r6,r5 -> mov r0,r0 (NOP; keeps r6 = max).
-                NativeSite(
-                    label = "energy clamp (v7a)",
-                    verifyHex = "166e84e20070a0e34f0096e8050056e10560a0c100708de570e3a0eb000056e1",
-                    replacementHex = "166e84e20070a0e34f0096e8050056e10000a0e100708de570e3a0eb000056e1",
+                LIB_V7A to listOf(
+                    // §4.2 — KBKGBCEGIJF: movgt r6,r5 -> mov r0,r0 (NOP; keeps r6 = max).
+                    NativeSite(
+                        label = "energy clamp (v7a)",
+                        verifyHex = "166e84e20070a0e34f0096e8050056e10560a0c100708de570e3a0eb000056e1",
+                        replacementHex = "166e84e20070a0e34f0096e8050056e10000a0e100708de570e3a0eb000056e1",
+                    ),
                 ),
             ),
         )

@@ -14,13 +14,13 @@ object Constants {
         apkFileType = ApkFileType.XAPK,
         appIconColor = 0xFF9800,
         targets = listOf(
-            // 1.0.52 / versionCode 70 — published splits for both arm64-v8a and
+            // 1.0.53 / versionCode 71 — published splits for both arm64-v8a and
             // armeabi-v7a (the Uptodown bundle ships both ABI splits in one XAPK).
             AppTarget(
-                version = "1.0.52",
+                version = "1.0.53",
                 versionCodes = mapOf(
-                    SupportedAbi.ARM64_V8A to 70,
-                    SupportedAbi.ARMEABI_V7A to 70,
+                    SupportedAbi.ARM64_V8A to 71,
+                    SupportedAbi.ARMEABI_V7A to 71,
                 ),
             )
         )

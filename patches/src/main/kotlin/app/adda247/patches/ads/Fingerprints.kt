@@ -12,12 +12,12 @@ import com.android.tools.smali.dexlib2.AccessFlags
 // dispatches every ad operation the Dart side requests.
 
 /**
- * io.flutter.plugins.googlemobileads.n.onMethodCall(Lw00/h;Lw00/i$d;)V — public.
+ * io.flutter.plugins.googlemobileads.GoogleMobileAdsPlugin.onMethodCall(Liz/h;Liz/i$d;)V — public.
  *
  * The GoogleMobileAdsPlugin `MethodChannel.MethodCallHandler` (jadx: `C19948n`) for the
  * "plugins.flutter.io/google_mobile_ads" channel (registered in onAttachedToEngine —
- * confirmed n.smali:275). Its body is a single `hashCode()` + `sparse-switch` +
- * `String.equals` dispatch over EVERY ad operation Dart can request:
+ * confirmed GoogleMobileAdsPlugin.smali:275). Its body is a single `hashCode()` +
+ * `sparse-switch` + `String.equals` dispatch over EVERY ad operation Dart can request:
  *
  *   load*  : loadBannerAd, loadInterstitialAd, loadRewardedAd, loadRewardedInterstitialAd,
  *            loadNativeAd, loadAppOpenAd, loadFluidAd, loadAdManagerBannerAd,
@@ -29,21 +29,22 @@ import com.android.tools.smali.dexlib2.AccessFlags
  *            updateRequestConfiguration, getRequestConfiguration,
  *            disableMediationInitialization)
  *
- * Confirmed smali: classes6/io/flutter/plugins/googlemobileads/n.smali:535 (.registers 23 —
- * v0..v19 locals + p0=v20, p1=v21 (MethodCall), p2=v22 (Result); NO try/catch and NO monitor
- * anywhere in the method, so an index-0 injection is verifier-safe).
+ * Confirmed smali (12.8.7): classes6/io/flutter/plugins/googlemobileads/GoogleMobileAdsPlugin.smali:535
+ * (.registers 23 — v0..v19 locals + p0=v20, p1=v21 (MethodCall), p2=v22 (Result); NO try/catch
+ * and NO monitor anywhere in the method, so an index-0 injection is verifier-safe).
  *
- * `call.method` is read at n.smali:584 as `iget-object v5, v1, Lw00/h;->a:Ljava/lang/String;`
- * (v1 == p1 after the `move-object/from16 v1, p1` prologue). `Lw00/h;->a` is `public final`
- * (w00/h.smali:7), so a direct `iget-object` from the patch is legal.
+ * `call.method` is read as `iget-object v5, v1, Liz/h;->a:Ljava/lang/String;`
+ * (v1 == p1 after the `move-object/from16 v1, p1` prologue). `Liz/h;->a` is `public final`
+ * (iz/h.smali:7), so a direct `iget-object` from the patch is legal.
  *
  * MATCH STRATEGY — the plugin package/class/method names come from a third-party SDK and are
  * NOT obfuscated at the package level (`io/flutter/plugins/googlemobileads/...`), but R8 DID
- * rename the handler class to `n` and the Flutter channel types to `w00/h` / `w00/i$d`.
- * Because the injected code has to reference those renamed types by name anyway, the
- * fingerprint is deliberately pinned to the 12.6.7 mapping (definingClass `n`, parameters
- * `Lw00/h;`/`Lw00/i$d;`) — pinning adds no fragility the patch does not already have, and it
- * makes the match fast and unambiguous (`n` has exactly one `onMethodCall`).
+ * rename the Flutter channel types to `iz/h` / `iz/i$d` in 12.8.7 (they were `hz/h` / `hz/i$d`
+ * in 12.8.5, and `w00/h` / `w00/i$d` in 12.6.7). Because the injected code has to reference
+ * those renamed types by name anyway, the fingerprint is deliberately pinned to the current
+ * mapping (parameters `Liz/h;`/`Liz/i$d;`) — pinning adds no fragility the patch does not
+ * already have, and it makes the match fast and unambiguous (`onMethodCall` exists exactly
+ * once in that class).
  *
  * Filters are in EXACT instruction order (verified against n.smali line numbers). All filters
  * default to `MatchAfterAnywhere`, so each must appear after the previous one — the order below
@@ -71,7 +72,7 @@ object GoogleMobileAdsOnMethodCallFingerprint : Fingerprint(
     name = "onMethodCall",
     returnType = "V",
     accessFlags = listOf(AccessFlags.PUBLIC),
-    parameters = listOf("Lhz/h;", "Lhz/i\$d;"),
+    parameters = listOf("Liz/h;", "Liz/i\$d;"),
     filters = listOf(
         string("loadRewardedInterstitialAd"),
         methodCall(
