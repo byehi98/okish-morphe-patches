@@ -9,7 +9,7 @@ import app.brotato.patches.shared.Constants.COMPATIBILITY_BROTATO
  * re-signed build dies inside `AndroidManifest`'s `com.pairip.application.Application`
  * before Unity starts.
  *
- * Brotato 1.3.951 ships **PairIP v2**:
+ * Brotato 1.3.956 ships **PairIP v2**:
  *
  * ```
  * com.pairip.application.Application   extends com.safedk.android.SafeDKApplication
@@ -42,7 +42,7 @@ import app.brotato.patches.shared.Constants.COMPATIBILITY_BROTATO
  *
  * ## Why the startup program is skipped
  *
- * `StartupLauncher.launch()` runs the VM program `assets/FboEAJrc2eprcyK4` (566,567 bytes,
+ * `StartupLauncher.launch()` runs the VM program `assets/sVoVxhNPOfNVBcHC` (443,052 bytes,
  * magic `\x00IAP`, high entropy). That program is what **restores the 1,468 static strings**
  * of the 32 obfuscated vault classes — the field declarations exist in DEX but nothing in Java
  * writes them. It is also the point where `libpairipcore.so` dies: the program is keyed to the
@@ -53,9 +53,16 @@ import app.brotato.patches.shared.Constants.COMPATIBILITY_BROTATO
  * option.
  *
  * With the VM off, every vault consumer sees `null`, so the SDK auto-init entry points that
- * read it are gated too (T6–T11). All 50 DEX classes touching the vault are ad/analytics
- * SDKs, `SafeDK` and a few libraries — **none of the game** (IL2CPP metadata v29 dumps
- * cleanly, no virtualized method bodies), so this costs nothing in gameplay.
+ * read it are gated too (T6–T11). All DEX classes touching the vault are ad/analytics SDKs,
+ * `SafeDK` and a few libraries — **none of the game** (IL2CPP metadata v29 dumps cleanly).
+ *
+ * The startup program has a **second** job: it installs `java.lang.reflect.Method` handles
+ * into four obfuscated trampoline classes (`IvNnGHcYKInY`, `jQlLhVM`, `IXyhNiReLDfadr`,
+ * `BlkEeEDhtrYUc`). `UnityPlayerActivity`'s `onCreate/onStart/onPause/onStop/onDestroy`,
+ * `FacebookContentProvider.onCreate` and a few provider CRUD methods are stock SDK/Unity
+ * bodies replaced by `Method.invoke(null, args)`. Skipping the VM leaves those handles null,
+ * which NPEs at the first manifest provider (`FacebookContentProvider`) during
+ * `handleBindApplication`; the game never starts. T17–T28 rebuild the real bodies.
  *
  * This is a client-side bypass only. Play Integrity / licensing *server* decisions, cloud
  * saves and anything receipt-backed remain server-side and are not addressed here.
@@ -73,7 +80,7 @@ val pairipBypassPatch = bytecodePatch(
 
     execute {
         // T0 — `StartupLauncher.launch()` runs the startup VM program
-        // (`assets/FboEAJrc2eprcyK4`), which is the only thing that ever assigns the 32
+        // (`assets/sVoVxhNPOfNVBcHC`), which is the only thing that ever assigns the 32
         // obfuscated static string-vault classes (1,468 fields, see VaultStrings.kt).
         //
         // That program is **keyed to the original signing certificate**, so it cannot run on a
@@ -95,7 +102,14 @@ val pairipBypassPatch = bytecodePatch(
             0,
             buildString {
                 VAULT_FIELD_REFS.forEach { ref ->
-                    appendLine("const-string v1, \"$ref\"")
+                    // `/` must not survive: SDKs use vault strings as `SharedPreferences`
+                    // names (`FirebaseAppCheck`'s `StorageHelper` formats
+                    // `"com.google.firebase.appcheck.store.%s"`), and
+                    // `ContextImpl.makeFilename` throws `IllegalArgumentException("...contains a
+                    // path separator")` for it — an uncaught exception on a Firebase worker
+                    // thread, which kills the process seconds into startup. Replacing the
+                    // separator (and only that) keeps every value unique and path-safe.
+                    appendLine("const-string v1, \"${ref.replace('/', '_')}\"")
                     appendLine("sput-object v1, $ref:Ljava/lang/String;")
                 }
                 appendLine("return-void")
@@ -125,6 +139,130 @@ val pairipBypassPatch = bytecodePatch(
 
         // T6 — SafeDK ad-mediation init (runs after the providers, reads the vault).
         SafedkApplicationOnCreateFingerprint.method.addInstructions(0, "return-void")
+
+        // T17–T28 — de-virtualise the reflective `Method` trampolines. The PairIP startup
+        // program also installs `java.lang.reflect.Method` handles into a few fake SDK
+        // classes; a handful of standard SDK/Unity lifecycle bodies were replaced by
+        // `Method.invoke(null, args)`. With the VM skipped those handles stay null, so the
+        // first one to run (`FacebookContentProvider.onCreate`, a manifest provider) NPEs
+        // and the app dies during `handleBindApplication`. The real bodies are stock
+        // boilerplate; rebuild them here. The stub is prepended and ends with `return`, so
+        // the old reflective tail becomes dead code.
+        UnityPlayerActivityOnCreateFingerprint.method.addInstructions(
+            0,
+            """
+                const/4 v0, 0x1
+                invoke-virtual {p0, v0}, Landroid/app/Activity;->requestWindowFeature(I)Z
+                invoke-super {p0, p1}, Landroid/app/Activity;->onCreate(Landroid/os/Bundle;)V
+                invoke-virtual {p0}, Landroid/app/Activity;->getIntent()Landroid/content/Intent;
+                move-result-object v1
+                const-string v0, "unity"
+                invoke-virtual {v1, v0}, Landroid/content/Intent;->getStringExtra(Ljava/lang/String;)Ljava/lang/String;
+                move-result-object v2
+                invoke-virtual {p0, v2}, Lcom/unity3d/player/UnityPlayerActivity;->updateUnityCommandLineArguments(Ljava/lang/String;)Ljava/lang/String;
+                move-result-object v2
+                invoke-virtual {v1, v0, v2}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
+                new-instance v3, Lcom/unity3d/player/UnityPlayer;
+                invoke-direct {v3, p0, p0}, Lcom/unity3d/player/UnityPlayer;-><init>(Landroid/content/Context;Lcom/unity3d/player/IUnityPlayerLifecycleEvents;)V
+                iput-object v3, p0, Lcom/unity3d/player/UnityPlayerActivity;->mUnityPlayer:Lcom/unity3d/player/UnityPlayer;
+                invoke-virtual {p0, v3}, Landroid/app/Activity;->setContentView(Landroid/view/View;)V
+                invoke-virtual {v3}, Lcom/unity3d/player/UnityPlayer;->requestFocus()Z
+                return-void
+            """.trimIndent()
+        )
+
+        UnityPlayerActivityOnStartFingerprint.method.addInstructions(
+            0,
+            """
+                invoke-super {p0}, Landroid/app/Activity;->onStart()V
+                return-void
+            """.trimIndent()
+        )
+
+        UnityPlayerActivityOnPauseFingerprint.method.addInstructions(
+            0,
+            """
+                iget-object v0, p0, Lcom/unity3d/player/UnityPlayerActivity;->mUnityPlayer:Lcom/unity3d/player/UnityPlayer;
+                invoke-virtual {v0}, Lcom/unity3d/player/UnityPlayer;->pause()V
+                invoke-super {p0}, Landroid/app/Activity;->onPause()V
+                return-void
+            """.trimIndent()
+        )
+
+        UnityPlayerActivityOnStopFingerprint.method.addInstructions(
+            0,
+            """
+                invoke-super {p0}, Landroid/app/Activity;->onStop()V
+                return-void
+            """.trimIndent()
+        )
+
+        UnityPlayerActivityOnDestroyFingerprint.method.addInstructions(
+            0,
+            """
+                iget-object v0, p0, Lcom/unity3d/player/UnityPlayerActivity;->mUnityPlayer:Lcom/unity3d/player/UnityPlayer;
+                invoke-virtual {v0}, Lcom/unity3d/player/UnityPlayer;->destroy()V
+                invoke-super {p0}, Landroid/app/Activity;->onDestroy()V
+                return-void
+            """.trimIndent()
+        )
+
+        // Facebook's provider only initialises the SDK in `onCreate`; `FacebookInitProvider`
+        // does the same a few providers later (inside its own try/catch), so returning `true`
+        // here is enough. The CRUD methods are attachment-store plumbing the game never hits.
+        FacebookContentProviderOnCreateFingerprint.method.addInstructions(
+            0,
+            """
+                const/4 v0, 0x1
+                return v0
+            """.trimIndent()
+        )
+        FacebookContentProviderQueryFingerprint.method.addInstructions(
+            0,
+            """
+                const/4 v0, 0x0
+                return-object v0
+            """.trimIndent()
+        )
+        FacebookContentProviderInsertFingerprint.method.addInstructions(
+            0,
+            """
+                const/4 v0, 0x0
+                return-object v0
+            """.trimIndent()
+        )
+        FacebookContentProviderDeleteFingerprint.method.addInstructions(
+            0,
+            """
+                const/4 v0, 0x0
+                return v0
+            """.trimIndent()
+        )
+        FacebookContentProviderUpdateFingerprint.method.addInstructions(
+            0,
+            """
+                const/4 v0, 0x0
+                return v0
+            """.trimIndent()
+        )
+
+        // Chrome-Custom-Tabs shell for FB login / ad clicks; the game never opens it. Keep it
+        // from crashing if something does.
+        FacebookCustomTabActivityOnCreateFingerprint.method.addInstructions(
+            0,
+            """
+                invoke-super {p0, p1}, Landroid/app/Activity;->onCreate(Landroid/os/Bundle;)V
+                invoke-virtual {p0}, Landroid/app/Activity;->finish()V
+                return-void
+            """.trimIndent()
+        )
+        FacebookCustomTabActivityOnDestroyFingerprint.method.addInstructions(
+            0,
+            """
+                invoke-super {p0}, Landroid/app/Activity;->onDestroy()V
+                return-void
+            """.trimIndent()
+        )
 
         // T7 — Firebase auto-init. Normal body already returns false; skip the try block that
         // dereferences a null vault string (`google_storage_bucket`).
@@ -186,5 +324,54 @@ val pairipBypassPatch = bytecodePatch(
         // longer matches; ProfileInstaller NPEs on a background thread and kills the process
         // a few seconds into Unity startup. Disable the transcode/write entirely.
         ProfileInstallerWriteProfileFingerprint.method.addInstructions(0, "return-void")
+
+        // T29 — THE remaining crash: `libpairipcore.so` still gets executed. PairIP rewrote 22
+        // framework/SDK callbacks into `VMRunner.invoke("<program>", args)`, and those run on
+        // the main thread in the first seconds of startup (WorkManager's network-constraint
+        // receiver, Firebase Messaging's RegistrationIntentService/MessageForwardingService,
+        // GameAnalytics' connectivity receiver, GMS Ads, ironSource, Fyber, MBridge, Facebook,
+        // AndroidX). On a re-signed build the VM faults inside its FNV-1a opcode handler
+        // (`signal 11 SIGSEGV, code 2 SEGV_ACCERR`, page-aligned fault address) and Unity's
+        // handler kills the process: the relaunch-every-10-seconds loop.
+        //
+        // 20 of the 22 call sites discard the result; T30/T31 restore the two WorkManager
+        // workers that unbox it. Nothing the game needs lives behind those callbacks, so the
+        // bridge is disabled outright — the VM is never entered.
+        val vmRunner = classDefBy("Lcom/pairip/VMRunner;")
+        val vmInvoke = mutableClassDefBy(vmRunner).methods.first {
+            it.name == "invoke" && it.parameterTypes.size == 2
+        }
+        vmInvoke.addInstructions(
+            0,
+            """
+                const-string v0, "PairIP-VM"
+                new-instance v1, Ljava/lang/StringBuilder;
+                invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
+                const-string v2, "skipped VM program "
+                invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+                invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+                invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+                move-result-object v2
+                invoke-static {v0, v2}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+                const/4 v0, 0x0
+                return-object v0
+            """.trimIndent()
+        )
+
+        // T30/T31 — the two `Worker.doWork()` bodies that `check-cast` the VM result. Return
+        // WorkManager's own `Result.success()` so the worker completes instead of NPE-ing.
+        listOf(
+            "Landroidx/work/impl/workers/CombineContinuationsWorker;",
+            "Lcom/google/android/gms/ads/internal/offline/buffering/OfflinePingSender;",
+        ).forEach { type ->
+            mutableClassDefBy(type).methods.first { it.name == "doWork" }.addInstructions(
+                0,
+                """
+                    invoke-static {}, Landroidx/work/ListenableWorker${'$'}Result;->success()Landroidx/work/ListenableWorker${'$'}Result;
+                    move-result-object v0
+                    return-object v0
+                """.trimIndent()
+            )
+        }
     }
 }
