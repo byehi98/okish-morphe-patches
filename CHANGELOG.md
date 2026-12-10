@@ -1,3 +1,9 @@
+## [1.56.0-dev.1](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0...v1.56.0-dev.1) (2026-12-10)
+
+### ✨ New Features
+
+* **shadowfight2:** add Suppress Duel internet dialog patch ([24f7e10](https://github.com/byehi98/okish-morphe-patches/commit/24f7e105a246eb884f920b0fb69c96ad73570c2b))
+
 ## [1.55.0](https://github.com/byehi98/okish-morphe-patches/compare/v1.54.0...v1.55.0) (2026-12-10)
 
 ### 🐛 Bug Fixes
