@@ -42,22 +42,22 @@ private const val PATCH_NAME = "Ninja Arashi 3 play offline"
 private val ARM64_ANCHORS = listOf(
     NativeAnchor(
         label = "CloudSaving.ShowLoginRetry -> CloudSaving.ShowStartButtons (offline start)",
-        rva = 0x1EE7140,
-        fileOffset = 0x1EE3140,
-        verifyHex = "fe0f1df8f65701a9f44f02a9f62b0190",
+        rva = 0x1ef17c0,
+        fileOffset = 0x1eed7c0,
+        verifyHex = "fe0f1df8f65701a9f44f02a9762c0190f51501d0f4",
         // b 0x1EE91CC
-        replacementHex = "23080014",
+        replacementHex = "940a0014",
     ),
 )
 
 private val ARM32_ANCHORS = listOf(
     NativeAnchor(
         label = "CloudSaving.ShowLoginRetry -> CloudSaving.ShowStartButtons (offline start)",
-        rva = 0x117BFE4,
-        fileOffset = 0x117BFE4,
-        verifyHex = "70402de9f8619fe50040a0e10150a0e106608fe00000d6e5000050e31000001a",
+        rva = 0x1182b58,
+        fileOffset = 0x1182b58,
+        verifyHex = "70402de99862",
         // b 0x117E86C
-        replacementHex = "200a00ea",
+        replacementHex = "360d00ea",
     ),
 )
 

@@ -44,9 +44,9 @@ private const val PATCH_NAME = "Ninja Arashi 3 remove ads"
 private val ARM64_ANCHORS = listOf(
     NativeAnchor(
         label = "AdsController.IsNoAdsActive -> true",
-        rva = 0x1E294F4,
-        fileOffset = 0x1E254F4,
-        verifyHex = "fe0f1ef8f44f01a9d43101d0731b01f0",
+        rva = 0x1e31e0c,
+        fileOffset = 0x1e2de0c,
+        verifyHex = "fe0f1ef8f44f01a9543201f013",
         // mov w0, #1 ; ret
         replacementHex = "20008052c0035fd6",
     ),
@@ -55,9 +55,9 @@ private val ARM64_ANCHORS = listOf(
 private val ARM32_ANCHORS = listOf(
     NativeAnchor(
         label = "AdsController.IsNoAdsActive -> true",
-        rva = 0x107C3B4,
-        fileOffset = 0x107C3B4,
-        verifyHex = "f0412de910d04de2ac409fe504408fe0",
+        rva = 0x1080744,
+        fileOffset = 0x1080744,
+        verifyHex = "f0412de910d04de2ac409fe504",
         // mov r0, #1 ; bx lr
         replacementHex = "0100a0e31eff2fe1",
     ),

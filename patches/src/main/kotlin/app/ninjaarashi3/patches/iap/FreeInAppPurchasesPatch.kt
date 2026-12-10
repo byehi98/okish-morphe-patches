@@ -62,40 +62,40 @@ private const val PATCH_NAME = "Ninja Arashi 3 free IAP"
 private val ARM64_ANCHORS = listOf(
     NativeAnchor(
         label = "ShopPanel.BuyRemoveAd -> MainCanvas.BuyRemoveAdsSuccessed",
-        rva = 0x1E947C4,
-        fileOffset = 0x1E907C4,
-        verifyHex = "fe0f1ef8f44f01a9732e01f0341801b0682a7439",
+        rva = 0x1e9d0dc,
+        fileOffset = 0x1e990dc,
+        verifyHex = "fe0f1ef8f44f01a9132f0190b41801b0686a",
         // str x30,[sp,#-0x10]! ; bl MainCanvas.get_Instance ; ldr x30,[sp],#0x10 ;
         // b MainCanvas.BuyRemoveAdsSuccessed
-        replacementHex = "fe0f1ff880f5ff97fe0741f835fdff17",
+        replacementHex = "fe0f1ff880f5ff97fe0741f834fdff17",
     ),
     NativeAnchor(
         label = "ShopPanel.BuyDiamond_1 -> MainCanvas.BuyDiamondsSuccessed(1)",
-        rva = 0x1E94818,
-        fileOffset = 0x1E90818,
-        verifyHex = "fe0f1ef8f44f01a9732e01f0341801b0682e7439",
-        replacementHex = "fe0f1ff86bf5ff9721008052fe0741f836fdff17",
+        rva = 0x1e9d130,
+        fileOffset = 0x1e99130,
+        verifyHex = "fe0f1ef8f44f01a9132f0190b41801b0686e4239",
+        replacementHex = "fe0f1ff86bf5ff9721008052fe0741f835fdff17",
     ),
     NativeAnchor(
         label = "ShopPanel.BuyDiamond_2 -> MainCanvas.BuyDiamondsSuccessed(2)",
-        rva = 0x1E9486C,
-        fileOffset = 0x1E9086C,
-        verifyHex = "fe0f1ef8f44f01a9732e01f0341801b068327439",
-        replacementHex = "fe0f1ff856f5ff9741008052fe0741f821fdff17",
+        rva = 0x1e9d184,
+        fileOffset = 0x1e99184,
+        verifyHex = "fe0f1ef8f44f01a9132f0190b41801b068724239",
+        replacementHex = "fe0f1ff856f5ff9741008052fe0741f820fdff17",
     ),
     NativeAnchor(
         label = "ShopPanel.BuyDiamond_5 -> MainCanvas.BuyDiamondsSuccessed(5)",
-        rva = 0x1E948C0,
-        fileOffset = 0x1E908C0,
-        verifyHex = "fe0f1ef8f44f01a9732e01f0341801b068367439",
-        replacementHex = "fe0f1ff841f5ff97a1008052fe0741f80cfdff17",
+        rva = 0x1e9d1d8,
+        fileOffset = 0x1e991d8,
+        verifyHex = "fe0f1ef8f44f01a9132f0190b41801b068764239",
+        replacementHex = "fe0f1ff841f5ff97a1008052fe0741f80bfdff17",
     ),
     NativeAnchor(
         label = "ShopPanel.BuyDiamond_10 -> MainCanvas.BuyDiamondsSuccessed(10)",
-        rva = 0x1E94914,
-        fileOffset = 0x1E90914,
-        verifyHex = "fe0f1ef8f44f01a9732e01f0341801b0683a7439",
-        replacementHex = "fe0f1ff82cf5ff9741018052fe0741f8f7fcff17",
+        rva = 0x1e9d22c,
+        fileOffset = 0x1e9922c,
+        verifyHex = "fe0f1ef8f44f01a9132f0190b41801b0687a4239",
+        replacementHex = "fe0f1ff82cf5ff9741018052fe0741f8f6fcff17",
     ),
 )
 
@@ -103,42 +103,42 @@ private val ARM64_ANCHORS = listOf(
 private val ARM32_ANCHORS = listOf(
     NativeAnchor(
         label = "ShopPanel.BuyRemoveAd -> MainCanvas.BuyRemoveAdsSuccessed",
-        rva = 0x11108D4,
-        fileOffset = 0x11108D4,
-        verifyHex = "10402de950409fe504408fe00000d4e5000050e30400001a40009fe500009fe71186efeb",
+        rva = 0x1114c64,
+        fileOffset = 0x1114c64,
+        verifyHex = "10402de950409fe504408fe00000d4e5000050e30400001a40009fe500009fe7ef",
         // push {lr} ; bl MainCanvas.get_Instance ; ldr lr,[sp],#4 ;
         // b MainCanvas.BuyRemoveAdsSuccessed
-        replacementHex = "04e02de5f0f1ffeb04e09de46ffcffea",
+        replacementHex = "10402de9f0f1ffeb1040bde86ffcffea",
     ),
     NativeAnchor(
         label = "ShopPanel.BuyDiamond_1 -> MainCanvas.BuyDiamondsSuccessed(1)",
-        rva = 0x111093C,
-        fileOffset = 0x111093C,
-        verifyHex = "10402de950409fe504408fe00000d4e5000050e30400001a40009fe500009fe7f785efeb",
+        rva = 0x1114ccc,
+        fileOffset = 0x1114ccc,
+        verifyHex = "10402de950409fe504408fe00000d4e5000050e30400001a40009fe500009fe7d5",
         // push {lr} ; bl MainCanvas.get_Instance ; mov r1,#1 ; ldr lr,[sp],#4 ;
         // b MainCanvas.BuyDiamondsSuccessed
-        replacementHex = "04e02de5d6f1ffeb0110a0e304e09de46efcffea",
+        replacementHex = "10402de9d6f1ffeb0110a0e31040bde86efcffea",
     ),
     NativeAnchor(
         label = "ShopPanel.BuyDiamond_2 -> MainCanvas.BuyDiamondsSuccessed(2)",
-        rva = 0x11109A4,
-        fileOffset = 0x11109A4,
-        verifyHex = "10402de950409fe504408fe00000d4e5000050e30400001a40009fe500009fe7dd85efeb",
-        replacementHex = "04e02de5bcf1ffeb0210a0e304e09de454fcffea",
+        rva = 0x1114d34,
+        fileOffset = 0x1114d34,
+        verifyHex = "10402de950409fe504408fe00000d4e5000050e30400001a40009fe500009fe7bb",
+        replacementHex = "10402de9bcf1ffeb0210a0e31040bde854fcffea",
     ),
     NativeAnchor(
         label = "ShopPanel.BuyDiamond_5 -> MainCanvas.BuyDiamondsSuccessed(5)",
-        rva = 0x1110A0C,
-        fileOffset = 0x1110A0C,
-        verifyHex = "10402de950409fe504408fe00000d4e5000050e30400001a40009fe500009fe7c385efeb",
-        replacementHex = "04e02de5a2f1ffeb0510a0e304e09de43afcffea",
+        rva = 0x1114d9c,
+        fileOffset = 0x1114d9c,
+        verifyHex = "10402de950409fe504408fe00000d4e5000050e30400001a40009fe500009fe7a1",
+        replacementHex = "10402de9a2f1ffeb0510a0e31040bde83afcffea",
     ),
     NativeAnchor(
         label = "ShopPanel.BuyDiamond_10 -> MainCanvas.BuyDiamondsSuccessed(10)",
-        rva = 0x1110A74,
-        fileOffset = 0x1110A74,
-        verifyHex = "10402de950409fe504408fe00000d4e5000050e30400001a40009fe500009fe7a985efeb",
-        replacementHex = "04e02de588f1ffeb0a10a0e304e09de420fcffea",
+        rva = 0x1114e04,
+        fileOffset = 0x1114e04,
+        verifyHex = "10402de950409fe504408fe00000d4e5000050e30400001a40009fe500009fe787",
+        replacementHex = "10402de988f1ffeb0a10a0e31040bde820fcffea",
     ),
 )
 

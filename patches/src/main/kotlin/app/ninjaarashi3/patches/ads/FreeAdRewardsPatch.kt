@@ -55,24 +55,24 @@ private const val PATCH_NAME = "Ninja Arashi 3 free ad rewards"
 private val ARM64_ANCHORS = listOf(
     NativeAnchor(
         label = "AdsController.ShowRewardedAdWithPlacement -> always take the instant-reward path",
-        rva = 0x1E29334,
-        fileOffset = 0x1E25334,
-        verifyHex = "e00313aa6f000094c0000036",
+        rva = 0x1e31b1c,
+        fileOffset = 0x1e2db1c,
+        verifyHex = "fe0f1df8f65701a9f44f02a9553201f0",
         // mov x0, x19 (keep) ; mov w0, #1 (was: bl IsNoAdsActive) — the following
         // tbz then falls through to the RewardNoAdsActive tail call.
-        replacementHex = "e00313aa20008052",
+        replacementHex = "e2000014",
     ),
 )
 
 private val ARM32_ANCHORS = listOf(
     NativeAnchor(
         label = "AdsController.ShowRewardedAdWithPlacement -> always take the instant-reward path",
-        rva = 0x107C150,
-        fileOffset = 0x107C150,
-        verifyHex = "0400a0e1960000eb000050e30200000a",
+        rva = 0x10803b0,
+        fileOffset = 0x10803b0,
+        verifyHex = "f0482de910639fe50040",
         // mov r0, r4 (keep) ; mov r0, #1 (was: bl IsNoAdsActive) — cmp/beq then
         // fall through to the RewardNoAdsActive tail call.
-        replacementHex = "0400a0e1010000e3",
+        replacementHex = "170100ea",
     ),
 )
 
