@@ -1,3 +1,13 @@
+## [1.56.0-dev.2](https://github.com/byehi98/okish-morphe-patches/compare/v1.56.0-dev.1...v1.56.0-dev.2) (2026-12-10)
+
+### 🐛 Bug Fixes
+
+* **shadowfight2:** fix typo and formatting in Suppress VOLCANO raid ([d92edce](https://github.com/byehi98/okish-morphe-patches/commit/d92edcee81a8a57efd0a4c3ee2e066b0275ca025))
+
+### ✨ New Features
+
+* **shadowfight2:** add Suppress VOLCANO raid popup patch ([fba0380](https://github.com/byehi98/okish-morphe-patches/commit/fba0380f83b67a7a0118b618b7bb466a69461b98))
+
 ## [1.56.0-dev.1](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0...v1.56.0-dev.1) (2026-12-10)
 
 ### ✨ New Features
