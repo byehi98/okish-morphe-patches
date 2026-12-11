@@ -1,3 +1,16 @@
+## [1.56.0](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0...v1.56.0) (2026-12-11)
+
+### 🐛 Bug Fixes
+
+* **ninjaarashi3:** update Play Offline patch for version 1.7 and drop ([b1cfeec](https://github.com/byehi98/okish-morphe-patches/commit/b1cfeecb27e6d59efb00f4bcae672259b6773881))
+* **shadowfight2:** fix typo and formatting in Suppress VOLCANO raid ([d92edce](https://github.com/byehi98/okish-morphe-patches/commit/d92edcee81a8a57efd0a4c3ee2e066b0275ca025))
+* **shadowfight2:** improve Suppress VOLCANO raid popup patch ([3376e3e](https://github.com/byehi98/okish-morphe-patches/commit/3376e3ef281d92209fd9ede5551250bca5fed5ff))
+
+### ✨ New Features
+
+* **shadowfight2:** add Suppress Duel internet dialog patch ([24f7e10](https://github.com/byehi98/okish-morphe-patches/commit/24f7e105a246eb884f920b0fb69c96ad73570c2b))
+* **shadowfight2:** add Suppress VOLCANO raid popup patch ([fba0380](https://github.com/byehi98/okish-morphe-patches/commit/fba0380f83b67a7a0118b618b7bb466a69461b98))
+
 ## [1.56.0-dev.4](https://github.com/byehi98/okish-morphe-patches/compare/v1.56.0-dev.3...v1.56.0-dev.4) (2026-12-11)
 
 ### 🐛 Bug Fixes
