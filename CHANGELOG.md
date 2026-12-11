@@ -1,3 +1,9 @@
+## [1.56.1-dev.2](https://github.com/byehi98/okish-morphe-patches/compare/v1.56.1-dev.1...v1.56.1-dev.2) (2026-12-11)
+
+### 🚀 Updated App Support
+
+* **vector:** Add regex text replacement and support multiple builds ([0af7485](https://github.com/byehi98/okish-morphe-patches/commit/0af748592bcd5008c321a5f3878836d00ec98036))
+
 ## [1.56.1-dev.1](https://github.com/byehi98/okish-morphe-patches/compare/v1.56.0...v1.56.1-dev.1) (2026-12-11)
 
 ### 🚀 Updated App Support
