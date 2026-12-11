@@ -35,7 +35,7 @@ Direct URL:
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.56.0-dev.2](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.56.0-dev.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;200 patches total
+> **[v1.56.0-dev.3](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.56.0-dev.3)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;200 patches total
 <details>
 <summary>📦 Into the Dead 2&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
 <br>
@@ -983,7 +983,7 @@ Direct URL:
 | [Shadow Fight 2 Anti-Tamper](#shadow-fight-2-anti-tamper) | Disables Shadow Fight 2's DEX anti-tamper: every failed signature, installer-id, debug, emulator and pirate-app check is reported to Unity as a success, so a re-signed or sideloaded build starts normally. |  |
 | [Skip Google Play sign-in](#skip-google-play-sign-in) | Launches straight into the game as a guest: skips the Play Games sign-in prompt and the "progress will be lost" cloud-save warning at startup (native libil2cpp.so, arm64-v8a + armeabi-v7a). Signing in later from the in-game settings still works. |  |
 | [Suppress Duel internet dialog](#suppress-duel-internet-dialog) | Suppresses the Duel popup "You need an internet connection to fight in a Duel" by making its dialog factory return immediately (native libil2cpp.so, arm64-v8a + armeabi-v7a). Online play stays unchanged/unsupported and the rest of the game is untouched. |  |
-| [Suppress VOLCANO raid popup](#suppress-volcano-raid-popup) | Stops the VOLCANO raid-intro dialog ("You opened the Gates…", MORE button) that the forced Raids tutorial re-queues on map load and after every match on an offline build. Two native call sites are NOPed in libil2cpp.so (arm64-v8a + armeabi-v7a): the tutorial's quest registration and the "start quest by name" step. Stories, quests and dialogs are otherwise untouched. Side effect: child quests that only show starter-pack, news and offer/discount popups are no longer started; raids stay unavailable. |  |
+| [Suppress VOLCANO raid popup](#suppress-volcano-raid-popup) | Stops the VOLCANO raid-intro dialog ("You opened the Gates…", MORE button) that the forced Raids tutorial re-queues on map load and after every match on an offline build. The boot-time quest registration is NOPed, and the shared `AddQuestToStack` entry is hooked by a name guard that vetoes only "StartRaidTutorialAndDownloadBundles". Challenges, zone scripts, promos, stories and every other dialogue are untouched (native libil2cpp.so, arm64-v8a + armeabi-v7a). |  |
 | [Unlimited Coins](#unlimited-coins) | Shows 1,000,000,000 gold and makes every gold purchase pass its affordability check (native libil2cpp.so, arm64-v8a + armeabi-v7a). The real stored balance is not modified. |  |
 | [Unlimited Energy](#unlimited-energy) | Keeps energy full: the native clamp in libil2cpp.so always stores the maximum value through the game's real setter, so spending never drains energy (arm64-v8a + armeabi-v7a). |  |
 | [Unlimited Gems](#unlimited-gems) | Shows 1,000,000,000 gems and makes every gem purchase pass its affordability check (native libil2cpp.so, arm64-v8a + armeabi-v7a). The real stored balance is not modified. |  |

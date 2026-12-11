@@ -1,3 +1,9 @@
+## [1.56.0-dev.3](https://github.com/byehi98/okish-morphe-patches/compare/v1.56.0-dev.2...v1.56.0-dev.3) (2026-12-11)
+
+### 🐛 Bug Fixes
+
+* **shadowfight2:** improve Suppress VOLCANO raid popup patch ([3376e3e](https://github.com/byehi98/okish-morphe-patches/commit/3376e3ef281d92209fd9ede5551250bca5fed5ff))
+
 ## [1.56.0-dev.2](https://github.com/byehi98/okish-morphe-patches/compare/v1.56.0-dev.1...v1.56.0-dev.2) (2026-12-10)
 
 ### 🐛 Bug Fixes
