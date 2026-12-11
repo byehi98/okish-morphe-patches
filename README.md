@@ -35,7 +35,7 @@ Direct URL:
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.56.0-dev.3](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.56.0-dev.3)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;200 patches total
+> **[v1.56.0-dev.4](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.56.0-dev.4)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;199 patches total
 <details>
 <summary>📦 Into the Dead 2&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
 <br>
@@ -156,7 +156,7 @@ Direct URL:
 </details>
 
 <details>
-<summary>📦 Ninja Arashi 3&nbsp;&nbsp;•&nbsp;&nbsp;9 patches</summary>
+<summary>📦 Ninja Arashi 3&nbsp;&nbsp;•&nbsp;&nbsp;8 patches</summary>
 <br>
 
 **🎯 Supported versions:**
@@ -171,9 +171,8 @@ Direct URL:
 | [Free IAP Entries](#free-iap-entries) | Daily Offer, Battle Pass, artifact flash-sale and equipment-pack buttons grant their rewards locally instead of opening Google Play Billing, and the remaining IAPController purchase entries are redirected to the game's own grant methods. Works offline. |  |
 | [Free In-App Purchases](#free-in-app-purchases) | Every shop button grants its item with no Play Billing sheet and no payment: remove-ads becomes owned and the four diamond packs pay out 1,000 / 2,500 / 7,500 / 20,000 gems. Works offline. |  |
 | [Free Store Purchases](#free-store-purchases) | The Gems, Gold, Chapter Pack, Daily Offer and First/Second Purchase store buttons grant their rewards locally instead of opening Google Play Billing. Gem packs grant 200 / 1,000 / 2,000 / 4,000 / 10,000 gems. Works offline. |  |
-| [Play Offline](#play-offline) | Skips the Google Play Games cloud-save login that can never succeed on a re-signed build: the title screen shows the game's own "tap to play" button instead of a RETRY dead-end. Local progress is kept; only cloud sync is absent. |  |
+| [Play Offline](#play-offline) | Skips the Google Play Games login that can never succeed on a re-signed build and starts on the local guest save instead: stage 1 is unlocked and later stages unlock one by one as you clear them, exactly like the regular game. The title screen shows the game's own "tap to play" button instead of a RETRY dead-end; local progress is kept, only cloud sync is absent. |  |
 | [Remove Ads](#remove-ads) | The game behaves as if the no-ads pack is owned: interstitial and banner ads are suppressed and "watch ad" buttons pay out without playing an ad. Works offline and needs no purchase. |  |
-| [Unlimited Currency](#unlimited-currency) | Gems, gold, stamina and keys are never spent: the CharacterStats DecreaseGem/DecreaseKey/DecreaseKeyRare/ConsumeStamina/ConsumeGold methods are no-ops. Normal increases and all free grant patches keep working. |  |
 | [Unlock Battle Pass Premium](#unlock-battle-pass-premium) | Unlocks the premium Battle Pass track for free: the purchase button runs the game's own reward grant instead of starting a Play Billing purchase. The super-premium track is unchanged. |  |
 
 </details>

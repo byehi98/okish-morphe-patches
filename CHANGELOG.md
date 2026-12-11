@@ -1,3 +1,9 @@
+## [1.56.0-dev.4](https://github.com/byehi98/okish-morphe-patches/compare/v1.56.0-dev.3...v1.56.0-dev.4) (2026-12-11)
+
+### 🐛 Bug Fixes
+
+* **ninjaarashi3:** update Play Offline patch for version 1.7 and drop ([b1cfeec](https://github.com/byehi98/okish-morphe-patches/commit/b1cfeecb27e6d59efb00f4bcae672259b6773881))
+
 ## [1.56.0-dev.3](https://github.com/byehi98/okish-morphe-patches/compare/v1.56.0-dev.2...v1.56.0-dev.3) (2026-12-11)
 
 ### 🐛 Bug Fixes

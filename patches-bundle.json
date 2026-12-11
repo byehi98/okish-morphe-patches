@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-11T03:47:22",
-  "description": "## [1.56.0-dev.3](https://github.com/byehi98/okish-morphe-patches/compare/v1.56.0-dev.2...v1.56.0-dev.3) (2026-12-11)\n\n### 🐛 Bug Fixes\n\n* **shadowfight2:** improve Suppress VOLCANO raid popup patch ([3376e3e](https://github.com/byehi98/okish-morphe-patches/commit/3376e3ef281d92209fd9ede5551250bca5fed5ff))",
-  "download_url": "https://github.com/byehi98/okish-morphe-patches/releases/download/v1.56.0-dev.3/patches-1.56.0-dev.3.mpp",
+  "created_at": "2026-12-11T05:53:17",
+  "description": "## [1.56.0-dev.4](https://github.com/byehi98/okish-morphe-patches/compare/v1.56.0-dev.3...v1.56.0-dev.4) (2026-12-11)\n\n### 🐛 Bug Fixes\n\n* **ninjaarashi3:** update Play Offline patch for version 1.7 and drop ([b1cfeec](https://github.com/byehi98/okish-morphe-patches/commit/b1cfeecb27e6d59efb00f4bcae672259b6773881))",
+  "download_url": "https://github.com/byehi98/okish-morphe-patches/releases/download/v1.56.0-dev.4/patches-1.56.0-dev.4.mpp",
   "signature_download_url": "",
-  "version": "1.56.0-dev.3"
+  "version": "1.56.0-dev.4"
 }
