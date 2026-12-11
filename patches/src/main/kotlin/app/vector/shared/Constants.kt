@@ -12,10 +12,15 @@ import app.morphe.patcher.patch.Compatibility
  * in this bundle is therefore a `rawResourcePatch` editing text assets, which
  * makes them ABI-independent.
  *
- * Input must be the APKCube `.apks` bundle: it is the only 3.1.0 bundle that
- * carries BOTH `split_config.arm64_v8a.apk` and `split_config.armeabi_v7a.apk`
- * (plus all locale/density splits). The APKPure `.xapk` is arm64-only and is not
- * used. morphe-cli merges the splits itself, so the `.apks` is patched directly.
+ * Input may be either the APKCube `.apks` bundle or an APKPure `.xapk` bundle.
+ * The APKCube 3.1.0 bundle carries BOTH `split_config.arm64_v8a.apk` and
+ * `split_config.armeabi_v7a.apk` (plus all locale/density splits); the APKPure
+ * xapk variants are built from the same `assets/www/` payload. morphe-cli merges
+ * the splits itself, so either bundle is patched directly.
+ *
+ * Two 3.1.0 builds are in the wild: versionCodes 5000297 and 5000299 (APKPure
+ * and APKCube). Both are accepted; the JS patches avoid version-specific
+ * minified identifiers (see [app.vector.shared.applyRegexTextReplacements]).
  */
 object Constants {
     val COMPATIBILITY_VECTOR = Compatibility(
