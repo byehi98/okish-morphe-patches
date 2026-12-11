@@ -1,3 +1,9 @@
+## [1.56.1-dev.1](https://github.com/byehi98/okish-morphe-patches/compare/v1.56.0...v1.56.1-dev.1) (2026-12-11)
+
+### 🚀 Updated App Support
+
+* **headsoccer:** Update Head Soccer patches for version 8.0 Unity port ([71ed748](https://github.com/byehi98/okish-morphe-patches/commit/71ed748d8f69803a8aff00b8bebf988a8902a500))
+
 ## [1.56.0](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0...v1.56.0) (2026-12-11)
 
 ### 🐛 Bug Fixes

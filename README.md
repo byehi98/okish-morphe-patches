@@ -35,7 +35,7 @@ Direct URL:
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.56.0](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.56.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;199 patches total
+> **[v1.56.1-dev.1](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.56.1-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;199 patches total
 <details>
 <summary>📦 Into the Dead 2&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
 <br>
@@ -443,23 +443,6 @@ Direct URL:
 </details>
 
 <details>
-<summary>📦 Head Soccer&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
-<br>
-
-**🎯 Supported versions:**
-
-| 7.1.12 |
-| :---: |
-
-| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
-|----------|----------------|-----------|
-| [Free Ad Rewards](#free-ad-rewards) | Every "watch ad" reward is granted instantly — no ad appears, no "failed to load advertisement" popup, and nothing to wait for. |  |
-| [Free Store](#free-store) | Everything in the shop is free. Tap an item and you get it right away — points, characters and presents — with no Google Play payment screen and nothing charged. |  |
-| [Unlock Collab Characters](#unlock-collab-characters) | Characters that normally want Head Boxing, Boom Tank Showdown or Head Basketball installed are unlocked from the start — no other game, no Play Store, nothing to download. |  |
-
-</details>
-
-<details>
 <summary>📦 Jetpack Joyride&nbsp;&nbsp;•&nbsp;&nbsp;4 patches</summary>
 <br>
 
@@ -610,6 +593,23 @@ Direct URL:
 | [Free Store](#free-store) | Everything in the shop is free. Tap any item — coins, tickets, VIP, remove-ads, car packs or bundles — and it is granted immediately, with no Google Play payment screen and nothing charged. |  |
 | [Remove Ads](#remove-ads) | Removes full-screen and banner ads. Rewarded "watch a video" buttons keep working. |  |
 | [VIP Club Unlocked](#vip-club-unlocked) | Unlocks the VIP Club subscription automatically on every launch. No payment screen, no Google Play subscription, nothing charged. |  |
+
+</details>
+
+<details>
+<summary>📦 Head Soccer&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
+<br>
+
+**🎯 Supported versions:**
+
+| 8.0 |
+| :---: |
+
+| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
+|----------|----------------|-----------|
+| [Free Store](#free-store) | Everything in the shop is free. Tap an item and you get it right away — points, characters and presents — with no Google Play payment screen and nothing charged. |  |
+| [Remove Ads](#remove-ads) | Ad buttons no longer load or play a video — no ad appears and no ad network request is made. Rewards are not granted. |  |
+| [Unlock Collab Characters](#unlock-collab-characters) | Characters that normally want Head Boxing, Boom Tank Showdown or Head Basketball installed are unlocked from the start — no other game, no Play Store. |  |
 
 </details>
 
