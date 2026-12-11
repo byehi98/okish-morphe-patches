@@ -1,203 +1,118 @@
 package app.headsoccer.patches.billing
 
+import app.headsoccer.patches.shared.AbiEdits
 import app.headsoccer.patches.shared.Constants.COMPATIBILITY_HEAD_SOCCER
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.patch.bytecodePatch
-import app.morphe.util.returnEarly
+import app.headsoccer.patches.shared.NativeAnchor
+import app.headsoccer.patches.shared.applyNativeEdits
+import app.morphe.patcher.patch.rawResourcePatch
 
 /**
- * Head Soccer 7.1.8 · **Free Store** — every shop purchase grants instantly.
+ * Head Soccer 8.0 · **Free Store** — every shop row is granted instantly: points, characters and
+ * presents, with no Google Play payment screen and nothing charged.
  *
- * cocos2d-x (`com.dnddream.headsoccer.android`, versionCode 352). **DEX-only — no native edit
- * at all.** Everything below lives in the base APK's DEX (`headsoccer` is in `classes.dex`);
- * `libgame.so` is left byte-identical.
+ * Unity **6000.6.7f1 / IL2CPP** (`com.dnddream.headsoccer.android`, versionCode 405).
+ *
+ * ============================================================================
+ * WHAT CHANGED IN 8.0 — the whole 7.x approach is gone
+ * ============================================================================
+ * 7.x was cocos2d-x: `headsoccer.onBuyPoint(int)` was a DEX method whose native tag (`0…7, 11, 12,
+ * 31, 32, 33`) had to be remapped to a `MySku` ordinal before calling
+ * `billingCompleteIAP` / `billingCompleteIAPNonConsumable`. That method and `MySku` **no longer
+ * exist**. 8.0 has no billing Java at all — the entire shop is C# compiled into
+ * `lib/<abi>/libil2cpp.so`, so this is a `rawResourcePatch` with in-place ARM edits.
+ *
+ * In 8.0 the native tag indirection is gone as well: `InApp` (namespace HeadSoccer, TypeDefIndex
+ * 83) now works with the store index directly, so *no ordinal table is needed* — the old `31/32/33
+ * → 8/9/10` remap died with the DEX path.
  *
  * ============================================================================
  * WHAT IS FORCED
  * ============================================================================
- * `headsoccer.onBuyPoint(int)V` — smali `headsoccer.smali:4004`, `.registers 4` — has its body
- * replaced. It is the **only** funnel every store row reaches:
+ * `InApp.BuyPack(int index)` (arm64 0x1D13D28 / armv7 0xC59BE8, `private static`) is the single
+ * funnel every row reaches:
  *
  * ```
- * native Store::Buy / Store::BuyCharacter / Store::BuyPresnet        (libgame.so)
- *   → headsoccer.JavaSelectItemFunc(int)                             JNI, static, headsoccer.smali:780
- *     → te.handler.post(headsoccer$10)  ─────────────────────────────► GL thread
- *       → headsoccer$10.run()  → te.onBuyPoint(int)                  headsoccer$10.smali:48
+ * InApp.Buy()             → BuyPack(index from the selected shop row)
+ * InApp.BuyCharacter(int) → InAppAlert confirmation → BuyPack(index = CharacterIndex(char))
+ * InApp.BuyPresent(int)   → index = …                    → BuyPack(index)
  * ```
  *
- * The replacement reproduces the game's own grant chain instead of launching Play Billing:
+ * Its shipped body runs `InApp.Init()`, then branches on the platform. Whichever way the platform
+ * branch lands, execution reaches one shared dispatch point:
  *
  * ```
- * headsoccer.billingCompleteIAP(int)              // points + presents   → headsoccer$44
- * headsoccer.billingCompleteIAPNonConsumable(ii)  // the 4 characters    → headsoccer$43
- *   └─ both end at  access$2800 → headsoccer.PurchasedFunc(int)  (private native)
- *      → native Store::Purchased() → MenuLayer::SaveMyPoint() / SelectLayer::UnlockCharacter()
- *        → SavePlayerUnlock()   ← writes the game's OWN save file
+ * arm64 0x1D13E90   /  armv7 0xC59D78
+ *   bl InApp.get_Backend()          (arm64 0x1D1235C / armv7 0xC57CDC)
+ *   … null/interface checks …
+ *   br/virtual call  Backend.Buy(index)    ← opens Play Billing
  * ```
  *
- * `PurchasedFunc` is the same native entry the real purchase path calls, so the unlock lands in
- * exactly the state a genuine purchase produces — **and it persists across restarts**, because
- * that state *is* the native save file. There is no Java-side "isPremium" flag that a restart
- * could reset.
+ * On Android (`Application.platform == 0xB`) the platform branch jumps straight there; that
+ * virtual call is the *only* thing that needs to be skipped. `InApp.OnPurchased(int)`
+ * (arm64 0x1D14918 / armv7 0xC5A9D0) is exactly what Play Billing calls back into when a real
+ * purchase completes, so the patch replaces that dispatch with a tail branch to it:
+ *
+ * ```
+ * mov w0, index                  // index is already in w19 (arm64) / r4 (armv7) here
+ * ldp x20, x19, [sp, #0x10]      // restore exactly the frame BuyPack allocated
+ * ldp x30, x21, [sp], #0x20
+ * b InApp.OnPurchased(index)     // tail call — OnPurchased's own ret returns to BuyPack's caller
+ * ```
+ *
+ * `OnPurchased` then runs the game's real completion sequence unmodified:
+ *
+ * ```
+ * InApp.OnPurchased(index)
+ *   ├─ CloseWait()         0x1D1423C — dismisses the "waiting" popup (idempotent)
+ *   └─ timePurchase(index) 0x1D149E8 — optional delay, then the per-index delegate
+ *        └─ Purchased(index) 0x1D14CE4
+ *             ├─ 0…5      → point-pack grant + SaveData.Save()
+ *             ├─ 6…7      → character unlock path (index table)
+ *             ├─ 8…10     → present callback, backend index = index − 8
+ *             └─ 11…12    → character unlock path (Head Boxing / North Korea)
+ * ```
+ *
+ * That is why the branch target is `OnPurchased` and **not** `Purchased`: only `OnPurchased` runs
+ * `CloseWait` and the game's own delay/delegate lookup (`timePurchase`), so the grant lands in
+ * exactly the state a genuine purchase produces — and it persists across restarts, because that
+ * state is the game's own save file.
  *
  * ============================================================================
- * THE INDEX MAPPING IS NOT OPTIONAL — read this before "simplifying"
+ * WHAT THIS DELIBERATELY DOES NOT TOUCH
  * ============================================================================
- * The shipped method is an 8-way `if` chain that translates native's tag into a `MySku` ordinal
- * **and then hands the resulting SKU string to Play.** Native can only pass `0…7, 11, 12, 31,
- * 32, 33`; the `31/32/33` tags are remapped to ordinals `8/9/10` (PRESENT1-3) *inside* the method.
- * The injection below reproduces that mapping verbatim, then grants:
- *
- * | native tag `p1` | `MySku` ordinal | enum | grant entry point |
- * |---|---|---|---|
- * | `0…5`   | `p1`    | POINT1-6          | `billingCompleteIAP` |
- * | `6`     | `6`     | CHAR_DEVIL        | `billingCompleteIAPNonConsumable` |
- * | `7`     | `7`     | CHAR_MONK         | `billingCompleteIAPNonConsumable` |
- * | `11`    | `11`    | CHAR_HENOS        | `billingCompleteIAPNonConsumable` |
- * | `12`    | `12`    | CHAR_NORTHKOREA   | `billingCompleteIAPNonConsumable` |
- * | `31`    | `8`     | PRESENT1          | `billingCompleteIAP` |
- * | `32`    | `9`     | PRESENT2          | `billingCompleteIAP` |
- * | `33`    | `10`    | PRESENT3          | `billingCompleteIAP` |
- * | anything else | — | (unreachable) | **returns immediately — no grant** |
- *
- * **Do NOT collapse this to a single unconditional call.** `targets.md` T-01 suggests a uniform
- * `billingCompleteIAPNonConsumable(i, 0)` because its second parameter `p1`/`iType` is declared
- * and never read (verified: `headsoccer$43.<init>(I)V` stores only `val$iIndex`). That observation
- * is **correct but misleading** — the two entry points are NOT interchangeable in the other
- * direction:
- *
- * * `headsoccer$43.run()` (behind `…NonConsumable`) compares the resolved SKU against
- *   **CHAR_DEVIL / CHAR_MONK / CHAR_HENOS / CHAR_NORTHKOREA only**, and falls through to
- *   `return-void` when none matches — so handing it a point pack grants **nothing**.
- * * `headsoccer$44.run()` (behind `billingCompleteIAP`) matches POINT1-6 + PRESENT1-3 and
- *   likewise falls through for the characters — handing it a character grants **nothing**.
- *
- * Hence the patch **dispatches on `MySku.isNonConsumableType(int)`** (smali `MySku.smali:125`,
- * which consults the `NonConsumableSKUs` set the app itself builds in `<clinit>` from those same
- * four constants) instead of hardcoding a second copy of the character list. That keeps the
- * consumable/non-consumable split correct even if the developer ever reorders or adds a SKU, and
- * it is the same predicate `MyBillingImpl` uses to decide which entry point a real purchase takes.
- *
- * The bounds guard is deliberate: native passes tags, not ordinals, and `31/32/33` are
- * out-of-range for `getSkuSize()` (13). Any tag outside the table returns without granting rather
- * than throwing `IndexOutOfBoundsException` inside `MySku.SKUs.get()`.
+ * * **Do not stub `InApp.Purchased` / `OnPurchased` / `CloseWait`** — they are the grant and the
+ *   save path. Only the entry into Play Billing is bypassed.
+ * * Do not replace `BuyPack`'s *prologue* either: `InApp.Init()` must keep running, and the
+ *   `timePurchase` delegate table is populated there.
+ * * No DEX, no manifest, no `global-metadata.dat`, no `libunity.so` / `libmain.so` /
+ *   `libgame.so`. Only `libil2cpp.so` is edited.
+ * * No receipt/signature bypass is needed on the grant path: `OnPurchased` takes only an `int`.
+ *   The old 7.x `verifyPurchase → true` companion hook has no 8.0 counterpart.
  *
  * ============================================================================
- * PLAY BILLING AND RECEIPT VERIFICATION ARE BYPASSED ENTIRETELY
+ * MEASURED ANCHORS
  * ============================================================================
- * Nothing downstream of the old `launchBillingFlow` is reached, so this patch is independent of
- * the DEX billing internals, the `billing-8.0.0` obfuscated `zz*` names, `MySku`'s
- * consumable/non-consumable split as configured in the Play Console, the Play app being
- * installed, a Google account, and the network.
+ * arm64: RVA 0x1D13E90, file offset 0x1D0FE90 (RVA − 0x4000), 32-byte window verified unique.
+ * armv7: RVA 0xC59D78, file offset 0xC59D78 (delta 0), 32-byte window verified unique.
+ * Replacement is 16 B on both ABIs, so it fits inside the verified window; the write is
+ * resolve-then-write and refuses to run if the window is not found exactly once. See
+ * `../shared/NativeByteEditor.kt` for the offset derivation and safety model.
  *
- * The companion `verifyPurchase → true` hook (T-02) is therefore **redundant for this flow** and
- * is kept only as a safety net for the app's *own* purchase-restoration path
- * (`refreshPurchasesAsync()` → `processPurchaseList` → `isSignatureValid`), which still runs on
- * every launch and would otherwise log `"Invalid signature on purchase"` for anything Play hands
- * back. It costs three instructions and cannot affect the grant path above.
- *
- * There is **no verification to defeat** on the grant path: `PurchasedFunc` is native and takes
- * only an int — no receipt, no signature, no server call.
+ * A patched copy of each shipped lib was re-disassembled: the tail branch decodes as
+ * `b InApp.OnPurchased` on both ABIs and the frame restore matches `BuyPack`'s prologue byte for
+ * byte (arm64 `stp x30,x21,[sp,#-0x20]! ; stp x20,x19,[sp,#0x10]`; armv7
+ * `push {r4,r5,r6,r7,r11,lr} ; sub sp,sp,#16`).
  *
  * ============================================================================
- * REGISTER BUDGET & INJECTION SAFETY
+ * DO NOT — packaging rules
  * ============================================================================
- * `onBuyPoint` has `.registers 4` and **no exception table** (verified: zero `.catch` entries in
- * smali 4004-4090). Locals `v0…v1` are free; `p0` (this `headsoccer`) and `p1` (the native tag)
- * are read-only inputs. The injected block uses `v0` (ordinal) and `v1` (boolean/scratch) only —
- * comfortably inside the 4-bit `35c` range.
- *
- * With no catches, morphe's instruction-tree writer merges labeled blocks intact. (The
- * BurritoBison/Missiles "labeled injection truncates a catch-tabled method" caveat — documented in
- * `CrossyRoadFreeStorePatch.kt` — does not apply.) The original 8-branch body stays in place below
- * the injected `return-void` as unreachable dead code, which is the standard short-circuit shape.
- *
- * `onBuyPoint` already arrives on the **GL thread** (via `te.handler.post(headsoccer$10)`), and
- * both grant entry points re-dispatch through `te.mGLView.queueEvent(...)` + `handler.post(...)`
- * internally — so calling them from here preserves the game's own threading exactly. No extra
- * queueing is added (the HillClimb patch's warning about re-queueing applies only when the target
- * is already the engine's JNI entry; this one is not).
- *
- * ============================================================================
- * FINGERPRINT ROBUSTNESS — and a deliberate fallback ladder
- * ============================================================================
- * `OnBuyPointFingerprint` pins the two app-private names `MySku.getSkuByIndex` +
- * `MyBillingImpl.launchBillingFlow`. They are debug-style names the app has shipped with for
- * years (it has never been ProGuarded — see `TAG = "Headsoccer-Billing4"`), but they are *app*
- * names and therefore not guaranteed the way third-party names are.
- *
- * If a future build renames them the fingerprint fails **loudly and writes nothing**, which is the
- * intended failure mode. When re-deriving, the version-independent anchors are the two callees
- * themselves (`MySku.getSkuByIndex(int)` + `MyBillingImpl.launchBillingFlow(...)`) plus the
- * `MySku.isNonConsumableType(int)` predicate — all three exist only in this flow.
- *
- * `VerifyPurchaseFingerprint` is built on `android.text.TextUtils.isEmpty` (never obfuscated)
- * plus two same-class calls that co-occur in `verifyPurchase` and nowhere else. The
- * `string("IABUtil/Security")` alternative was rejected because that literal also occurs in
- * `generatePublicKey` and `verify`.
- *
- * ============================================================================
- * CAVEAT — read this before reporting a bug
- * ============================================================================
- * * This is effectively **"first tap of any not-yet-owned offer ⇒ owned"**, exactly like Head
- *   Basketball's N2. Rows the game already considers owned are blocked by the game's OWN UI logic
- *   (`SelectLayer::EnableButton` / `Store::clickButton` grey the buttons), not by anything bypassed
- *   here — re-buying an owned offer is a no-op in the game's own logic.
- * * Native gates `Store::Buy*` on `m_bEnableBuy` (`Store+0x1C1`), set by `Store::EnableBuy(true)`
- *   from `Store::setPrice` and cleared by `Store::CheckPrice` / `Store::StartPurchased`. That is
- *   **native UI state, not an entitlement check**. If the store button never appears on a device
- *   with no Play Store (so prices were never fetched), the cause is that gate, not this patch —
- *   `Store::EnableBuy → always true` is the optional follow-up (targets.md T-05), reachable only
- *   via a native edit because the method has no Java caller.
- * * Rows that additionally gate on `Store::IsEnoughPoint` show affordability from the real balance;
- *   a currency patch would be needed to turn those green too. Out of scope here.
- *
- * ============================================================================
- * DELIVERY
- * ============================================================================
- * One `bytecodePatch` val, `default = true`, independently selectable. Pure DEX — **no
- * `rawResourcePatch`, no `dependsOn`, no `ResourceMode.RAW_ONLY`**, so `libgame.so` is never even
- * extracted. `listApkEntries("lib/")` is irrelevant to this patch (and would return empty for
- * DEFLATE-compressed libs anyway — the Crossy Road trap).
- *
- * Disjoint from `../ads/FreeAdRewardsPatch.kt`, which touches `ShowAds()` and the same
- * `headsoccer` class: **different methods, no shared offsets**, so enabling both is safe and
- * order-independent.
- *
- * ============================================================================
- * DO NOT
- * ============================================================================
- * * **Never bump `versionCode` (352).** cocos2d-x still resolves an expansion OBB by the
- *   `main.<versionCode>.com.dnddream.headsoccer.android.obb` name, so a bump can make the OBB
- *   unfindable on devices holding the official expansion. 7.1.8 bundles its assets in the base
- *   APK and ships no OBB, but the version code is not ours to change.
- * * Do **not** replace the whole mapping with one unconditional `billingCompleteIAP*` call — see
- *   "THE INDEX MAPPING IS NOT OPTIONAL". The two grant entry points silently no-op for the wrong
- *   SKU class, so this produces a patch that appears applied and grants only some items.
- * * Do **not** stub `headsoccer$44.run()` / `headsoccer$43.run()` themselves. They are the grant
- *   funnels: `run()` → `access$2800` → `PurchasedFunc`. Stubbing them deletes the entire purchase
- *   pipeline. (Head Basketball's `FreeStorePatch.kt` KDoc records the same trap for its
- *   `CompleteIAP`.)
- * * Do **not** stub `PurchasedFunc` or `Store::Purchased` — that IS the grant, and it is what makes
- *   the unlock persist.
- * * Do not touch `assets/billing.properties` (50 B: `version=8.0.0 / client=billing /
- *   billing_client=8.0.0`). It is the Play Billing AAR build marker and must keep matching the
- *   manifest's `play.billingclient.version` meta-data, or `startConnection` fails for the app's
- *   own restore path.
- * * Do not delete `READ_EXTERNAL_STORAGE` / `WRITE_EXTERNAL_STORAGE` or the
- *   `SampleDownloaderService` / `SampleAlarmReceiver` components — the OBB fetcher needs them.
- * * Do not attempt a Play-Billing-level forge (`BillingClientImpl.launchBillingFlow` /
- *   `acknowledgePurchase` / `consumeAsync` / `queryProductDetailsAsync`, the Crossy Road shape).
- *   It is pure overhead here: the grant is fully reachable from `onBuyPoint` without ever creating
- *   a `BillingClient`, and faking a catalog would additionally need `acknowledge`/`consume` to keep
- *   the real service from rejecting the fake token.
- *
- * Measured anchors (7.1.8): `analysis/head-soccer/java/sources/com/dnddream/headsoccer/android/`
- * (`headsoccer.java`, `MySku.java`, `MyBillingImpl.java`, `MySecurity.java`) and
- * `analysis/head-soccer/smali/classes1/.../headsoccer.smali:4004`.
+ * * **Never bump `versionCode` (405)** — the 8.0 split names and install state are tied to it.
+ * * Never touch `assets/bin/Data/Managed/Metadata/global-metadata.dat` (16,622,266 B, magic
+ *   `0xFAB11BAF`, version 108); every RVA here depends on it surviving byte-identical.
+ * * The three 8.0 patches touch disjoint offsets of the same `libil2cpp.so`, so they compose.
  */
 @Suppress("unused")
-val headSoccerFreeStorePatch = bytecodePatch(
+val headSoccerFreeStorePatch = rawResourcePatch(
     name = "Free Store",
     description = "Everything in the shop is free. Tap an item and you get it right away — " +
         "points, characters and presents — with no Google Play payment screen and nothing charged.",
@@ -206,70 +121,36 @@ val headSoccerFreeStorePatch = bytecodePatch(
     compatibleWith(COMPATIBILITY_HEAD_SOCCER)
 
     execute {
-        // ── Primary: intercept the store tap and grant through the game's own
-        //    purchase-complete funnels, reproducing the shipped tag→ordinal map. ──
-        OnBuyPointFingerprint.method.addInstructions(0, """
-            # p0 = this (headsoccer), p1 = native tag (0…7, 11, 12, 31, 32, 33)
-            # v0 = MySku ordinal, v1 = scratch
-            const/4 v0, 0x0
-
-            # 31 → 8 (PRESENT1)
-            const/16 v1, 0x1f
-            if-ne p1, v1, :hs_not_31
-            const/16 v0, 0x8
-            goto :hs_dispatch
-
-            # 32 → 9 (PRESENT2)
-            :hs_not_31
-            const/16 v1, 0x20
-            if-ne p1, v1, :hs_not_32
-            const/16 v0, 0x9
-            goto :hs_dispatch
-
-            # 33 → 10 (PRESENT3)
-            :hs_not_32
-            const/16 v1, 0x21
-            if-ne p1, v1, :hs_plain
-            const/16 v0, 0xa
-            goto :hs_dispatch
-
-            # 0…7, 11, 12 already are their own ordinal
-            :hs_plain
-            move v0, p1
-
-            # Reject anything outside the shipped tag table rather than letting
-            # MySku.getSkuByIndex() throw IndexOutOfBoundsException.
-            const/16 v1, 0xd
-            if-ge v0, v1, :hs_done
-            if-ltz v0, :hs_done
-
-            # Consumable (points, presents) → billingCompleteIAP
-            # Non-consumable (the 4 characters) → billingCompleteIAPNonConsumable
-            # The predicate is the app's OWN split, not a second hardcoded copy of it.
-            :hs_dispatch
-            invoke-static {v0}, Lcom/dnddream/headsoccer/android/MySku;->isNonConsumableType(I)Z
-            move-result v1
-            if-eqz v1, :hs_consumable
-
-            # iType (2nd arg) is declared and never read by headsoccer$43.<init>(I)V,
-            # so 0 is the correct "unknown type" value here.
-            const/4 v1, 0x0
-            invoke-static {v0, v1}, Lcom/dnddream/headsoccer/android/headsoccer;->billingCompleteIAPNonConsumable(II)V
-            goto :hs_done
-
-            :hs_consumable
-            invoke-static {v0}, Lcom/dnddream/headsoccer/android/headsoccer;->billingCompleteIAP(I)V
-
-            :hs_done
-            return-void
-            nop
-        """.trimIndent())
-
-        // ── Companion (T-02): the legacy LVL RSA/SHA1withRSA receipt check.
-        //    Redundant for the grant path above (which never reaches Play Billing)
-        //    but keeps the app's own per-launch restore from logging a failure.
-        //    The embedded key is the Play Console licence key, NOT the APK cert,
-        //    so forcing the return value is the only correct bypass.
-        VerifyPurchaseFingerprint.method.returnEarly(true)
+        applyNativeEdits(
+            "Free Store",
+            listOf(
+                AbiEdits("arm64-v8a", ARM64_ANCHORS),
+                AbiEdits("armeabi-v7a", ARMV7_ANCHORS),
+            ),
+        )
     }
 }
+
+// fileOffset = RVA − 0x4000. Replacement = `mov w0,w19 ; ldp x20,x19,[sp,#0x10] ;
+// ldp x30,x21,[sp],#0x20 ; b InApp.OnPurchased` (16 B), i.e. BuyPack's own epilogue + tail call.
+private val ARM64_ANCHORS = listOf(
+    NativeAnchor(
+        label = "InApp.BuyPack Android dispatch -> InApp.OnPurchased(index) (arm64)",
+        rva = 0x1D13E90,
+        fileOffset = 0x1D0FE90,
+        verifyHex = "33f9ff97c00300b44a9c01b0080040f9f40300aa4a9541f9094d4279410140f9",
+        replacementHex = "e003132af44f41a9fe57c2a89f020014",
+    ),
+)
+
+// fileOffset = RVA (armv7 single R E LOAD at offset 0, delta 0). Replacement = `mov r0,r4 ;
+// add sp,sp,#16 ; pop {r4,r5,r6,r7,r11,lr} ; b InApp.OnPurchased` (16 B).
+private val ARMV7_ANCHORS = listOf(
+    NativeAnchor(
+        label = "InApp.BuyPack Android dispatch -> InApp.OnPurchased(index) (armv7)",
+        rva = 0xC59D78,
+        fileOffset = 0xC59D78,
+        verifyHex = "d7f7ffeb0050a0e1000050e30000001a99bbfbeb000095e5a0109fe501109fe7",
+        replacementHex = "0400a0e110d08de2f048bde8110300ea",
+    ),
+)
