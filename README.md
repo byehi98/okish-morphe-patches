@@ -35,7 +35,7 @@ Direct URL:
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.55.0](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.55.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;197 patches total
+> **[v1.56.0-dev.4](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.56.0-dev.4)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;199 patches total
 <details>
 <summary>📦 Into the Dead 2&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
 <br>
@@ -156,7 +156,7 @@ Direct URL:
 </details>
 
 <details>
-<summary>📦 Ninja Arashi 3&nbsp;&nbsp;•&nbsp;&nbsp;9 patches</summary>
+<summary>📦 Ninja Arashi 3&nbsp;&nbsp;•&nbsp;&nbsp;8 patches</summary>
 <br>
 
 **🎯 Supported versions:**
@@ -171,9 +171,8 @@ Direct URL:
 | [Free IAP Entries](#free-iap-entries) | Daily Offer, Battle Pass, artifact flash-sale and equipment-pack buttons grant their rewards locally instead of opening Google Play Billing, and the remaining IAPController purchase entries are redirected to the game's own grant methods. Works offline. |  |
 | [Free In-App Purchases](#free-in-app-purchases) | Every shop button grants its item with no Play Billing sheet and no payment: remove-ads becomes owned and the four diamond packs pay out 1,000 / 2,500 / 7,500 / 20,000 gems. Works offline. |  |
 | [Free Store Purchases](#free-store-purchases) | The Gems, Gold, Chapter Pack, Daily Offer and First/Second Purchase store buttons grant their rewards locally instead of opening Google Play Billing. Gem packs grant 200 / 1,000 / 2,000 / 4,000 / 10,000 gems. Works offline. |  |
-| [Play Offline](#play-offline) | Skips the Google Play Games cloud-save login that can never succeed on a re-signed build: the title screen shows the game's own "tap to play" button instead of a RETRY dead-end. Local progress is kept; only cloud sync is absent. |  |
+| [Play Offline](#play-offline) | Skips the Google Play Games login that can never succeed on a re-signed build and starts on the local guest save instead: stage 1 is unlocked and later stages unlock one by one as you clear them, exactly like the regular game. The title screen shows the game's own "tap to play" button instead of a RETRY dead-end; local progress is kept, only cloud sync is absent. |  |
 | [Remove Ads](#remove-ads) | The game behaves as if the no-ads pack is owned: interstitial and banner ads are suppressed and "watch ad" buttons pay out without playing an ad. Works offline and needs no purchase. |  |
-| [Unlimited Currency](#unlimited-currency) | Gems, gold, stamina and keys are never spent: the CharacterStats DecreaseGem/DecreaseKey/DecreaseKeyRare/ConsumeStamina/ConsumeGold methods are no-ops. Normal increases and all free grant patches keep working. |  |
 | [Unlock Battle Pass Premium](#unlock-battle-pass-premium) | Unlocks the premium Battle Pass track for free: the purchase button runs the game's own reward grant instead of starting a Play Billing purchase. The super-premium track is unchanged. |  |
 
 </details>
@@ -969,7 +968,7 @@ Direct URL:
 </details>
 
 <details>
-<summary>📦 Shadow Fight 2&nbsp;&nbsp;•&nbsp;&nbsp;6 patches</summary>
+<summary>📦 Shadow Fight 2&nbsp;&nbsp;•&nbsp;&nbsp;9 patches</summary>
 <br>
 
 **🎯 Supported versions:**
@@ -982,9 +981,12 @@ Direct URL:
 | [Remove Ads](#remove-ads) | Stops interstitials from ever being registered, so none can be shown (native libil2cpp.so, arm64-v8a + armeabi-v7a). Rewarded ads stay registered for in-game rewards; this build has no banner ad type to remove. |  |
 | [Shadow Fight 2 Anti-Tamper](#shadow-fight-2-anti-tamper) | Disables Shadow Fight 2's DEX anti-tamper: every failed signature, installer-id, debug, emulator and pirate-app check is reported to Unity as a success, so a re-signed or sideloaded build starts normally. |  |
 | [Skip Google Play sign-in](#skip-google-play-sign-in) | Launches straight into the game as a guest: skips the Play Games sign-in prompt and the "progress will be lost" cloud-save warning at startup (native libil2cpp.so, arm64-v8a + armeabi-v7a). Signing in later from the in-game settings still works. |  |
+| [Suppress Duel internet dialog](#suppress-duel-internet-dialog) | Suppresses the Duel popup "You need an internet connection to fight in a Duel" by making its dialog factory return immediately (native libil2cpp.so, arm64-v8a + armeabi-v7a). Online play stays unchanged/unsupported and the rest of the game is untouched. |  |
+| [Suppress VOLCANO raid popup](#suppress-volcano-raid-popup) | Stops the VOLCANO raid-intro dialog ("You opened the Gates…", MORE button) that the forced Raids tutorial re-queues on map load and after every match on an offline build. The boot-time quest registration is NOPed, and the shared `AddQuestToStack` entry is hooked by a name guard that vetoes only "StartRaidTutorialAndDownloadBundles". Challenges, zone scripts, promos, stories and every other dialogue are untouched (native libil2cpp.so, arm64-v8a + armeabi-v7a). |  |
 | [Unlimited Coins](#unlimited-coins) | Shows 1,000,000,000 gold and makes every gold purchase pass its affordability check (native libil2cpp.so, arm64-v8a + armeabi-v7a). The real stored balance is not modified. |  |
 | [Unlimited Energy](#unlimited-energy) | Keeps energy full: the native clamp in libil2cpp.so always stores the maximum value through the game's real setter, so spending never drains energy (arm64-v8a + armeabi-v7a). |  |
 | [Unlimited Gems](#unlimited-gems) | Shows 1,000,000,000 gems and makes every gem purchase pass its affordability check (native libil2cpp.so, arm64-v8a + armeabi-v7a). The real stored balance is not modified. |  |
+| [[Experimental] Play Games via MicroG-RE](#experimental-play-games-via-microg-re) | [EXPERIMENTAL / BAN RISK] Routes only the Play Games sign-in and Games API clients to MicroG-RE (app.revanced.android.gms) and spoofs the original Nekki signing certificate, so a re-signed build can authenticate to the game's online backend. The game's servers will see a valid Google identity for a modified app, which breaks the game's terms of service and can get the account banned — use a throwaway account only. Requires MicroG-RE installed and signed in. Ads and Firebase stay on real Google Play Services. Not needed for offline play. |  |
 
 </details>
 
