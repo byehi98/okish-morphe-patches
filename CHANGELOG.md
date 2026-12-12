@@ -1,3 +1,9 @@
+## [1.57.0-dev.1](https://github.com/byehi98/okish-morphe-patches/compare/v1.56.1-dev.3...v1.57.0-dev.1) (2026-12-12)
+
+### ✨ New Features
+
+* **shadow-fight-2:** Add Shadow Fight 2 forge and orbs patches ([846beb8](https://github.com/byehi98/okish-morphe-patches/commit/846beb8fcc85f607c99027b7526465536f411ed2))
+
 ## [1.56.1-dev.3](https://github.com/byehi98/okish-morphe-patches/compare/v1.56.1-dev.2...v1.56.1-dev.3) (2026-12-12)
 
 ### 🚀 Updated App Support

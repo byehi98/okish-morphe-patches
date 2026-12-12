@@ -35,7 +35,7 @@ Direct URL:
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.56.1-dev.3](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.56.1-dev.3)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;199 patches total
+> **[v1.57.0-dev.1](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.57.0-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;202 patches total
 <details>
 <summary>📦 Into the Dead 2&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
 <br>
@@ -405,6 +405,32 @@ Direct URL:
 |----------|----------------|-----------|
 | [Fix app opening](#fix-app-opening) | Required so the modified app opens without crashing — skips signature, root and emulator checks. |  |
 | [Free purchases](#free-purchases) | Get paid items for free — tapping buy grants the item instantly without Google Play payment popup. |  |
+
+</details>
+
+<details>
+<summary>📦 Shadow Fight 2&nbsp;&nbsp;•&nbsp;&nbsp;12 patches</summary>
+<br>
+
+**🎯 Supported versions:**
+
+| 2.46.0 |
+| :---: |
+
+| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
+|----------|----------------|-----------|
+| [Force Enchant Button](#force-enchant-button) | Un-greys the enchant/forge APPLY button and lets the craft request through, by replacing the prologues of both client-side gates (GGLKHCAIGDI.DDAKFOBLNJL -> true, GGLKHCAIGDI.EJOADHBJICP -> true, native libil2cpp.so, arm64-v8a + armeabi-v7a). Verified working on device: enchanting completes and the item's timer starts even when the real Shadow Orbs balance is below the quoted price. It grants no orbs itself and sends the normal price list. |  |
+| [Free Enchanting (Shadow Orbs)](#free-enchanting-shadow-orbs) | BROKEN — do not enable: it empties the enchant tier list, which is also the data source for RecipePriceUI.RefreshMaterials, so the enchant panel renders with no options at all. Kept disabled for reference; use "Force Enchant Button" instead (native libil2cpp.so, arm64-v8a + armeabi-v7a). |  |
+| [Remove Ads](#remove-ads) | Stops interstitials from ever being registered, so none can be shown (native libil2cpp.so, arm64-v8a + armeabi-v7a). Rewarded ads stay registered for in-game rewards; this build has no banner ad type to remove. |  |
+| [Shadow Fight 2 Anti-Tamper](#shadow-fight-2-anti-tamper) | Disables Shadow Fight 2's DEX anti-tamper: every failed signature, installer-id, debug, emulator and pirate-app check is reported to Unity as a success, so a re-signed or sideloaded build starts normally. |  |
+| [Skip Google Play sign-in](#skip-google-play-sign-in) | Launches straight into the game as a guest: skips the Play Games sign-in prompt and the "progress will be lost" cloud-save warning at startup (native libil2cpp.so, arm64-v8a + armeabi-v7a). Signing in later from the in-game settings still works. |  |
+| [Suppress Duel internet dialog](#suppress-duel-internet-dialog) | Suppresses the Duel popup "You need an internet connection to fight in a Duel" by making its dialog factory return immediately (native libil2cpp.so, arm64-v8a + armeabi-v7a). Online play stays unchanged/unsupported and the rest of the game is untouched. |  |
+| [Suppress VOLCANO raid popup](#suppress-volcano-raid-popup) | Stops the VOLCANO raid-intro dialog ("You opened the Gates…", MORE button) that the forced Raids tutorial re-queues on map load and after every match on an offline build. The boot-time quest registration is NOPed, and the shared `AddQuestToStack` entry is hooked by a name guard that vetoes only "StartRaidTutorialAndDownloadBundles". Challenges, zone scripts, promos, stories and every other dialogue are untouched (native libil2cpp.so, arm64-v8a + armeabi-v7a). |  |
+| [Unlimited Coins](#unlimited-coins) | Shows 1,000,000,000 gold and makes every gold purchase pass its affordability check (native libil2cpp.so, arm64-v8a + armeabi-v7a). The real stored balance is not modified. |  |
+| [Unlimited Energy](#unlimited-energy) | Keeps energy full: the native clamp in libil2cpp.so always stores the maximum value through the game's real setter, so spending never drains energy (arm64-v8a + armeabi-v7a). |  |
+| [Unlimited Gems](#unlimited-gems) | Shows 1,000,000,000 gems and makes every gem purchase pass its affordability check (native libil2cpp.so, arm64-v8a + armeabi-v7a). The real stored balance is not modified. |  |
+| [Unlimited Shadow Orbs (Display)](#unlimited-shadow-orbs-display) | Shows 9999 for every wallet currency read through the descriptor getter — all three Shadow Orbs, forge materials and raid currency. Cosmetic only: it does not create or grant orbs and does not change craft outcomes (use Force Enchant Button for that), and the inflated values can be written back into the save; the server re-syncs on login (native libil2cpp.so, arm64-v8a + armeabi-v7a). On by default — turn it off if a shop price or a cheat detector complains about the 9999. |  |
+| [[Experimental] Play Games via MicroG-RE](#experimental-play-games-via-microg-re) | [EXPERIMENTAL / BAN RISK] Routes only the Play Games sign-in and Games API clients to MicroG-RE (app.revanced.android.gms) and spoofs the original Nekki signing certificate, so a re-signed build can authenticate to the game's online backend. The game's servers will see a valid Google identity for a modified app, which breaks the game's terms of service and can get the account banned — use a throwaway account only. Requires MicroG-RE installed and signed in. Ads and Firebase stay on real Google Play Services. Not needed for offline play. |  |
 
 </details>
 
@@ -964,29 +990,6 @@ Direct URL:
 |----------|----------------|-----------|
 | [PvZ FREE Ad Removal & Free Rewards](#pvz-free-ad-removal-free-rewards) | Removes interstitials and grants rewarded-video rewards instantly without showing an ad. |  |
 | [PvZ FREE Free IAP](#pvz-free-free-iap) | Forge in-app purchases so coins, Ads Free and bundles are granted without Google Play payment. |  |
-
-</details>
-
-<details>
-<summary>📦 Shadow Fight 2&nbsp;&nbsp;•&nbsp;&nbsp;9 patches</summary>
-<br>
-
-**🎯 Supported versions:**
-
-| 2.46.0 |
-| :---: |
-
-| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
-|----------|----------------|-----------|
-| [Remove Ads](#remove-ads) | Stops interstitials from ever being registered, so none can be shown (native libil2cpp.so, arm64-v8a + armeabi-v7a). Rewarded ads stay registered for in-game rewards; this build has no banner ad type to remove. |  |
-| [Shadow Fight 2 Anti-Tamper](#shadow-fight-2-anti-tamper) | Disables Shadow Fight 2's DEX anti-tamper: every failed signature, installer-id, debug, emulator and pirate-app check is reported to Unity as a success, so a re-signed or sideloaded build starts normally. |  |
-| [Skip Google Play sign-in](#skip-google-play-sign-in) | Launches straight into the game as a guest: skips the Play Games sign-in prompt and the "progress will be lost" cloud-save warning at startup (native libil2cpp.so, arm64-v8a + armeabi-v7a). Signing in later from the in-game settings still works. |  |
-| [Suppress Duel internet dialog](#suppress-duel-internet-dialog) | Suppresses the Duel popup "You need an internet connection to fight in a Duel" by making its dialog factory return immediately (native libil2cpp.so, arm64-v8a + armeabi-v7a). Online play stays unchanged/unsupported and the rest of the game is untouched. |  |
-| [Suppress VOLCANO raid popup](#suppress-volcano-raid-popup) | Stops the VOLCANO raid-intro dialog ("You opened the Gates…", MORE button) that the forced Raids tutorial re-queues on map load and after every match on an offline build. The boot-time quest registration is NOPed, and the shared `AddQuestToStack` entry is hooked by a name guard that vetoes only "StartRaidTutorialAndDownloadBundles". Challenges, zone scripts, promos, stories and every other dialogue are untouched (native libil2cpp.so, arm64-v8a + armeabi-v7a). |  |
-| [Unlimited Coins](#unlimited-coins) | Shows 1,000,000,000 gold and makes every gold purchase pass its affordability check (native libil2cpp.so, arm64-v8a + armeabi-v7a). The real stored balance is not modified. |  |
-| [Unlimited Energy](#unlimited-energy) | Keeps energy full: the native clamp in libil2cpp.so always stores the maximum value through the game's real setter, so spending never drains energy (arm64-v8a + armeabi-v7a). |  |
-| [Unlimited Gems](#unlimited-gems) | Shows 1,000,000,000 gems and makes every gem purchase pass its affordability check (native libil2cpp.so, arm64-v8a + armeabi-v7a). The real stored balance is not modified. |  |
-| [[Experimental] Play Games via MicroG-RE](#experimental-play-games-via-microg-re) | [EXPERIMENTAL / BAN RISK] Routes only the Play Games sign-in and Games API clients to MicroG-RE (app.revanced.android.gms) and spoofs the original Nekki signing certificate, so a re-signed build can authenticate to the game's online backend. The game's servers will see a valid Google identity for a modified app, which breaks the game's terms of service and can get the account banned — use a throwaway account only. Requires MicroG-RE installed and signed in. Ads and Firebase stay on real Google Play Services. Not needed for offline play. |  |
 
 </details>
 
