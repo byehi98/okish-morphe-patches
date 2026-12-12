@@ -1,3 +1,27 @@
+## [1.57.0-dev.1](https://github.com/byehi98/okish-morphe-patches/compare/v1.56.1-dev.3...v1.57.0-dev.1) (2026-12-12)
+
+### ✨ New Features
+
+* **shadow-fight-2:** Add Shadow Fight 2 forge and orbs patches ([846beb8](https://github.com/byehi98/okish-morphe-patches/commit/846beb8fcc85f607c99027b7526465536f411ed2))
+
+## [1.56.1-dev.3](https://github.com/byehi98/okish-morphe-patches/compare/v1.56.1-dev.2...v1.56.1-dev.3) (2026-12-12)
+
+### 🚀 Updated App Support
+
+* **crazygames:** Update CrazyGames patches for version 1.8.1 ([6e8b713](https://github.com/byehi98/okish-morphe-patches/commit/6e8b713cd3c70d844e481bc719b2aeb15436bb4e))
+
+## [1.56.1-dev.2](https://github.com/byehi98/okish-morphe-patches/compare/v1.56.1-dev.1...v1.56.1-dev.2) (2026-12-11)
+
+### 🚀 Updated App Support
+
+* **vector:** Add regex text replacement and support multiple builds ([0af7485](https://github.com/byehi98/okish-morphe-patches/commit/0af748592bcd5008c321a5f3878836d00ec98036))
+
+## [1.56.1-dev.1](https://github.com/byehi98/okish-morphe-patches/compare/v1.56.0...v1.56.1-dev.1) (2026-12-11)
+
+### 🚀 Updated App Support
+
+* **headsoccer:** Update Head Soccer patches for version 8.0 Unity port ([71ed748](https://github.com/byehi98/okish-morphe-patches/commit/71ed748d8f69803a8aff00b8bebf988a8902a500))
+
 ## [1.56.0](https://github.com/byehi98/okish-morphe-patches/compare/v1.55.0...v1.56.0) (2026-12-11)
 
 ### 🐛 Bug Fixes

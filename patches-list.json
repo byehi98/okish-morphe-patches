@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.56.0",
+  "version": "1.57.0-dev.1",
   "patches": [
     {
       "name": "AD Instant Rewards",
@@ -272,12 +272,12 @@
           "packageName": "com.crazygames.crazygamesapp",
           "name": "CrazyGames",
           "description": null,
-          "apkFileType": "APKS",
+          "apkFileType": "XAPK",
           "appIconColor": "#6842FF",
           "signatures": null,
           "targets": [
             {
-              "version": "1.7.14",
+              "version": "1.8.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -423,7 +423,7 @@
     },
     {
       "name": "Bypass installer tamper check",
-      "description": "Disables the installer-package blacklist in CrazyGamesApplication.onCreate and in the portal's document-start bundle. Without it, an APK installed by Morphe Manager (installer app.morphe.manager) is SIGKILLed during startup and, if it survives, shows the \"Time to update\" wall. adb-installed builds are unaffected. No gameplay impact.",
+      "description": "Disables the installer-package blacklist in CrazyGamesApplication.onCreate and in the portal's document-start bundle. Without it, an APK installed by Morphe Manager (installer app.morphe.manager) is killed during startup and, if it survives, shows the \"Time to update\" wall. adb-installed builds are unaffected. No gameplay impact.",
       "default": true,
       "dependencies": [
         "ResourcePatch"
@@ -433,12 +433,12 @@
           "packageName": "com.crazygames.crazygamesapp",
           "name": "CrazyGames",
           "description": null,
-          "apkFileType": "APKS",
+          "apkFileType": "XAPK",
           "appIconColor": "#6842FF",
           "signatures": null,
           "targets": [
             {
-              "version": "1.7.14",
+              "version": "1.8.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -994,6 +994,32 @@
       "options": []
     },
     {
+      "name": "Force Enchant Button",
+      "description": "Un-greys the enchant/forge APPLY button and lets the craft request through, by replacing the prologues of both client-side gates (GGLKHCAIGDI.DDAKFOBLNJL -> true, GGLKHCAIGDI.EJOADHBJICP -> true, native libil2cpp.so, arm64-v8a + armeabi-v7a). Verified working on device: enchanting completes and the item's timer starts even when the real Shadow Orbs balance is below the quoted price. It grants no orbs itself and sends the normal price list.",
+      "default": true,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.nekki.shadowfight",
+          "name": "Shadow Fight 2",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#E03A2F",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "2.46.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Free Ad Rewards",
       "description": "The \"watch a video\" buttons give you the reward straight away. Tap one and the cash, gold or bonus is yours — no video, no waiting, and the buttons are always ready to use.",
       "default": true,
@@ -1037,32 +1063,6 @@
           "targets": [
             {
               "version": "4.6.4",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Free Ad Rewards",
-      "description": "Every \"watch ad\" reward is granted instantly — no ad appears, no \"failed to load advertisement\" popup, and nothing to wait for.",
-      "default": true,
-      "dependencies": [],
-      "compatiblePackages": [
-        {
-          "packageName": "com.dnddream.headsoccer.android",
-          "name": "Head Soccer",
-          "description": null,
-          "apkFileType": "XAPK",
-          "appIconColor": "#0496EC",
-          "signatures": null,
-          "targets": [
-            {
-              "version": "7.1.12",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -1204,6 +1204,32 @@
           "targets": [
             {
               "version": "10.8.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Free Enchanting (Shadow Orbs)",
+      "description": "BROKEN — do not enable: it empties the enchant tier list, which is also the data source for RecipePriceUI.RefreshMaterials, so the enchant panel renders with no options at all. Kept disabled for reference; use \"Force Enchant Button\" instead (native libil2cpp.so, arm64-v8a + armeabi-v7a).",
+      "default": false,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.nekki.shadowfight",
+          "name": "Shadow Fight 2",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#E03A2F",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "2.46.0",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -1534,12 +1560,12 @@
           "packageName": "com.dnddream.headsoccer.android",
           "name": "Head Soccer",
           "description": null,
-          "apkFileType": "XAPK",
+          "apkFileType": "APKS",
           "appIconColor": "#0496EC",
           "signatures": null,
           "targets": [
             {
-              "version": "7.1.12",
+              "version": "8.0",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -2054,12 +2080,12 @@
           "packageName": "com.crazygames.crazygamesapp",
           "name": "CrazyGames",
           "description": null,
-          "apkFileType": "APKS",
+          "apkFileType": "XAPK",
           "appIconColor": "#6842FF",
           "signatures": null,
           "targets": [
             {
-              "version": "1.7.14",
+              "version": "1.8.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -3414,6 +3440,32 @@
     },
     {
       "name": "Remove Ads",
+      "description": "Ad buttons no longer load or play a video — no ad appears and no ad network request is made. Rewards are not granted.",
+      "default": true,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.dnddream.headsoccer.android",
+          "name": "Head Soccer",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#0496EC",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "8.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Remove Ads",
       "description": "Stops the full-screen interstitial adverts Jetpack Joyride shows between runs. The game's own \"no ad available\" path is replayed, so the run continues immediately instead of freezing or waiting on a skipped advert.",
       "default": true,
       "dependencies": [],
@@ -3830,12 +3882,12 @@
           "packageName": "com.crazygames.crazygamesapp",
           "name": "CrazyGames",
           "description": null,
-          "apkFileType": "APKS",
+          "apkFileType": "XAPK",
           "appIconColor": "#6842FF",
           "signatures": null,
           "targets": [
             {
-              "version": "1.7.14",
+              "version": "1.8.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -4917,6 +4969,32 @@
       "options": []
     },
     {
+      "name": "Unlimited Shadow Orbs (Display)",
+      "description": "Shows 9999 for every wallet currency read through the descriptor getter — all three Shadow Orbs, forge materials and raid currency. Cosmetic only: it does not create or grant orbs and does not change craft outcomes (use Force Enchant Button for that), and the inflated values can be written back into the save; the server re-syncs on login (native libil2cpp.so, arm64-v8a + armeabi-v7a). On by default — turn it off if a shop price or a cheat detector complains about the 9999.",
+      "default": true,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.nekki.shadowfight",
+          "name": "Shadow Fight 2",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#E03A2F",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "2.46.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Unlimited coins",
       "description": "Coin save reads always return ~1.34 billion coins (native libil2cpp.so patch on Org.TotalCoins for both arm64-v8a and armeabi-v7a).",
       "default": true,
@@ -5051,7 +5129,7 @@
     },
     {
       "name": "Unlock Collab Characters",
-      "description": "Characters that normally want Head Boxing, Boom Tank Showdown or Head Basketball installed are unlocked from the start — no other game, no Play Store, nothing to download.",
+      "description": "Characters that normally want Head Boxing, Boom Tank Showdown or Head Basketball installed are unlocked from the start — no other game, no Play Store.",
       "default": true,
       "dependencies": [],
       "compatiblePackages": [
@@ -5059,12 +5137,12 @@
           "packageName": "com.dnddream.headsoccer.android",
           "name": "Head Soccer",
           "description": null,
-          "apkFileType": "XAPK",
+          "apkFileType": "APKS",
           "appIconColor": "#0496EC",
           "signatures": null,
           "targets": [
             {
-              "version": "7.1.12",
+              "version": "8.0",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
