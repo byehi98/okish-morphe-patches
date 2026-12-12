@@ -1,3 +1,9 @@
+## [1.56.1-dev.3](https://github.com/byehi98/okish-morphe-patches/compare/v1.56.1-dev.2...v1.56.1-dev.3) (2026-12-12)
+
+### 🚀 Updated App Support
+
+* **crazygames:** Update CrazyGames patches for version 1.8.1 ([6e8b713](https://github.com/byehi98/okish-morphe-patches/commit/6e8b713cd3c70d844e481bc719b2aeb15436bb4e))
+
 ## [1.56.1-dev.2](https://github.com/byehi98/okish-morphe-patches/compare/v1.56.1-dev.1...v1.56.1-dev.2) (2026-12-11)
 
 ### 🚀 Updated App Support
