@@ -1,3 +1,9 @@
+## [1.57.0-dev.4](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.3...v1.57.0-dev.4) (2026-12-13)
+
+### 🚀 Updated App Support
+
+* **sonic-dash-run:** Update patches for version 10.9.0 ([427c53c](https://github.com/byehi98/okish-morphe-patches/commit/427c53ce6a28b70382113e471b18aa2a27ca62d2))
+
 ## [1.57.0-dev.3](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.2...v1.57.0-dev.3) (2026-12-13)
 
 ### ✨ New Features
