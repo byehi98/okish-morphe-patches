@@ -1,3 +1,9 @@
+## [1.57.0-dev.2](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.1...v1.57.0-dev.2) (2026-12-13)
+
+### 🚀 Updated App Support
+
+* **ninja-arashi-3:** Update patches for version 1.8 ([ee16f2b](https://github.com/byehi98/okish-morphe-patches/commit/ee16f2bd1255338dd1888f2b1cbe7b87a624dd84))
+
 ## [1.57.0-dev.1](https://github.com/byehi98/okish-morphe-patches/compare/v1.56.1-dev.3...v1.57.0-dev.1) (2026-12-12)
 
 ### ✨ New Features
