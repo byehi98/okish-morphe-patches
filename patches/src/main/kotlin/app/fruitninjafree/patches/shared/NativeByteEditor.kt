@@ -67,7 +67,7 @@ private const val SCAN_CHUNK = 1 shl 20
  * ============================================================================
  * WHAT THIS EDITS, AND WHY A `rawResourcePatch` IS THE ONLY WAY
  * ============================================================================
- * Fruit Ninja Free 3.98.4 (versionCode 90061600) uses the Unity **IL2CPP**
+ * Fruit Ninja Free 3.98.6 (versionCode 90812500) uses the Unity **IL2CPP**
  * scripting backend. The purchase pipeline —
  * `PurchaseManager.ValidateAndProcessIAP → ProcessGooglePlayIAP` → PlayFab
  * `ValidateGooglePlayPurchase` **server-side** receipt validation → grant — is
@@ -200,8 +200,8 @@ private const val SCAN_CHUNK = 1 shl 20
  * Only small byte ranges are ever read and written; the uniqueness scan streams the
  * lib through a 1 MiB + overlap buffer instead of slurping 70 MB into the heap.
  *
- * The shipped P2 anchors write to file offset `0x1D02F84` (RVA `0x1D06F84`) on
- * arm64-v8a and `0xFA57BC` (RVA = offset, delta 0) on armeabi-v7a — one edit
+ * The shipped P2 anchors write to file offset `0x1D04840` (RVA `0x1D08840`) on
+ * arm64-v8a and `0xFA6544` (RVA = offset, delta 0) on armeabi-v7a — one edit
  * per ABI, so ordering is trivial. If more anchors are added, keep every
  * anchor's *write range* disjoint from every other's window so no anchor can
  * clobber another's result (resolve-then-write protects phase 1 from
@@ -241,7 +241,7 @@ private const val SCAN_CHUNK = 1 shl 20
  * ============================================================================
  * 1. **Never apply one ABI's anchor to the other ABI's lib.** The arm64 and v7a
  *    P2 sites share semantics but NOT bytes or offsets (arm64 file
- *    0x1D02F84 = RVA − 0x4000, AArch64 encoding; v7a file 0xFA57BC = RVA,
+ *    0x1D04840 = RVA − 0x4000, AArch64 encoding; v7a file 0xFA6544 = RVA,
  *    A32 encoding). Cross-use fails the verify window and aborts with zero
  *    bytes written — keep it that way: never "adjust" an anchor's offset by
  *    hand instead of re-measuring against that ABI's shipped lib.
