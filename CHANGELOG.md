@@ -1,3 +1,15 @@
+## [1.57.0-dev.3](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.2...v1.57.0-dev.3) (2026-12-13)
+
+### ✨ New Features
+
+* **fruit-ninja-free:** Update patches for version 3.98.6 ([962c711](https://github.com/byehi98/okish-morphe-patches/commit/962c711696f81fcdb22351e217706522dc69a02b))
+
+### 🚀 Updated App Support
+
+* **dan-the-man:** Update patches for version 1.14.15 ([03df6ca](https://github.com/byehi98/okish-morphe-patches/commit/03df6caf6e45cabaac2fdfa899831938b163f080))
+* **fruit-ninja-free:** Update patches for version 3.98.6 ([804b87c](https://github.com/byehi98/okish-morphe-patches/commit/804b87ccaa6a09e5066ffa3729a5f944c372f1cf))
+* **magic-sort:** Update patches for version 0.0.3693 ([0234312](https://github.com/byehi98/okish-morphe-patches/commit/02343128d7ad2a1d27e00cc937c62711a9340037))
+
 ## [1.57.0-dev.2](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.1...v1.57.0-dev.2) (2026-12-13)
 
 ### 🚀 Updated App Support
