@@ -6,7 +6,7 @@ import app.morphe.patches.all.misc.hex.hexPatch
 import app.sonicdash.patches.shared.Constants.COMPATIBILITY_SONIC_DASH
 
 /**
- * Sonic Dash Run 10.8.0 · **Free Store Purchases** — every real-money product is granted
+ * Sonic Dash Run 10.9.0 · **Free Store Purchases** — every real-money product is granted
  * locally, without a Google Play charge and without SEGA's receipt round-trip.
  *
  * Unity IL2CPP title (`com.sega.sonicdash`), shipped as a split `.apks` bundle with both
@@ -33,8 +33,8 @@ import app.sonicdash.patches.shared.Constants.COMPATIBILITY_SONIC_DASH
  *
  * | ABI | RVA | file offset | anchor / replacement |
  * |---|---|---|---|
- * | arm64 | `0x13CFA64` | `0x13CBA64` | 24 B / 24 B |
- * | armv7 | `0xB338D4` | `0xB338D4` | 32 B / 32 B |
+ * | arm64 | `0x13E0458` | `0x13DC458` | 24 B / 24 B |
+ * | armv7 | `0xB3E050` | `0xB3E050` | 32 B / 32 B |
  *
  * ### Site 2 — state 0 of `MoveNext` → the game's own grant block
  *
@@ -42,23 +42,23 @@ import app.sonicdash.patches.shared.Constants.COMPATIBILITY_SONIC_DASH
  * and is only reachable from the state-0 dispatch:
  *
  * ```
- * arm64 0x13D2A70 (file 0x13CEA70): mov x0, x20 ; bl OnCostAppliedSuccessfully ; mov w0, wzr ; b 0x13D2AC4
- * armv7 0xB370CC:                   mov r0, r5  ; bl OnCostAppliedSuccessfully ; b 0xB3711C  (epilogue, r6 = 0)
+ * arm64 0x13E36A8 (file 0x13DF6A8): mov x0, x20 ; bl OnCostAppliedSuccessfully ; mov w0, wzr ; b epilogue
+ * armv7 0xB41AD4:                   mov r0, r5  ; bl OnCostAppliedSuccessfully ; b 0xB41B24  (epilogue, r6 = 0)
  * ```
  *
- * So 10.8.0 needs only a redirect, not a stub. State 0 is rewritten in place to mark the
+ * So 10.9.0 needs only a redirect, not a stub. State 0 is rewritten in place to mark the
  * coroutine done and branch straight into that block:
  *
  * ```
  * arm64 (20 B anchor → 20 B replacement, 12 B used):
  *   mov  w8, #-1
  *   str  w8, [x19, #0x10]        ; coroutine state = -1 (done)
- *   b    0x13D2A70               ; imm26 0x98 @ 0x13D2810
+ *   b    0x13E36A8               ; imm26 0x98 @ 0x13DF448
  *
  * armv7 (24 B anchor → 24 B replacement, 12 B used):
  *   mvn  r1, #0
  *   str  r1, [r4, #8]            ; coroutine state = -1 (done)
- *   b    0xB370CC                ; imm24 0x88 @ 0xB36EA4, pc+8
+ *   b    0xB41AD4                ; imm24 0x88 @ 0xB418AC, pc+8
  * ```
  *
  * The untouched tail of each anchor stays in place as dead code behind the branch. Nothing
@@ -66,14 +66,14 @@ import app.sonicdash.patches.shared.Constants.COMPATIBILITY_SONIC_DASH
  *
  * | ABI | RVA | file offset |
  * |---|---|---|
- * | arm64 | `0x13D2808` | `0x13CE808` |
- * | armv7 | `0xB36E9C` | `0xB36E9C` |
+ * | arm64 | `0x13E3440` | `0x13DF440` |
+ * | armv7 | `0xB418A4` | `0xB418A4` |
  *
  * Safety: `ApplyCost` writes `m_applyCostData` (`[this + 0x28]` arm64, `[this + 0x18]`
  * armv7) before the coroutine ever starts, and `OnCostAppliedSuccessfully` only invokes the
  * delegate stored there with `-1` plus analytics, so no `MakePayment` result is required.
  * Both grant-block entry points assume `this` is already in `x20` / `r5` (set before the
- * switch) and return "coroutine done" themselves. On armv7 the dispatch table at `0xB36D40`
+ * switch) and return "coroutine done" themselves. On armv7 the dispatch table at `0xB4173C`
  * is left untouched — only the state-0 target code is rewritten — and `r6` (MoveNext's
  * return value) is already `0` before dispatch.
  *
@@ -86,8 +86,8 @@ import app.sonicdash.patches.shared.Constants.COMPATIBILITY_SONIC_DASH
  *
  * ### Version support
  *
- * 10.8.0 only. 10.7.0 is no longer supported: the methods moved, the anchors changed and the
- * success path was re-split, so the 10.7.0 offsets no longer apply.
+ * 10.9.0 only. 10.8.0 and older are no longer supported: the methods moved, the anchors
+ * changed and the success path was re-split, so the 10.8.0 offsets no longer apply.
  *
  * ### Known limits (test live)
  *
@@ -103,22 +103,23 @@ private const val LIB_ARM32 = "lib/armeabi-v7a/libil2cpp.so"
 
 private val freeStoreSites: HexPatchBuilder.() -> Unit = {
     // ── arm64-v8a ─────────────────────────────────────────────────────────────
-    // 1. ContentCostMoney.CanAffordCost @ file 0x13CBA64: every product is affordable.
-    "FF C3 00 D1 FE 57 01 A9 F4 4F 02 A9 75 A6 00 F0 94 90 00 F0 F3 03 00 AA" asPatternTo
-    "20 00 80 52 C0 03 5F D6 F4 4F 02 A9 75 A6 00 F0 94 90 00 F0 F3 03 00 AA" inFile LIB_ARM64
+    // 1. ContentCostMoney.CanAffordCost @ file 0x13DC458: every product is affordable.
+    "FF C3 00 D1 FE 57 01 A9 F4 4F 02 A9 D5 A6 00 D0 F4 90 00 B0 F3 03 00 AA" asPatternTo
+    "20 00 80 52 C0 03 5F D6 F4 4F 02 A9 D5 A6 00 D0 F4 90 00 B0 F3 03 00 AA" inFile LIB_ARM64
 
-    // 2. <ApplyCost>d__17.MoveNext state 0 @ file 0x13CE808: mark the coroutine done and
-    //    branch straight into the existing grant block at 0x13D2A70 (+0x260, imm26 0x98).
-    "88 90 00 90 09 00 80 12 08 A9 47 F9 69 12 00 B9 00 01 40 F9" asPatternTo
+    // 2. <ApplyCost>d__17.MoveNext state 0 @ file 0x13DF440: mark the coroutine done and
+    //    branch straight into the existing grant block at 0x13E36A8 (file 0x13DF6A8,
+    //    +0x260, imm26 0x98).
+    "C8 90 00 D0 09 00 80 12 08 1D 40 F9 69 12 00 B9 00 01 40 F9" asPatternTo
     "08 00 80 12 68 12 00 B9 98 00 00 14 69 12 00 B9 00 01 40 F9" inFile LIB_ARM64
 
     // ── armeabi-v7a (A32 / ARM, not Thumb; file offset == RVA) ─────────────────
-    // 1. ContentCostMoney.CanAffordCost @ 0xB338D4: every product is affordable.
+    // 1. ContentCostMoney.CanAffordCost @ 0xB3E050: every product is affordable.
     "F0 48 2D E9 08 D0 4D E2 0C 51 9F E5 00 40 A0 E1 05 50 8F E0 00 00 D5 E5 00 00 50 E3 07 00 00 1A" asPatternTo
     "01 00 A0 E3 1E FF 2F E1 0C 51 9F E5 00 40 A0 E1 05 50 8F E0 00 00 D5 E5 00 00 50 E3 07 00 00 1A" inFile LIB_ARM32
 
-    // 2. <ApplyCost>d__17.MoveNext state 0 @ 0xB36E9C: mark the coroutine done and branch
-    //    into the existing grant block at 0xB370CC (+0x228, imm24 0x88, pc+8).
+    // 2. <ApplyCost>d__17.MoveNext state 0 @ 0xB418A4: mark the coroutine done and branch
+    //    into the existing grant block at 0xB41AD4 (+0x230, imm24 0x88, pc+8).
     "90 02 9F E5 00 10 E0 E3 00 00 9F E7 08 10 84 E5 00 00 90 E5 74 20 90 E5" asPatternTo
     "00 10 E0 E3 08 10 84 E5 88 00 00 EA 08 10 84 E5 00 00 90 E5 74 20 90 E5" inFile LIB_ARM32
 }
