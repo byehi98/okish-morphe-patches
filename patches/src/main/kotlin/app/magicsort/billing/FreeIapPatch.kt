@@ -35,7 +35,7 @@ private const val ARRAY_LIST = "Ljava/util/ArrayList;"
 private const val LIST = "Ljava/util/List;"
 
 /**
- * Magic Sort 0.0.3630 — **Free IAP** (Java Billing forge + native grant-branch hardening).
+ * Magic Sort 0.0.3693 — **Free IAP** (Java Billing forge + native grant-branch hardening).
  *
  * Two layers, one listing entry. Neither half is useful alone:
  *  - the Java hook is the *source* of the fake `Purchase` — without it the game
@@ -71,7 +71,7 @@ private const val LIST = "Ljava/util/List;"
  * `06 00 00 14` at `0x1D0AAF8`).
  *
  * armeabi-v7a — `ProcessPurchase` @ `0x172D82C`, local grant @ `0x172D90C`
- * (ARM/A32 code, not Thumb), re-derived for 0.0.3630 from the full split bundle's
+ * (ARM/A32 code, not Thumb), re-derived for 0.0.3693 from the full split bundle's
  * `config.armeabi_v7a.apk`. Mirrors that publish an arm64-only 3630 variant simply
  * skip this ABI set with a log line:
  * ```
@@ -502,70 +502,70 @@ val freeIapPatch = bytecodePatch(
 }
 
 /**
- * `IAPManager.ProcessPurchase` @ `0x1D0AAD8` (arm64-v8a, 0.0.3630):
- * `tbnz w0,#0,#0x1D0AB10` → `b 0x1D0AB10` (`c0 01 00 37` → `0e 00 00 14`).
+ * `IAPManager.ProcessPurchase` @ `0x1BC81E8` (arm64-v8a, 0.0.3693):
+ * `tbnz w0,#0,#0x1BC8220` → `b 0x1BC8220` (`c0 01 00 37` → `0e 00 00 14`).
  *
- * Verify window (24 B, one hit in 96,131,248 B): the `tbnz` followed by the
+ * Verify window (24 B, one hit in 96,655,520 B): the `tbnz` followed by the
  * `ldr x8,[x20,#0x38]` / … remote-config chain that starts the legacy branch.
- * `IAPManager.ProcessPurchase` starts at `0x1D0AA90`; `0x1D0AB10` is the local
- * grant (calls `ProcessPurchaseWithoutVerification` @ `0x1D0AB30`).
- * (0.0.3580: `ProcessPurchase` @ `0x1CF5D44`, anchor @ `0x1CF5D80`.)
+ * `IAPManager.ProcessPurchase` starts at `0x1BC81A0`; `0x1BC8220` is the local
+ * grant (calls `ProcessPurchaseWithoutVerification` @ `0x1BC8240`).
+ * (0.0.3630: `ProcessPurchase` @ `0x1D0AA90`, anchor @ `0x1D0AAD8`.)
  */
 private val SKIP_LEGACY_VERIFICATION_ARM64 = NativeAnchor(
     label = "IAPManager.ProcessPurchase -> always ProcessPurchaseWithoutVerification (batch-verification branch)",
-    rva = 0x1D0AAD8,
-    fileOffset = 0x1D0AAD8,
+    rva = 0x1BC81E8,
+    fileOffset = 0x1BC81E8,
     verifyHex = "c0010037881e40f9680200b4080d40f9280200b4080940f9",
     replacementHex = "0e000014",
 )
 
 /**
- * `IAPManager.ProcessPurchase` @ `0x1D0AAF8` (arm64-v8a, 0.0.3630):
- * `cbz w8,#0x1D0AB10` → `b 0x1D0AB10` (`c8 00 00 34` → `06 00 00 14`).
+ * `IAPManager.ProcessPurchase` @ `0x1BC8208` (arm64-v8a, 0.0.3693):
+ * `cbz w8,#0x1BC8220` → `b 0x1BC8220` (`c8 00 00 34` → `06 00 00 14`).
  *
  * Verify window (24 B, one hit): the `cbz` followed by
- * `mov x0,x20; mov x1,x19; bl ProcessPurchaseWithVerificationAsync(@0x1D0ABD8); mov w0,#1; b …`
+ * `mov x0,x20; mov x1,x19; bl ProcessPurchaseWithVerificationAsync(@0x1BC82E8); mov w0,#1; b …`
  * — i.e. the blocking legacy call we are skipping.
  */
 private val FORCE_LOCAL_GRANT_ARM64 = NativeAnchor(
     label = "IAPManager.ProcessPurchase -> always ProcessPurchaseWithoutVerification (legacy-config branch)",
-    rva = 0x1D0AAF8,
-    fileOffset = 0x1D0AAF8,
+    rva = 0x1BC8208,
+    fileOffset = 0x1BC8208,
     verifyHex = "c8000034e00314aae10313aa350000942000805205000014",
     replacementHex = "06000014",
 )
 
 /**
- * `IAPManager.ProcessPurchase` @ `0x172D8A0` (armeabi-v7a, 0.0.3630):
- * `beq 0x172D8B8` (legacy chain) → `b 0x172D90C` (local grant)
- * (`04 00 00 0a` → `19 00 00 ea`; A32 `b` imm24 = (0x172D90C − 0x172D8A0 − 8)/4 = 0x19).
+ * `IAPManager.ProcessPurchase` @ `0x157CF74` (armeabi-v7a, 0.0.3693):
+ * `beq 0x157CF8C` (legacy chain) → `b 0x157CFE0` (local grant)
+ * (`04 00 00 0a` → `19 00 00 ea`; A32 `b` imm24 = (0x157CFE0 − 0x157CF74 − 8)/4 = 0x19).
  *
- * Verify window (24 B, one hit in 86,518,200 B): the `beq` followed by
- * `mov r0,r5; mov r1,r4; bl ProcessPurchaseWithoutVerification(@0x172D924); mov r0,r6; pop` —
+ * Verify window (24 B, one hit in 87,058,864 B): the `beq` followed by
+ * `mov r0,r5; mov r1,r4; bl ProcessPurchaseWithoutVerification(@0x157CFF8); mov r0,r6; pop` —
  * the fall-through local grant this edit forces.
  */
 private val SKIP_LEGACY_VERIFICATION_V7A = NativeAnchor(
     label = "IAPManager.ProcessPurchase -> always ProcessPurchaseWithoutVerification (batch-verification branch)",
-    rva = 0x172D8A0,
-    fileOffset = 0x172D8A0,
+    rva = 0x157CF74,
+    fileOffset = 0x157CF74,
     verifyHex = "0400000a0500a0e10410a0e11c0000eb0600a0e1f088bde8",
     replacementHex = "190000ea",
 )
 
 /**
- * `IAPManager.ProcessPurchase` @ `0x172D8F0` (armeabi-v7a, 0.0.3630):
- * `beq 0x172D90C` → `b 0x172D90C`
- * (`05 00 00 0a` → `05 00 00 ea`; imm24 = (0x172D90C − 0x172D8F0 − 8)/4 = 0x05).
+ * `IAPManager.ProcessPurchase` @ `0x157CFC4` (armeabi-v7a, 0.0.3693):
+ * `beq 0x157CFE0` → `b 0x157CFE0`
+ * (`05 00 00 0a` → `05 00 00 ea`; imm24 = (0x157CFE0 − 0x157CFC4 − 8)/4 = 0x05).
  *
  * Verify window (24 B, one hit): the `beq` followed by
- * `mov r0,r5; mov r1,r4; bl ProcessPurchaseWithVerificationAsync(@0x172DA10); mov r6,#1; mov r0,r6` —
- * the blocking legacy call this edit skips. The flag itself is read at `0x172D8E8`
+ * `mov r0,r5; mov r1,r4; bl ProcessPurchaseWithVerificationAsync(@0x157D0E4); mov r6,#1; mov r0,r6` —
+ * the blocking legacy call this edit skips. The flag itself is read at `0x157CFBC`
  * (`ldrb r0,[r6,#0x28]`), so patching the getter would do nothing.
  */
 private val FORCE_LOCAL_GRANT_V7A = NativeAnchor(
     label = "IAPManager.ProcessPurchase -> always ProcessPurchaseWithoutVerification (legacy-config branch)",
-    rva = 0x172D8F0,
-    fileOffset = 0x172D8F0,
+    rva = 0x157CFC4,
+    fileOffset = 0x157CFC4,
     verifyHex = "0500000a0500a0e10410a0e1430000eb0160a0e30600a0e1",
     replacementHex = "050000ea",
 )

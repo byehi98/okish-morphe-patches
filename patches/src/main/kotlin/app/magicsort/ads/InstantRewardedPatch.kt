@@ -7,7 +7,7 @@ import app.magicsort.shared.applyLibil2cppEdits
 import app.morphe.patcher.patch.rawResourcePatch
 
 /**
- * Magic Sort 0.0.3630 — **Instant Rewarded Ads** (static native patch, both ABIs).
+ * Magic Sort 0.0.3693 — **Instant Rewarded Ads** (static native patch, both ABIs).
  *
  * Rewarded ads are opt-in and are *not* gated by `HasNoAds`, which is why they keep
  * working after the Remove Ads patch. But under Remove Ads the ad SDK is never
@@ -20,7 +20,7 @@ import app.morphe.patcher.patch.rawResourcePatch
  *
  * ── 1. `AdService.<ShowRewarded>d__45.MoveNext` — jump straight to the success tail ──
  *
- * arm64-v8a @ `0x13B3264` (success tail `0x13B341C`):
+ * arm64-v8a @ `0x147EA3C` (success tail `0x147EBF4`):
  * ```
  * 0x13B3258  ldr  w8,  [x19]            ; <>1__state
  * 0x13B325C  ldr  x20, [x19, #0x20]
@@ -30,7 +30,7 @@ import app.morphe.patcher.patch.rawResourcePatch
  * 0x13B326C  ldr  x21, [x20, #0x18]     ; <- NREs when the ad SDK never initialised
  * 0x13B3270  cbz  x21, #0x13B33B0
  * ```
- * Replacing the 4-byte `cbz w8` with `b 0x13B341C` (`6e 00 00 14`) jumps to the
+ * Replacing the 4-byte `cbz w8` with `b 0x147EBF4` (`6e 00 00 14`) jumps to the
  * existing success tail:
  * ```
  * 0x13B341C  mov  w20, #1               ; result = true
@@ -39,7 +39,7 @@ import app.morphe.patcher.patch.rawResourcePatch
  *            ... AsyncTaskMethodBuilder<bool>.SetResult(..., true)
  * ```
  *
- * armeabi-v7a @ `0xB14D20` (completion block `0xB14F84`) — ARM/A32 mode:
+ * armeabi-v7a @ `0xC08EA0` (completion block `0xC09104`) — ARM/A32 mode:
  * ```
  * 0xB14D18  ldr  r1, [r4]               ; <>1__state
  * 0xB14D1C  ldr  r7, [r4, #0x10]
@@ -49,7 +49,7 @@ import app.morphe.patcher.patch.rawResourcePatch
  *            ... provider deref ldr r5,[r7,#0xc] ...
  * 0xB14D3C  beq  #0xB14DA8              ; provider null -> completes FALSE
  * ```
- * The 8-byte replacement `mov r8, #1 ; b 0xB14F84`
+ * The 8-byte replacement `mov r8, #1 ; b 0xC09104`
  * (`01 80 A0 E3` / `96 00 00 EA`) enters the shared completion block with the
  * result register already `true`. That block stores `<>1__state = -2`, advances to
  * `<>t__builder` and calls `SetResult`, so `Task<bool>` completes `true` without
@@ -62,7 +62,7 @@ import app.morphe.patcher.patch.rawResourcePatch
  *
  * ── 2. `AdService.IsRewardedReady()` — always ready ────────────────────────
  *
- * arm64-v8a @ `0x13B13D0`, armeabi-v7a @ `0xB12578`.
+ * arm64-v8a @ `0x147CB38`, armeabi-v7a @ `0xC06558`.
  * `LifeRewardedButton.Show()` → `ShowLoadingBarIfRewardedNotReady()` calls this and
  * shows an endless spinner when the rewarded provider is null — the normal state
  * under Remove Ads. Overwriting the prologue with `mov w0,#1 ; ret`
@@ -116,34 +116,34 @@ val instantRewardedPatch = rawResourcePatch(
 }
 
 /**
- * `AdService.<ShowRewarded>d__45.MoveNext` @ `0x13B3264` (arm64-v8a, 0.0.3630):
- * `cbz w8,#0x13B32C0` → `b 0x13B341C` (the success tail that sets the
- * `Task<bool>` result to `true`; imm26 = (0x13B341C − 0x13B3264)/4 = 0x6E).
+ * `AdService.<ShowRewarded>d__45.MoveNext` @ `0x147EA3C` (arm64-v8a, 0.0.3693):
+ * `cbz w8,#0x147EA98` → `b 0x147EBF4` (the success tail that sets the
+ * `Task<bool>` result to `true`; imm26 = (0x147EBF4 − 0x147EA3C)/4 = 0x6E).
  *
- * Verify window (24 B, one hit in 96,131,248 B):
+ * Verify window (24 B, one hit in 96,655,520 B):
  * `e8 02 00 34` = `cbz w8,#0x13B32C0` (the instruction we replace),
  * `f4 0f 00 b4` = a `cbz x20` guard, `95 0e 40 f9` = `ldr x21,[x20,#0x18]`,
  * `15 0a 00 b4` = a `cbz x21` guard, then an `adrp`/`ldr` pair. The surrounding
  * words exist only to make the locator unique — only the first 4 bytes are written.
  *
- * `MoveNext` itself starts at `0x13B31C8`; the anchor sits after the lazy-init
+ * `MoveNext` itself starts at `0x147E9A0`; the anchor sits after the lazy-init
  * block, at the `<>1__state` dispatch (`ldr w8,[x19]` / `ldr x20,[x19,#0x20]`).
- * The success tail at `0x13B341C` is `mov w20,#1` → `mov w8,#-2` →
+ * The success tail at `0x147EBF4` is `mov w20,#1` → `mov w8,#-2` →
  * `str w8,[x19],#8` → `AsyncTaskMethodBuilder<bool>.SetResult(..., true)`.
  */
 private val SHOW_REWARDED_SUCCESS_TAIL_ARM64 = NativeAnchor(
     label = "AdService.ShowRewarded -> branch to success tail (task completes true, no provider deref)",
-    rva = 0x13B3264,
-    fileOffset = 0x13B3264,
-    verifyHex = "e8020034f40f00b4950e40f9150a00b40a1d02b0a80240f9",
+    rva = 0x147EA3C,
+    fileOffset = 0x147EA3C,
+    verifyHex = "e8020034f40f00b4950e40f9150a00b46a1a02b0a80240f9",
     replacementHex = "6e000014",
 )
 
 /**
- * `AdService.<ShowRewarded>d__45.MoveNext` @ `0xB14D20` (armeabi-v7a, 0.0.3630):
- * `cmp r1,#0 ; beq 0xB14D90` → `mov r8,#1 ; b 0xB14F84`
+ * `AdService.<ShowRewarded>d__45.MoveNext` @ `0xC08EA0` (armeabi-v7a, 0.0.3693):
+ * `cmp r1,#0 ; beq 0xC08F10` → `mov r8,#1 ; b 0xC09104`
  * (`00 00 51 E3` / `19 00 00 0A` → `01 80 A0 E3` / `96 00 00 EA`;
- * A32 `b` imm24 = (0xB14F84 − 0xB14D24 − 8)/4 = 0x96).
+ * A32 `b` imm24 = (0xC09104 − 0xC08EA4 − 8)/4 = 0x96).
  *
  * The 32-bit build has no single branch to the success tail (the tail is a shared
  * completion block that reads the result from `r8`), so the state compare itself is
@@ -151,37 +151,37 @@ private val SHOW_REWARDED_SUCCESS_TAIL_ARM64 = NativeAnchor(
  * (`mov r4,r0` in the prologue) and the completion block sets `<>1__state = -2`,
  * advances `r4` to `<>t.__builder` and calls `SetResult(builder, r8)` with `r8 = 1`.
  *
- * Verify window (24 B, one hit in 86,518,200 B): the state compare/branch, the
+ * Verify window (24 B, one hit in 87,058,864 B): the state compare/branch, the
  * `r7` null guard, its throw call, and the provider load `ldr r5,[r7,#0xc]`.
  */
 private val SHOW_REWARDED_SUCCESS_TAIL_V7A = NativeAnchor(
     label = "AdService.ShowRewarded -> completion block with result true (no provider deref)",
-    rva = 0xB14D20,
-    fileOffset = 0xB14D20,
-    verifyHex = "000051e31900000a000057e30000001a34b2fbeb0c5097e5",
+    rva = 0xC08EA0,
+    fileOffset = 0xC08EA0,
+    verifyHex = "000051e31900000a000057e30000001a8c09f8eb0c5097e5",
     replacementHex = "0180a0e3960000ea",
 )
 
 /**
- * `AdService.IsRewardedReady()` @ `0x13B13D0` → `true` (arm64-v8a, 0.0.3630).
+ * `AdService.IsRewardedReady()` @ `0x147CB38` → `true` (arm64-v8a, 0.0.3693).
  *
- * Verify window (24 B, one hit in 96,131,248 B):
+ * Verify window (24 B, one hit in 96,655,520 B):
  * `f4 0f 1e f8` = `str x20,[sp,#-0x20]!`, `f3 7b 01 a9` = `stp x19,x30,[sp,#0x10]`,
- * `14 40 02 90` + `88 92 50 39` = the `adrp`/`ldrb` config read,
+ * `b4 3d 02 b0` + `88 2a 67 39` = the `adrp`/`ldrb` config read,
  * `f3 03 00 aa` = `mov x19,x0`, `c8 00 00 37` = `tbnz w8,...`.
  */
 private val IS_REWARDED_READY_ARM64 = NativeAnchor(
     label = "AdService.IsRewardedReady -> true (no endless loading bar on watch-ad offers)",
-    rva = 0x13B13D0,
-    fileOffset = 0x13B13D0,
-    verifyHex = "f40f1ef8f37b01a91440029088925039f30300aac8000037",
+    rva = 0x147CB38,
+    fileOffset = 0x147CB38,
+    verifyHex = "f40f1ef8f37b01a9b43d02b0882a6739f30300aac8000037",
     replacementHex = "20008052c0035fd6",
 )
 
 /**
- * `AdService.IsRewardedReady()` @ `0xB12578` → `true` (armeabi-v7a, 0.0.3630).
+ * `AdService.IsRewardedReady()` @ `0xC06558` → `true` (armeabi-v7a, 0.0.3693).
  *
- * Verify window (48 B, one hit in 86,518,200 B — the 24 B prologue prefix is *not*
+ * Verify window (48 B, one hit in 87,058,864 B — the 24 B prologue prefix is *not*
  * unique in the 32-bit lib, because `push {r4,r5,r11,lr}` + `ldr rN,[pc,#…]` +
  * `add rN,pc` is the standard IL2CPP metadata-init guard. The window therefore
  * extends over the null-path `bl` and the `ldrb`/`cmp`/`bne` triple):
@@ -192,8 +192,8 @@ private val IS_REWARDED_READY_ARM64 = NativeAnchor(
  */
 private val IS_REWARDED_READY_V7A = NativeAnchor(
     label = "AdService.IsRewardedReady -> true (no endless loading bar on watch-ad offers)",
-    rva = 0xB12578,
-    fileOffset = 0xB12578,
-    verifyHex = "30482de9a4509fe50040a0e105508fe00000d5e5000050e30400001a90009fe500009fe7d2bbfbeb0100a0e30000c5e5",
+    rva = 0xC06558,
+    fileOffset = 0xC06558,
+    verifyHex = "30482de9a4509fe50040a0e105508fe00000d5e5000050e30400001a90009fe500009fe79213f8eb0100a0e30000c5e5",
     replacementHex = "0100a0e31eff2fe1",
 )

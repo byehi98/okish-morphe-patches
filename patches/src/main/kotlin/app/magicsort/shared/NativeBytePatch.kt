@@ -48,8 +48,8 @@ internal class NativeAnchor(
 /**
  * The per-ABI native edits for one patch, keyed by the split's ABI directory name.
  *
- * 0.0.3630 ships two `libil2cpp.so` builds — arm64-v8a 96,131,248 B and
- * armeabi-v7a 86,518,200 B (0.0.3580: 95,962,192 B / 86,466,448 B).
+ * 0.0.3693 ships two `libil2cpp.so` builds — arm64-v8a 96,655,520 B and
+ * armeabi-v7a 87,058,864 B (0.0.3630: 96,131,248 B / 86,518,200 B).
  * The two ABIs share the IL2CPP metadata but are separate compilations: identical
  * C# produces different instructions, different function ordering and therefore
  * different RVAs. Each ABI consequently needs its own [NativeAnchor] list — there
@@ -83,8 +83,8 @@ private const val SCAN_CHUNK = 1 shl 20
  * Magic Sort is Unity **2021.3.57f2** with the **IL2CPP** scripting backend. Every
  * piece of game logic — the ad pipeline, the IAP grant funnel, the local
  * entitlement getters — is C# compiled to native code inside `lib/<abi>/libil2cpp.so`
- * (96,131,248 B arm64-v8a / 86,518,200 B armeabi-v7a on 0.0.3630;
- * 95,962,192 B / 86,466,448 B on 0.0.3580).
+ * (96,655,520 B arm64-v8a / 87,058,864 B armeabi-v7a on 0.0.3693;
+ * 96,131,248 B / 86,518,200 B on 0.0.3630).
  * There is no
  * meaningful smali to fingerprint for those behaviours and no DEX-side hook that can
  * change what `InAppPurchaseHistoryService.HasNoAds()` *returns*.
@@ -100,14 +100,14 @@ private const val SCAN_CHUNK = 1 shl 20
  * ============================================================================
  * RVA == FILE OFFSET IN THIS APP (do not "fix" this to rva - 0x4000)
  * ============================================================================
- * `readelf -lW libil2cpp.so` on the 0.0.3630 libs:
+ * `readelf -lW libil2cpp.so` on the 0.0.3693 libs:
  * ```
+ * 0.0.3693 arm64-v8a: LOAD off 0x000000  vaddr 0x0          filesz 0x54bf728  R E
+ *                     LOAD off 0x54c0040 vaddr 0x54c4040    filesz 0x76cf58   RW  <-- delta -0x4000
  * 0.0.3630 arm64-v8a: LOAD off 0x000000  vaddr 0x0          filesz 0x544b438  R E
  *                     LOAD off 0x544c8d8 vaddr 0x54508d8    filesz 0x7606d0   RW  <-- delta -0x4000
- * 0.0.3580 arm64-v8a: LOAD off 0x000000  vaddr 0x0          filesz 0x54230a0  R E
- *                     LOAD off 0x5424fb0 vaddr 0x5428fb0    filesz 0x75eb98   RW  <-- delta -0x4000
- * 0.0.3630 armeabi-v7a: LOAD off 0x000000   vaddr 0x00000000    filesz 0x4ecf03d  R E
- *                     LOAD off 0x4ed16e0  vaddr 0x04ed56e0  filesz 0x3b0ba8   RW   <-- delta -0x4000
+ * 0.0.3693 armeabi-v7a: LOAD off 0x000000   vaddr 0x00000000    filesz 0x4f4ba85  R E
+ *                     LOAD off 0x4f4f298  vaddr 0x04f53298  filesz 0x3b6fe8   RW   <-- delta -0x4000
  * ```
  * The **first** PT_LOAD — the one holding `.text`, `.plt` and `il2cpp` — has
  * `p_offset == p_vaddr == 0x0` on **every** build (`p_align 0x4000`, and the
@@ -132,7 +132,7 @@ private const val SCAN_CHUNK = 1 shl 20
  * additionally requires that window to occur **exactly once in the entire `.so`** —
  * 0 hits means the offset is wrong, >1 means the window is ambiguous, and both abort
  * the patch. Uniqueness was measured against the shipped libs before these anchors
- * were written — every 0.0.3630 arm64 and armeabi-v7a window occurs exactly once
+ * were written — every 0.0.3693 arm64 and armeabi-v7a window occurs exactly once
  * in its shipped lib.
  *
  * Note that the verify/replacement split matters: the branch anchors verify 24 bytes
@@ -162,7 +162,7 @@ private const val SCAN_CHUNK = 1 shl 20
  * ============================================================================
  * The 0.0.3497 bundle carried `split_config.arm64_v8a.apk` **and**
  * `split_config.armeabi_v7a.apk`, so the merged APK contained both `libil2cpp.so`
- * builds, and the full 0.0.3630 bundle ships both (`config.arm64_v8a.apk` +
+ * builds, and the full 0.0.3693 bundle ships both (`config.arm64_v8a.apk` +
  * `config.armeabi_v7a.apk`); some mirrors publish an arm64-only variant that omits
  * the 32-bit split.
  * Every anchor set is applied to its own ABI and both are patched in the same run;
@@ -213,7 +213,7 @@ internal fun ResourcePatchContext.applyLibil2cppEdits(
         throw PatchException(
             "$patchName: none of the requested libil2cpp.so builds " +
                 "(${anchorSets.joinToString { it.libPath }}) are present in this APK — " +
-                "nothing was patched. The full Magic Sort 0.0.3630 bundle ships " +
+                "nothing was patched. The full Magic Sort 0.0.3693 bundle ships " +
                 "arm64-v8a and armeabi-v7a; patch the full split bundle " +
                 "the way it is published (base + config.arm64_v8a, plus " +
                 "config.armeabi_v7a when present), not the lib-less APKPure " +
