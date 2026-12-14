@@ -1,3 +1,9 @@
+## [1.57.0-dev.5](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.4...v1.57.0-dev.5) (2026-12-14)
+
+### ✨ New Features
+
+* **ninja-arashi-3:** add Free Artifacts patch for IAP artifacts ([f2a42a5](https://github.com/byehi98/okish-morphe-patches/commit/f2a42a5d45b8c0a0d0e039991359828c8f2241ed))
+
 ## [1.57.0-dev.4](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.3...v1.57.0-dev.4) (2026-12-13)
 
 ### 🚀 Updated App Support

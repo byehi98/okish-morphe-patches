@@ -35,7 +35,7 @@ Direct URL:
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.57.0-dev.4](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.57.0-dev.4)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;203 patches total
+> **[v1.57.0-dev.5](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.57.0-dev.5)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;204 patches total
 <details>
 <summary>📦 Into the Dead 2&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
 <br>
@@ -156,7 +156,7 @@ Direct URL:
 </details>
 
 <details>
-<summary>📦 Ninja Arashi 3&nbsp;&nbsp;•&nbsp;&nbsp;8 patches</summary>
+<summary>📦 Ninja Arashi 3&nbsp;&nbsp;•&nbsp;&nbsp;9 patches</summary>
 <br>
 
 **🎯 Supported versions:**
@@ -168,6 +168,7 @@ Direct URL:
 |----------|----------------|-----------|
 | [Bypass PairIP license check](#bypass-pairip-license-check) | Disables PairIP (com.pairip.licensecheck) verification: no install-source check, no Play licensing bind, no paywall and no delayed process exit. Required for sideloaded or re-signed APKs, which PairIP would otherwise close with LicenseActivity and System.exit(0). |  |
 | [Free Ad Rewards](#free-ad-rewards) | Every "watch an ad" button grants its reward immediately without playing an ad (free gold/diamonds, stamina, revive, artifact chest, dungeon doublers). Works offline. Rewards can be claimed repeatedly. |  |
+| [Free Artifacts](#free-artifacts) | The artifact screen's buy button unlocks the selected artifact directly through the game's own save path instead of opening Google Play Billing, so IAP artifacts are granted for free. Works offline. |  |
 | [Free IAP Entries](#free-iap-entries) | Daily Offer, Battle Pass, artifact flash-sale and equipment-pack buttons grant their rewards locally instead of opening Google Play Billing, and the remaining IAPController purchase entries are redirected to the game's own grant methods. Works offline. |  |
 | [Free In-App Purchases](#free-in-app-purchases) | Every shop button grants its item with no Play Billing sheet and no payment: remove-ads becomes owned and the four diamond packs pay out 1,000 / 2,500 / 7,500 / 20,000 gems. Works offline. |  |
 | [Free Store Purchases](#free-store-purchases) | The Gems, Gold, Chapter Pack, Daily Offer and First/Second Purchase store buttons grant their rewards locally instead of opening Google Play Billing. Gem packs grant 200 / 1,000 / 2,000 / 4,000 / 10,000 gems. Works offline. |  |

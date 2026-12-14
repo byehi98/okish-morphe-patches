@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.57.0-dev.4",
+  "version": "1.57.0-dev.5",
   "patches": [
     {
       "name": "AD Instant Rewards",
@@ -1234,6 +1234,35 @@
             {
               "version": "10.9.0",
               "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Free Artifacts",
+      "description": "The artifact screen's buy button unlocks the selected artifact directly through the game's own save path instead of opening Google Play Billing, so IAP artifacts are granted for free. Works offline.",
+      "default": true,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.bpg.ninjaarashi3",
+          "name": "Ninja Arashi 3",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": null,
+          "signatures": null,
+          "targets": [
+            {
+              "version": "1.8",
+              "versionCodes": {
+                "ARM64_V8A": 11,
+                "ARMEABI_V7A": 11
+              },
               "isExperimental": false,
               "minSdk": null,
               "description": null
