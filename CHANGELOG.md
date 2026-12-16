@@ -1,3 +1,10 @@
+## [1.57.0-dev.10](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.9...v1.57.0-dev.10) (2026-12-16)
+
+### 🚀 Updated App Support
+
+* **dantheman:** Update app target to v1.14.16 ([92cad01](https://github.com/byehi98/okish-morphe-patches/commit/92cad01b37beee8f2790d8d6ed62bcb5476f625c))
+* **magicsort:** Update app target to v0.0.3702 ([41b2439](https://github.com/byehi98/okish-morphe-patches/commit/41b24396a47da2ed7c88375376325dfc66673421))
+
 ## [1.57.0-dev.9](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.8...v1.57.0-dev.9) (2026-12-16)
 
 ### 🚀 Updated App Support
