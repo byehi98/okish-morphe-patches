@@ -27,15 +27,19 @@ import app.opheliasparadise.patches.shared.Constants.COMPATIBILITY_OPHELIAS_PARA
  *   AdsManager.TryShowInterstitial+0x3c                — premium users skip interstitials
  *   AdsManager.CreateInterstitialAd+0xa0               — no interstitial is even built
  *
+ * 26.12.15 (9007): RVA shifted slightly; method body is unchanged. Only the two
+ * PC-relative `adrp` immediates in the 16-byte prologue changed.
+ *
  * Since every consumer goes through the static method, one body replacement covers
  * all of them.
  *
  * Site (arm64, on-disk offset = vaddr - 0x4000):
- *   vaddr 0x29B9608 → file 0x29B5608, function start
- *     (26.12.6 — was 0x29B1F24 / 0x29ADF24 in 26.11.15)
+ *   vaddr 0x29BE0D8 → file 0x29BA0D8, function start
+ *     (26.12.15 — was 0x29B9608 / 0x29B5608 in 26.12.6,
+ *      0x29B1F24 / 0x29ADF24 in 26.11.15)
  *
- * Verify window (16 bytes, unique in libil2cpp.so — 1 hit on 26.12.6):
- *   FE 0F 1E F8 F4 4F 01 A9 53 A6 01 D0 14 89 01 90
+ * Verify window (16 bytes, unique in libil2cpp.so — 1 hit on 26.12.15):
+ *   FE 0F 1E F8 F4 4F 01 A9 73 A6 01 F0 34 89 01 90
  *     str  x30, [sp, #-0x20]!
  *     stp  x20, x19, [sp, #0x10]
  *     adrp x19, ...   (PlayerPrefs statics / lazy class init)
@@ -66,8 +70,8 @@ val premiumUnlockPatch = rawResourcePatch(
     dependsOn(pairipBypassPatch)
 
     dependsOn(hexPatch(block = {
-        // PremiumUpgrade.HasPremiumUpgrade() @ vaddr 0x29B9608 (file 0x29B5608)
-        "FE 0F 1E F8 F4 4F 01 A9 53 A6 01 D0 14 89 01 90" asPatternTo
+        // PremiumUpgrade.HasPremiumUpgrade() @ vaddr 0x29BE0D8 (file 0x29BA0D8)
+        "FE 0F 1E F8 F4 4F 01 A9 73 A6 01 F0 34 89 01 90" asPatternTo
             "20 00 80 52 C0 03 5F D6 1F 20 03 D5 1F 20 03 D5" inFile
             "lib/arm64-v8a/libil2cpp.so"
     }))
