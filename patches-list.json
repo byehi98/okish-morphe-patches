@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.57.0-dev.7",
+  "version": "1.57.0-dev.8",
   "patches": [
     {
       "name": "AD Instant Rewards",
@@ -1172,10 +1172,10 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.9.6",
+              "version": "2.0",
               "versionCodes": {
-                "ARM64_V8A": 26,
-                "ARMEABI_V7A": 26
+                "ARM64_V8A": 28,
+                "ARMEABI_V7A": 28
               },
               "isExperimental": false,
               "minSdk": null,
@@ -1500,7 +1500,7 @@
     },
     {
       "name": "Free In-App Purchases",
-      "description": "Every shop button grants its item directly instead of opening Google Play billing: Remove Ads and the four diamond packs (1 / 2 / 5 / 10). No payment sheet appears, the grant runs the game's own success handler, and the purchase is saved normally.",
+      "description": "Every shop and artifact button grants its item directly instead of opening Google Play billing: Remove Ads, the four diamond packs (1 / 2 / 5 / 10) and the eight artifact-grid items. No payment sheet appears, the grant runs the game's own success handler, and the purchase is saved normally.",
       "default": false,
       "dependencies": [],
       "compatiblePackages": [
@@ -1513,10 +1513,10 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.9.6",
+              "version": "2.0",
               "versionCodes": {
-                "ARM64_V8A": 26,
-                "ARMEABI_V7A": 26
+                "ARM64_V8A": 28,
+                "ARMEABI_V7A": 28
               },
               "isExperimental": false,
               "minSdk": null,
@@ -3618,10 +3618,10 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.9.6",
+              "version": "2.0",
               "versionCodes": {
-                "ARM64_V8A": 26,
-                "ARMEABI_V7A": 26
+                "ARM64_V8A": 28,
+                "ARMEABI_V7A": 28
               },
               "isExperimental": false,
               "minSdk": null,

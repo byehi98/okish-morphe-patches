@@ -35,7 +35,7 @@ Direct URL:
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.57.0-dev.7](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.57.0-dev.7)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;202 patches total
+> **[v1.57.0-dev.8](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.57.0-dev.8)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;202 patches total
 <details>
 <summary>📦 Into the Dead 2&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
 <br>
@@ -526,13 +526,13 @@ Direct URL:
 
 **🎯 Supported versions:**
 
-| 1.9.6 |
+| 2.0 |
 | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
 | [Free Ad Rewards](#free-ad-rewards) | Every "watch an ad" button pays out immediately without playing an ad: the main-menu gift grants 100 diamonds and the in-level revive button revives you. Works offline. The gift can be claimed repeatedly — the cooldown and availability checks are removed. |  |
-| [Free In-App Purchases](#free-in-app-purchases) | Every shop button grants its item directly instead of opening Google Play billing: Remove Ads and the four diamond packs (1 / 2 / 5 / 10). No payment sheet appears, the grant runs the game's own success handler, and the purchase is saved normally. |  |
+| [Free In-App Purchases](#free-in-app-purchases) | Every shop and artifact button grants its item directly instead of opening Google Play billing: Remove Ads, the four diamond packs (1 / 2 / 5 / 10) and the eight artifact-grid items. No payment sheet appears, the grant runs the game's own success handler, and the purchase is saved normally. |  |
 | [Remove Ads](#remove-ads) | Removes every ad from the game: banners, interstitials, the app-open ad and the rewarded-video prompts are all suppressed in native code, so the ad SDK is never asked to display anything. Works offline and needs no purchase. |  |
 
 </details>

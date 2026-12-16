@@ -1,3 +1,9 @@
+## [1.57.0-dev.8](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.7...v1.57.0-dev.8) (2026-12-16)
+
+### 🚀 Updated App Support
+
+* **ninjaarashi2:** Update app target to v2.0 ([028feef](https://github.com/byehi98/okish-morphe-patches/commit/028feeff7ff19361f22bb630d2c3615c7aab047f))
+
 ## [1.57.0-dev.7](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.6...v1.57.0-dev.7) (2026-12-16)
 
 ### 🚀 Updated App Support
