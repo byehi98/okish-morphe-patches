@@ -1,3 +1,9 @@
+## [1.57.0-dev.7](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.6...v1.57.0-dev.7) (2026-12-16)
+
+### 🚀 Updated App Support
+
+* **ophelias-paradise:** Update app target to v26.12.15 ([11eed20](https://github.com/byehi98/okish-morphe-patches/commit/11eed20542e6f14710a9f775ca0618c136b185f9))
+
 ## [1.57.0-dev.6](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.5...v1.57.0-dev.6) (2026-12-16)
 
 ### ✨ New Features
