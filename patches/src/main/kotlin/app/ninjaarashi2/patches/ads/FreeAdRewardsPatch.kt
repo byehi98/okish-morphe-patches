@@ -7,86 +7,93 @@ import app.ninjaarashi2.patches.shared.NativeAnchor
 import app.ninjaarashi2.patches.shared.applyNativeEdits
 
 /**
- * Ninja Arashi 2 1.9.6 · **Free Ad Rewards** — every "watch an ad" button pays out
+ * Ninja Arashi 2 2.0 · **Free Ad Rewards** — every "watch an ad" button pays out
  * immediately, without an ad and without a network connection.
  *
- * Unity 6000.2.6f2 / IL2CPP: both reward flows are `Assembly-CSharp` compiled into
- * `libil2cpp.so`. `AdCreator.ShowFullAD` / `CompleteMethod` are delegate targets with **zero
- * direct `bl` callers**, so their bodies have to be edited; the two `MainCanvas.Update` gates
- * additionally decide whether the gift button is even drawn as available.
+ * Unity 6 / IL2CPP (`global-metadata.dat` v39): both reward flows are `Assembly-CSharp`
+ * compiled into `libil2cpp.so`. 2.0 kept the same class/method names as 1.9.6 but rewrote
+ * the bodies — `AdCreator.ShowFullAD` lost its `int lv` parameter and now simply builds a
+ * `UnityAction<bool>` for `CompleteMethod` and tail-branches into
+ * `AdCreator.ShowRewarded(action)`. Every native offset moved, so all anchors below were
+ * re-derived from the 2.0 dump (`il2cpp-dump{,-arm32}/script.json`), not carried over.
  *
  * ============================================================================
  * FLOW 1 — main-menu gift (100 diamonds)
  * ============================================================================
  * ```
  * MainCanvas.Update
- *   adhas = PlayerPrefs.GetInt(...)              <-- EDIT A: drop the "adhas >= 1" gate
- *   if (adhas < 1) skip the button
- *   if (!MobileAdsManager.IsRewardedVideoAvailable()) skip   <-- EDIT B: drop this gate
- *   button.onClick -> AdCreator.ShowFullAD(0)
- *       this.lv = 0
- *       if (!IsRewardedVideoAvailable()) return              <-- EDIT C: jump to the grant
- *       API.ShowRewardedVideo(CompleteMethod)
+ *   if (adhas < 1) return                                   <-- EDIT C
+ *   ...
+ *   if (!Gley.MobileAds.API.IsRewardedVideoAvailable()) return <-- EDIT D
+ *   activeGift = true ; giftButton.SetActive(true)
+ * gift click -> MainCanvas.ShowFullAd
+ *   activeGift = false ; hide button ; adhas--
+ *   AdCreator.ShowFullAD()
+ *     mov w1, #1 ; b AdCreator.CompleteMethod                <-- EDIT F (whole body replaced)
+ * AdCreator.CompleteMethod(bool completed)
+ *   if (!completed) skip the grant                          <-- EDIT A: never skip
+ *   MainCanvas.AddDmByWatchAd(100)
+ *   GiftAdReady = false
  * ```
- * With the two gates `nop`ed the button is present and clickable offline; EDIT C then makes
- * the click run `CompleteMethod(this, true)` immediately, which is exactly what the SDK
- * callback would have done: `MainCanvas.AddDmByWatchAd(100)`.
+ * 2.0's `ShowFullAD` had no logic of its own left: it built a `UnityAction<bool>` for
+ * `CompleteMethod` and tail-branched into `ShowRewarded`, which prefers the SDK whenever a
+ * rewarded video happens to be loaded — so on a build with network access the "free" gift
+ * still played a real 30 s ad. EDIT F replaces the entire body with
+ * `mov w1, #1 ; b CompleteMethod`, so the grant runs directly and the ad SDK is never
+ * consulted. `ShowFullAD` has exactly one caller (the `b` from `MainCanvas.ShowFullAd` at
+ * `0x17532B4`/arm64), and that makes `ShowRewarded` unreachable — its only other caller is
+ * `liveAds`, which EDIT E bypasses.
  *
- * ```
- * arm64 0x1523134 (file 0x151F134): mov x0, x19 ; mov w1, #1 ; bl CompleteMethod ; b <epilogue>
- * v7a   0xAF5D14  (file 0xAF5D14) : mov r0, r4  ; mov r1, #1 ; bl CompleteMethod ; pop {r4,r5,r11,pc}
- * ```
- * `x19` / `r4` hold `this` at that point (`this.lv` was already stored just above), and
- * `CompleteMethod` writes back into `this` (it clears `GiftAdReady` at `this+0x20`), so the
- * same object **must** be passed — a fresh one would corrupt the ad state. The frame is
- * unwound properly: arm64 branches to the function's own epilogue, v7a pops the exact
- * register set the prologue pushed. A bare tail branch with the frame still allocated would
- * return to a misaligned stack (the v1 crash).
- *
- * EDIT D — `AdCreator.CheckAd` is forced to report "ready" for any other UI that reads it:
- * ```
- * arm64 0x152319C (file 0x151F19C): mov w8, #1   (was: and w8, w0, #1)
- * v7a   0xAF5D80  (file 0xAF5D80) : mov r0, #1 ; strb r0, [r4, #0x10]
- * ```
- * Both leave the following store (`strb w8, [x19, #0x20]` / the original epilogue) intact, so
- * the flag lands exactly as it would after a successful availability probe.
+ * With EDIT A in place the grant is unconditional even if some other path ever reaches
+ * `CompleteMethod` with `completed == false`. `AdCreator.CheckAd` (EDIT B) reports
+ * `GiftAdReady = true` so the gift button is drawn as available, and the two
+ * `MainCanvas.Update` gates are dropped so the button is reachable even with `adhas == 0` /
+ * no rewarded video loaded.
  *
  * ============================================================================
  * FLOW 2 — in-level revive
  * ============================================================================
  * ```
- * MainEventsLog.liveAds()
- *   if (!IsRewardedVideoAvailable()) return
- *   ShowRewardedVideo(...)
+ * MainEventsLog.liveAds
+ *   if (!IsRewardedVideoAvailable()) { failSound.Play(); return }
+ *   API.ShowRewardedVideo(new UnityAction<bool>(XemAdHoiSinh))
  * ```
- * The body is rewritten to `mov w1, #1 ; b MainEventsLog.XemAdHoiSinh` — the same completion
- * callback the SDK would have invoked — so the revive canvas revives you with no ad:
- * ```
- * arm64 0x15B9C1C (file 0x15B5C1C): mov w1, #1 ; b 0x15B9CD0
- * v7a   0xBC9C50  (file 0xBC9C50) : mov r1, #1 ; b 0xBC9D2C
- * ```
+ * EDIT E rewrites the body entry to `mov w1, #1 ; b MainEventsLog.XemAdHoiSinh` — the same
+ * completion callback the SDK would have invoked — so the revive canvas revives you with no
+ * ad (it bumps the two revive currencies at `this+0x3E0`, clears the flag at `this+0x298`
+ * and re-arms the 20 s timer).
  *
  * ============================================================================
  * WHAT IS DELIBERATELY NOT PATCHED
  * ============================================================================
- * `MobileAdsManager.IsRewardedVideoAvailable` and Gley's `IsRewardedVideoAvailable` are left
- * untouched: forcing them to `true` would make the in-level path call `ShowRewardedVideo` and
- * then wait for a callback that never arrives, stalling the revive. The gates are dropped at
- * the caller instead. `UnlockAll.Start`, `InappCanvas.BuyGolds` and `InappCanvas.BuyDiamonds`
- * are dead `ret` stubs in 1.9.6 and are not touched anywhere in this patch set.
+ * `Gley.MobileAds.API.IsRewardedVideoAvailable` and `MobileAdsManager.*` availability
+ * probes are left untouched: forcing them to `true` would make the paths call
+ * `ShowRewardedVideo` and then wait for a callback that never arrives, stalling the revive;
+ * forcing them to `false` would hide the button in paths this patch does not own. Both
+ * flows are short-circuited at their own entry point instead.
+ *
+ * ============================================================================
+ * ENCODING NOTE (a regression that shipped once — do not repeat)
+ * ============================================================================
+ * AArch64 `B`/`BL` are PC-relative to the branch instruction's own address; A32 is PC+8.
+ * EDIT E's arm64 `b` was first encoded with the A32 convention, so it landed 4 bytes into
+ * `XemAdHoiSinh` (past its `stp x30,x19,[sp,#-0x10]!`) — the revive path then ran with
+ * `x19` never initialised and corrupted the stack. The word is now `2C000014`
+ * ((0x174F594 - 0x174F4E4) / 4), confirmed by disassembling the patched library.
  *
  * ============================================================================
  * CAVEAT
  * ============================================================================
- * The gates make the gift button available offline and the grant is instant, so the 100-diamond
- * claim is **repeatable without limit**. That is the intended "free ad reward" behaviour, but
- * it is unbounded.
+ * The gift button stays available regardless of `adhas`, and the grant is instant, so the
+ * 100-diamond claim is **repeatable without limit**. That is the intended "free ad reward"
+ * behaviour, but it is unbounded.
  *
  * ============================================================================
  * OFFSETS
  * ============================================================================
- * `arm64-v8a`: `fileOffset = rva - 0x4000`. `armeabi-v7a`: `fileOffset = rva`; the lib is
- * **A32, not Thumb**. All ten verify windows occur exactly once in their library; the helper
+ * `arm64-v8a`: `fileOffset = rva - 0x4000` (2.0 `.text` vaddr `0x1377730` / off `0x1373730`).
+ * `armeabi-v7a`: `fileOffset = rva`; the lib is **A32, not Thumb** (exec segment is
+ * `off 0 / vaddr 0`). Every verify window occurs exactly once in its library; the helper
  * re-counts at patch time and writes nothing unless every anchor of an ABI validates.
  */
 private const val PATCH_NAME = "Ninja Arashi 2 free ad rewards"
@@ -94,46 +101,56 @@ private const val PATCH_NAME = "Ninja Arashi 2 free ad rewards"
 // ── arm64-v8a ───────────────────────────────────────────────────────────────
 private val ARM64_ANCHORS = listOf(
     NativeAnchor(
-        label = "AdCreator.ShowFullAD -> CompleteMethod(this, true) + epilogue",
-        rva = 0x1523134,
-        fileOffset = 0x151F134,
-        verifyHex = "E0031FAADDBE039420020036E8D600B0",
-        // mov x0, x19        ; this (AdCreator)
-        // mov w1, #1         ; completed = true
-        // bl 0x15231AC       ; AdCreator.CompleteMethod
-        // b  0x1523180       ; this function's epilogue (pops the frame, then ret)
-        replacementHex = "E00313AA210080521C00009410000014",
+        label = "AdCreator.ShowFullAD -> CompleteMethod(true), ad SDK never called",
+        rva = 0x16B8E58,
+        fileOffset = 0x16B4E58,
+        verifyHex = "FE0F1DF8F65701A9F44F02A935F600B076E500B074E500B0A8427439",
+        // mov w1, #1 ; b 0x16B8F44 (AdCreator.CompleteMethod) — tail call, so the original
+        // 0x30-byte frame is never pushed and `sp` stays balanced. AArch64 PC = 0x16B8E5C,
+        // (0x16B8F44 - 0x16B8E5C) / 4 = 0x3A.
+        replacementHex = "210080523A000014",
+    ),
+    NativeAnchor(
+        label = "AdCreator.CompleteMethod -> grant regardless of `completed`",
+        rva = 0x16B8F4C,
+        fileOffset = 0x16B4F4C,
+        verifyHex = "E1000036E0031FAA94610294",
+        // nop  (was: tbz w1, #0, <skip the grant>) — the mov x0, xzr / bl below still run
+        replacementHex = "1F2003D5",
     ),
     NativeAnchor(
         label = "AdCreator.CheckAd -> GiftAdReady is always true",
-        rva = 0x152319C,
-        fileOffset = 0x151F19C,
-        verifyHex = "0800001268820039FE4FC1A8C0035FD6",
+        rva = 0x16B8F34,
+        fileOffset = 0x16B4F34,
+        verifyHex = "0800001268820039FE4FC1A8",
         // mov w8, #1  (was: and w8, w0, #1 — the strb below still stores it)
         replacementHex = "28008052",
     ),
     NativeAnchor(
         label = "MainCanvas.Update -> drop the adhas >= 1 gate",
-        rva = 0x15BD9B8,
-        fileOffset = 0x15B99B8,
-        verifyHex = "EB020054E0031FAA79BF5794617640BD",
+        rva = 0x17530E8,
+        fileOffset = 0x174F0E8,
+        verifyHex = "EB020054E0031FAA1B9F5D94",
         // nop  (was: b.lt <skip the gift button>)
         replacementHex = "1F2003D5",
     ),
     NativeAnchor(
         label = "MainCanvas.Update -> drop the IsRewardedVideoAvailable gate",
-        rva = 0x15BD9E0,
-        fileOffset = 0x15B99E0,
+        rva = 0x1753110,
+        fileOffset = 0x174F110,
         verifyHex = "A0010036602240F92800805268820139",
         // nop  (was: tbz w0, #0, <skip the gift button>)
         replacementHex = "1F2003D5",
     ),
     NativeAnchor(
         label = "MainEventsLog.liveAds -> XemAdHoiSinh(true)",
-        rva = 0x15B9C1C,
-        fileOffset = 0x15B5C1C,
-        verifyHex = "FE0F1EF8F44F01A9D4E10090F30300AA88626739",
-        // mov w1, #1 ; b 0x15B9CD0 (MainEventsLog.XemAdHoiSinh) — tail call, frame never pushed
+        rva = 0x174F4E0,
+        fileOffset = 0x174B4E0,
+        verifyHex = "FE0F1EF8F44F01A974F100F0F30300AA88A64439",
+        // mov w1, #1 ; b 0x174F594 (MainEventsLog.XemAdHoiSinh) — tail call, frame never pushed.
+        // The two prologue instructions are overwritten, so `sp` is untouched and the callee's
+        // `ret` goes straight back to `liveAds`' caller. AArch64 PC for B/BL is the address of
+        // the branch instruction itself: (0x174F594 - 0x174F4E4) / 4 = 0x2C.
         replacementHex = "210080522C000014",
     ),
 )
@@ -141,47 +158,56 @@ private val ARM64_ANCHORS = listOf(
 // ── armeabi-v7a ─────────────────────────────────────────────────────────────
 private val ARM32_ANCHORS = listOf(
     NativeAnchor(
-        label = "AdCreator.ShowFullAD -> CompleteMethod(this, true) + epilogue",
-        rva = 0xAF5D14,
-        fileOffset = 0xAF5D14,
-        verifyHex = "000050E33088BD0844009FE500009FE7",
-        // mov r0, r4                 ; this (AdCreator)
-        // mov r1, #1                 ; completed = true
-        // bl 0xAF5D88                ; AdCreator.CompleteMethod
-        // pop {r4, r5, r11, pc}      ; this function's own frame
-        replacementHex = "0400A0E10110A0E3190000EB3088BDE8",
+        label = "AdCreator.ShowFullAD -> CompleteMethod(true), ad SDK never called",
+        rva = 0xBC4908,
+        fileOffset = 0xBC4908,
+        verifyHex = "30482DE96C509FE50040A0E105508FE00000D5E5000050E30700001A58009FE5" +
+            "00009FE71CB5F9EB",
+        // mov r1, #1 ; b 0xBC49FC (AdCreator.CompleteMethod) — tail call. A32 PC = 0xBC4914,
+        // (0xBC49FC - 0xBC4914) / 4 = 0x3A.
+        replacementHex = "0110A0E33A0000EA",
+    ),
+    NativeAnchor(
+        label = "AdCreator.CompleteMethod -> grant regardless of `completed`",
+        rva = 0xBC4A08,
+        fileOffset = 0xBC4A08,
+        verifyHex = "0900000A0000A0E3895803EB",
+        // b 0xBC4A34  (was: beq <skip the grant>) — the strb wzr / pop below still run
+        replacementHex = "090000EA",
     ),
     NativeAnchor(
         label = "AdCreator.CheckAd -> GiftAdReady is always true",
-        rva = 0xAF5D80,
-        fileOffset = 0xAF5D80,
-        verifyHex = "1000C4E51080BDE830482DE90040A0E1",
-        // mov r0, #1 ; strb r0, [r4, #0x10]  (the original pop {r4, pc} follows untouched)
-        replacementHex = "0100A0E31000C4E5",
+        rva = 0xBC49F0,
+        fileOffset = 0xBC49F0,
+        verifyHex = "472A05EB1000C4E51080BDE8",
+        // mov r0, #1  (was: bl Gley.MobileAds.API.IsRewardedVideoAvailable)
+        // the strb r0, [r4, #0x10] and pop {r4, pc} that follow are untouched
+        replacementHex = "0100A0E3",
     ),
     NativeAnchor(
         label = "MainCanvas.Update -> drop the adhas >= 1 gate",
-        rva = 0xBCEE84,
-        fileOffset = 0xBCEE84,
-        verifyHex = "090000BA0000A0E324AB65EB120A94ED",
+        rva = 0xC9D230,
+        fileOffset = 0xC9D230,
+        verifyHex = "090000BA0000A0E3E0686CEB",
         // nop  (was: blt <skip the gift button>)
         replacementHex = "0000A0E1",
     ),
     NativeAnchor(
         label = "MainCanvas.Update -> drop the IsRewardedVideoAvailable gate",
-        rva = 0xBCEEC0,
-        fileOffset = 0xBCEEC0,
+        rva = 0xC9D26C,
+        fileOffset = 0xC9D26C,
         verifyHex = "3088BD08245094E50100A0E33400C4E5",
         // nop  (was: popeq {r4, r5, r11, pc} — the early return when no ad is available)
         replacementHex = "0000A0E1",
     ),
     NativeAnchor(
         label = "MainEventsLog.liveAds -> XemAdHoiSinh(true)",
-        rva = 0xBC9C50,
-        fileOffset = 0xBC9C50,
+        rva = 0xC980E4,
+        fileOffset = 0xC980E4,
         verifyHex = "30482DE9BC509FE50040A0E105508FE00000D5E5000050E30700001AA8009FE5" +
-            "00009FE78070F6EB",
-        // mov r1, #1 ; b 0xBC9D2C (MainEventsLog.XemAdHoiSinh) — tail call
+            "00009FE72567F6EB",
+        // mov r1, #1 ; b 0xC981C0 (MainEventsLog.XemAdHoiSinh) — tail call.
+        // A32 PC for B/BL is the instruction address + 8: (0xC981C0 - 0xC980F0) / 4 = 0x34.
         replacementHex = "0110A0E3340000EA",
     ),
 )
@@ -206,10 +232,10 @@ val ninjaArashi2FreeAdRewardsPatch = rawResourcePatch(
             ),
         )
         println(
-            "$PATCH_NAME: AdCreator.ShowFullAD grants via CompleteMethod(true), both" +
-                " MainCanvas.Update ad gates are removed, AdCreator.CheckAd always reports" +
-                " ready and MainEventsLog.liveAds revives without an ad, on every shipped ABI" +
-                " (static in-place edit, no launch code).",
+            "$PATCH_NAME: AdCreator.ShowFullAD calls CompleteMethod(true) directly (gift" +
+                " grants 100 diamonds, no ad), both MainCanvas.Update ad gates are removed," +
+                " AdCreator.CheckAd always reports ready, and MainEventsLog.liveAds revives" +
+                " without an ad, on every shipped ABI (static in-place edit, no launch code).",
         )
     }
 }
