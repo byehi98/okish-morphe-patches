@@ -1,3 +1,9 @@
+## [1.57.0-dev.6](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.5...v1.57.0-dev.6) (2026-12-16)
+
+### ✨ New Features
+
+* **vitamahjong:** Remove Vita Mahjong patches ([477e247](https://github.com/byehi98/okish-morphe-patches/commit/477e247ecd4744763da7024fa9839fe90ecfef01))
+
 ## [1.57.0-dev.5](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.4...v1.57.0-dev.5) (2026-12-14)
 
 ### ✨ New Features

@@ -35,7 +35,7 @@ Direct URL:
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.57.0-dev.5](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.57.0-dev.5)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;204 patches total
+> **[v1.57.0-dev.6](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.57.0-dev.6)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;202 patches total
 <details>
 <summary>📦 Into the Dead 2&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
 <br>
@@ -1173,22 +1173,6 @@ Direct URL:
 |----------|----------------|-----------|
 | [Unlimited Cash](#unlimited-cash) | Cash reads as 2,147,483,647 everywhere and cash purchases never deduct it. The game's OBB data file (462.6 MiB main.20251202.com.naturalmotion.csrracing.obb) must still be installed for the game to boot. |  |
 | [Unlimited Gold](#unlimited-gold) | Gold reads as 268,435,455 everywhere and gold purchases never deduct it. The game's OBB data file (462.6 MiB main.20251202.com.naturalmotion.csrracing.obb) must still be installed for the game to boot. |  |
-
-</details>
-
-<details>
-<summary>📦 Vita Mahjong&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
-<br>
-
-**🎯 Supported versions:**
-
-| 3.50.1 |
-| :---: |
-
-| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
-|----------|----------------|-----------|
-| [Vita Mahjong Remove Ads](#vita-mahjong-remove-ads) | Removes banners and interstitials and makes rewarded ads pay out instantly without a video. Ad-gated buttons stay usable even when no ad is filled or the placement config is missing. |  |
-| [Vita Mahjong Restore Purchases](#vita-mahjong-restore-purchases) | On a fresh install, "Restore Purchases" reports the no-ads pack and the yearly VIP subscription as already owned, so those entitlements activate without a real Google Play purchase. |  |
 
 </details>
 
