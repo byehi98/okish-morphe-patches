@@ -179,7 +179,7 @@ private const val SCAN_CHUNK = 1 shl 20
  * ============================================================================
  * DO NOT — packaging rules this patch set must never violate
  * ============================================================================
- * 1. **NEVER bump `versionCode` (405).** The 8.0 bundle's split names and the
+ * 1. **NEVER bump `versionCode` (410).** The 8.0.2 bundle's split names and the
  *    off-store install state are tied to it; there is no OBB to rename and the
  *    patches do not need a new code.
  * 2. **NEVER touch `assets/bin/Data/Managed/Metadata/global-metadata.dat`**

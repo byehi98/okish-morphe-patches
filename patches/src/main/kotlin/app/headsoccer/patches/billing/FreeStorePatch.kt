@@ -7,10 +7,10 @@ import app.headsoccer.patches.shared.applyNativeEdits
 import app.morphe.patcher.patch.rawResourcePatch
 
 /**
- * Head Soccer 8.0 · **Free Store** — every shop row is granted instantly: points, characters and
+ * Head Soccer 8.0.2 · **Free Store** — every shop row is granted instantly: points, characters and
  * presents, with no Google Play payment screen and nothing charged.
  *
- * Unity **6000.6.7f1 / IL2CPP** (`com.dnddream.headsoccer.android`, versionCode 405).
+ * Unity **6000.6.7f1 / IL2CPP** (`com.dnddream.headsoccer.android`, versionCode 410).
  *
  * ============================================================================
  * WHAT CHANGED IN 8.0 — the whole 7.x approach is gone
@@ -28,7 +28,7 @@ import app.morphe.patcher.patch.rawResourcePatch
  * ============================================================================
  * WHAT IS FORCED
  * ============================================================================
- * `InApp.BuyPack(int index)` (arm64 0x1D13D28 / armv7 0xC59BE8, `private static`) is the single
+ * `InApp.BuyPack(int index)` (arm64 0x1D222C8 / armv7 0xC61300, `private static`) is the single
  * funnel every row reaches:
  *
  * ```
@@ -41,15 +41,15 @@ import app.morphe.patcher.patch.rawResourcePatch
  * branch lands, execution reaches one shared dispatch point:
  *
  * ```
- * arm64 0x1D13E90   /  armv7 0xC59D78
- *   bl InApp.get_Backend()          (arm64 0x1D1235C / armv7 0xC57CDC)
+ * arm64 0x1D22430   /  armv7 0xC61490
+ *   bl InApp.get_Backend()          (arm64 0x1D208FC / armv7 0xC5F3F4)
  *   … null/interface checks …
  *   br/virtual call  Backend.Buy(index)    ← opens Play Billing
  * ```
  *
  * On Android (`Application.platform == 0xB`) the platform branch jumps straight there; that
  * virtual call is the *only* thing that needs to be skipped. `InApp.OnPurchased(int)`
- * (arm64 0x1D14918 / armv7 0xC5A9D0) is exactly what Play Billing calls back into when a real
+ * (arm64 0x1D22EB8 / armv7 0xC620E8) is exactly what Play Billing calls back into when a real
  * purchase completes, so the patch replaces that dispatch with a tail branch to it:
  *
  * ```
@@ -63,9 +63,9 @@ import app.morphe.patcher.patch.rawResourcePatch
  *
  * ```
  * InApp.OnPurchased(index)
- *   ├─ CloseWait()         0x1D1423C — dismisses the "waiting" popup (idempotent)
- *   └─ timePurchase(index) 0x1D149E8 — optional delay, then the per-index delegate
- *        └─ Purchased(index) 0x1D14CE4
+ *   ├─ CloseWait()         0x1D227DC — dismisses the "waiting" popup (idempotent)
+ *   └─ timePurchase(index) 0x1D22F88 — optional delay, then the per-index delegate
+ *        └─ Purchased(index) 0x1D23284
  *             ├─ 0…5      → point-pack grant + SaveData.Save()
  *             ├─ 6…7      → character unlock path (index table)
  *             ├─ 8…10     → present callback, backend index = index − 8
@@ -92,8 +92,8 @@ import app.morphe.patcher.patch.rawResourcePatch
  * ============================================================================
  * MEASURED ANCHORS
  * ============================================================================
- * arm64: RVA 0x1D13E90, file offset 0x1D0FE90 (RVA − 0x4000), 32-byte window verified unique.
- * armv7: RVA 0xC59D78, file offset 0xC59D78 (delta 0), 32-byte window verified unique.
+ * arm64: RVA 0x1D22430, file offset 0x1D1E430 (RVA − 0x4000), 32-byte window verified unique.
+ * armv7: RVA 0xC61490, file offset 0xC61490 (delta 0), 32-byte window verified unique.
  * Replacement is 16 B on both ABIs, so it fits inside the verified window; the write is
  * resolve-then-write and refuses to run if the window is not found exactly once. See
  * `../shared/NativeByteEditor.kt` for the offset derivation and safety model.
@@ -106,7 +106,7 @@ import app.morphe.patcher.patch.rawResourcePatch
  * ============================================================================
  * DO NOT — packaging rules
  * ============================================================================
- * * **Never bump `versionCode` (405)** — the 8.0 split names and install state are tied to it.
+ * * **Never bump `versionCode` (410)** — the 8.0.2 split names and install state are tied to it.
  * * Never touch `assets/bin/Data/Managed/Metadata/global-metadata.dat` (16,622,266 B, magic
  *   `0xFAB11BAF`, version 108); every RVA here depends on it surviving byte-identical.
  * * The three 8.0 patches touch disjoint offsets of the same `libil2cpp.so`, so they compose.
@@ -136,9 +136,9 @@ val headSoccerFreeStorePatch = rawResourcePatch(
 private val ARM64_ANCHORS = listOf(
     NativeAnchor(
         label = "InApp.BuyPack Android dispatch -> InApp.OnPurchased(index) (arm64)",
-        rva = 0x1D13E90,
-        fileOffset = 0x1D0FE90,
-        verifyHex = "33f9ff97c00300b44a9c01b0080040f9f40300aa4a9541f9094d4279410140f9",
+        rva = 0x1D22430,
+        fileOffset = 0x1D1E430,
+        verifyHex = "33f9ff97c00300b40a9d01f0080040f9f40300aa4a2146f9094d4279410140f9",
         replacementHex = "e003132af44f41a9fe57c2a89f020014",
     ),
 )
@@ -148,9 +148,9 @@ private val ARM64_ANCHORS = listOf(
 private val ARMV7_ANCHORS = listOf(
     NativeAnchor(
         label = "InApp.BuyPack Android dispatch -> InApp.OnPurchased(index) (armv7)",
-        rva = 0xC59D78,
-        fileOffset = 0xC59D78,
-        verifyHex = "d7f7ffeb0050a0e1000050e30000001a99bbfbeb000095e5a0109fe501109fe7",
+        rva = 0xC61490,
+        fileOffset = 0xC61490,
+        verifyHex = "d7f7ffeb0050a0e1000050e30000001a15b2fbeb000095e5a0109fe501109fe7",
         replacementHex = "0400a0e110d08de2f048bde8110300ea",
     ),
 )

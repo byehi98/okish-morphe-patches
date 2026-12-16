@@ -7,16 +7,16 @@ import app.headsoccer.patches.shared.applyNativeEdits
 import app.morphe.patcher.patch.rawResourcePatch
 
 /**
- * Head Soccer 8.0 · **Remove Ads** — tapping an ad button never loads or plays a video.
+ * Head Soccer 8.0.2 · **Remove Ads** — tapping an ad button never loads or plays a video.
  *
- * Unity **6000.6.7f1 / IL2CPP** (`com.dnddream.headsoccer.android`, versionCode 405).
+ * Unity **6000.6.7f1 / IL2CPP** (`com.dnddream.headsoccer.android`, versionCode 410).
  *
  * ============================================================================
  * HOW THE ADS WORK — and why this patch is a stub, not a "blocker"
  * ============================================================================
  * Every ad in 8.0 is a **rewarded** ad. There is no interstitial to delete; the game only
  * requests a video when the player taps an ad button. The whole flow hangs off
- * `AdsButton.ShowAds()` (`private bool`, arm64 0x1DA4FAC / armv7 0xD0BF18):
+ * `AdsButton.ShowAds()` (`private bool`, arm64 0x1DB8740 / armv7 0xD19C00):
  *
  * ```
  * if (m_iMode == 0 && TouchRelease != null) TouchRelease.Invoke();   // click feedback
@@ -72,8 +72,8 @@ val headSoccerRemoveAdsPatch = rawResourcePatch(
 private val ARM64_ANCHORS = listOf(
     NativeAnchor(
         label = "AdsButton.ShowAds -> return true without loading an ad (arm64)",
-        rva = 0x1DA4FAC,
-        fileOffset = 0x1DA0FAC,
+        rva = 0x1DB8740,
+        fileOffset = 0x1DB4740,
         verifyHex = "fe4fbfa9083440b9f30300aae8000035683240f9a80000b4090d40f9002140f9011540f920013fd6",
         replacementHex = "20008052c0035fd6",
     ),
@@ -83,8 +83,8 @@ private val ARM64_ANCHORS = listOf(
 private val ARMV7_ANCHORS = listOf(
     NativeAnchor(
         label = "AdsButton.ShowAds -> return true without loading an ad (armv7)",
-        rva = 0xD0BF18,
-        fileOffset = 0xD0BF18,
+        rva = 0xD19C00,
+        fileOffset = 0xD19C00,
         verifyHex = "10402de90040a0e11c0090e5000050e30600001a440094e5000050e30300000a0c2090e5141090e5",
         replacementHex = "0100a0e31eff2fe1",
     ),
