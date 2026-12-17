@@ -179,6 +179,11 @@ public final class LocalDb {
         }
     }
 
+    /** Scratch file for cloud sync transfers that need a real file (Mega). */
+    public static File syncTempFile() throws Exception {
+        return new File(file().getParentFile(), FILE_NAME + ".sync.tmp");
+    }
+
     /**
      * Called once the database client is set up.
      *
