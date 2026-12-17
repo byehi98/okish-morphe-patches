@@ -112,3 +112,38 @@ object SetPreferencesFromResourceFingerprint : Fingerprint(
         string("This should be called after super.onCreate.")
     )
 )
+
+/**
+ * n84.a(fc3, Class): GsonHelper.fromEncryptedFile — decrypts (b72) then Gson-parses.
+ * Wifi reads (c49 merge, m61 local list, sm4 cloud download) all call it with o49.class;
+ * other entities pass their own class, so gating on o49 keeps the wifi plaintext read
+ * scoped to wifi only.
+ * Pinned to 5.1.1 by COMPATIBILITY_SWIFTBACKUP.
+ */
+object EncryptedEntityReadFingerprint : Fingerprint(
+    definingClass = "Ln84;",
+    name = "a",
+    parameters = listOf("Lfc3;", "Ljava/lang/Class;"),
+    returnType = "Ljava/lang/Object;",
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
+    filters = listOf(
+        string("fromEncryptedFile: File not found at ")
+    )
+)
+
+/**
+ * n84.g(Object, fc3): GsonHelper encrypt-JSON-to-file. Wifi backup (c49.b) calls it with
+ * an o49; calls backup (y31) calls it with an x11, so gating on o49 keeps the wifi
+ * plaintext write scoped to wifi only.
+ * Pinned to 5.1.1 by COMPATIBILITY_SWIFTBACKUP.
+ */
+object EncryptedEntityWriteFingerprint : Fingerprint(
+    definingClass = "Ln84;",
+    name = "g",
+    parameters = listOf("Ljava/lang/Object;", "Lfc3;"),
+    returnType = "Z",
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
+    filters = listOf(
+        string("encryptJsonString: ")
+    )
+)

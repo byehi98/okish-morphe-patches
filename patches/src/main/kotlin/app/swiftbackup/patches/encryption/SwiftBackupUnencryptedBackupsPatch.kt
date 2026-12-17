@@ -32,13 +32,14 @@ private const val LONG_BOX = "Lxq6;"
 
 /**
  * Lets Swift Backup write unencrypted SBA archives across App Data (.dat), External Data (.extdat),
- * Media (.med), Call Logs (.cls), Messages (.msg), and Folders (local and cloud) while keeping
+ * Media (.med), Call Logs (.cls), Messages (.msg), and Folders (local and cloud), plus plaintext
+ * wifi backups (wifi_networks.wfi JSON instead of the Conceal-encrypted container), while keeping
  * restore support intact for both plain and previously encrypted archives.
  */
 @Suppress("unused")
 val swiftBackupUnencryptedBackupsPatch = bytecodePatch(
     name = "Swift Backup Unencrypted Backups",
-    description = "Writes unencrypted backups for app data, media, messages, call logs, and folders (local and cloud) while keeping restore support for both encrypted and unencrypted archives.",
+    description = "Writes unencrypted backups for app data, media, messages, call logs, folders (local and cloud), and wifi while keeping restore support for both encrypted and unencrypted archives.",
     default = false
 ) {
     compatibleWith(COMPATIBILITY_SWIFTBACKUP)
@@ -50,8 +51,10 @@ val swiftBackupUnencryptedBackupsPatch = bytecodePatch(
         patchEmptyCharArrayCall(CallsBackupTaskFingerprint.method, "g", "calls")
         patchEmptyCharArrayCall(MessagesBackupTaskFingerprint.method, "h", "messages")
         patchFolderArchiveCreator(FolderArchiveCreatorFingerprint.method)
+        patchWifiPlainWrite(EncryptedEntityWriteFingerprint.method)
+        patchWifiPlainRead(EncryptedEntityReadFingerprint.method)
         patchSettingsEncryptionRows(SetPreferencesFromResourceFingerprint.method)
-        println("SwiftBackup: enabled unencrypted backups for apps, calls, messages, and folders")
+        println("SwiftBackup: enabled unencrypted backups for apps, calls, messages, folders, and wifi")
     }
 }
 
@@ -388,4 +391,78 @@ private fun patchSettingsEncryptionRows(method: MutableMethod) {
     for ((site, index) in returnIndices.withIndex().reversed()) {
         method.addInstructionsWithLabels(index, block(site))
     }
+}
+
+/**
+ * Wifi backups (wifi_networks.wfi) are not SBA archives: c49.b serialises an o49
+ * ({"items":[WifiItem...]}) through the generic entity helper n84.g, which Conceal-encrypts
+ * the JSON under the account UID. There is no empty-password branch, so plain wifi files
+ * cannot be restored by the stock read path. Both hooks below sit in the generic helper
+ * but gate on the o49 type — the only other n84.g caller passes an x11 (calls, y31) and
+ * every other n84.a caller passes its own entity class — so no other entity changes.
+ *
+ * Write: o49 goes out as plain JSON, exactly what n84.h (saveToFile) does for plain
+ * entities: Gson toJson via n84.c().i, then fc3.K. Injected at n84.g entry; v0 is dead
+ * there and p0/p1 stay within 4-bit invoke range while registerCount <= 16.
+ */
+private fun patchWifiPlainWrite(method: MutableMethod) {
+    val registerCount = method.implementation?.registerCount
+        ?: throw PatchException("n84.g has no implementation")
+    if (registerCount < 3 || registerCount > 16) {
+        throw PatchException("n84.g register count $registerCount outside wifi write patch range")
+    }
+
+    method.addInstructionsWithLabels(0, """
+        instance-of v0, p0, Lo49;
+        if-eqz v0, :morphe_wifi_write_orig
+        invoke-static {}, Ln84;->c()Lcom/google/gson/a;
+        move-result-object v0
+        invoke-virtual {v0, p0}, Lcom/google/gson/a;->i(Ljava/lang/Object;)Ljava/lang/String;
+        move-result-object v0
+        invoke-static {p1, v0}, Lfc3;->K(Lfc3;Ljava/lang/String;)V
+        const/4 v0, 0x1
+        return v0
+        :morphe_wifi_write_orig
+    """.trimIndent())
+}
+
+/**
+ * Read: all three wifi reads (c49 merge-existing, m61 local list, sm4 cloud download)
+ * call n84.a(file, o49.class). If the file is plain JSON (starts with '{', which the
+ * Conceal container header 01 02 never does), parse it directly — the same fc3.H +
+ * Gson fromJson n84.b uses for plain entities. Anything else falls through to the
+ * original encrypted read, so pre-patch wifi backups keep restoring. Injected at
+ * n84.a entry; v0-v2 are dead there.
+ */
+private fun patchWifiPlainRead(method: MutableMethod) {
+    val registerCount = method.implementation?.registerCount
+        ?: throw PatchException("n84.a has no implementation")
+    if (registerCount < 5 || registerCount > 16) {
+        throw PatchException("n84.a register count $registerCount outside wifi read patch range")
+    }
+
+    method.addInstructionsWithLabels(0, """
+        const-class v0, Lo49;
+        if-ne p1, v0, :morphe_wifi_read_orig
+        invoke-virtual {p0}, Lfc3;->i()Z
+        move-result v0
+        if-eqz v0, :morphe_wifi_read_orig
+        invoke-static {p0}, Lfc3;->H(Lfc3;)Ljava/lang/String;
+        move-result-object v0
+        if-eqz v0, :morphe_wifi_read_orig
+        invoke-virtual {v0}, Ljava/lang/String;->length()I
+        move-result v1
+        if-eqz v1, :morphe_wifi_read_orig
+        const/4 v1, 0x0
+        invoke-virtual {v0, v1}, Ljava/lang/String;->charAt(I)C
+        move-result v1
+        const/16 v2, 0x7b
+        if-ne v1, v2, :morphe_wifi_read_orig
+        invoke-static {}, Ln84;->c()Lcom/google/gson/a;
+        move-result-object v1
+        invoke-virtual {v1, v0, p1}, Lcom/google/gson/a;->c(Ljava/lang/String;Ljava/lang/Class;)Ljava/lang/Object;
+        move-result-object v0
+        return-object v0
+        :morphe_wifi_read_orig
+    """.trimIndent())
 }
