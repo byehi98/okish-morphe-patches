@@ -1,5 +1,6 @@
 package app.swiftbackup.patches.encryption
 
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
@@ -49,6 +50,7 @@ val swiftBackupUnencryptedBackupsPatch = bytecodePatch(
         patchEmptyCharArrayCall(CallsBackupTaskFingerprint.method, "g", "calls")
         patchEmptyCharArrayCall(MessagesBackupTaskFingerprint.method, "h", "messages")
         patchFolderArchiveCreator(FolderArchiveCreatorFingerprint.method)
+        patchSettingsEncryptionRows(SetPreferencesFromResourceFingerprint.method)
         println("SwiftBackup: enabled unencrypted backups for apps, calls, messages, and folders")
     }
 }
@@ -323,3 +325,67 @@ private fun Instruction.isLazyGetValue(): Boolean =
         getReference<MethodReference>()?.let {
             it.definingClass == LAZY_DELEGATE && it.name == "getValue"
         } == true
+
+/**
+ * The settings screens carry declarative "Encrypt…" rows (apps/messages/calls/folders
+ * _encryption_on, summary "Encrypted with AEGIS-256 by default") that no code reads — with
+ * this patch they would lie. Hide them right after each screen inflates, and retitle the
+ * password-strategy row: the strategy still drives restore of previously encrypted
+ * backups, so the row and screen stay reachable, just labelled restore-only.
+ * Injected before every return of zc6.j; findPreference returns null on screens without
+ * these keys, so other screens are untouched. v0/v1 are dead at every return point.
+ */
+private fun patchSettingsEncryptionRows(method: MutableMethod) {
+    val registerCount = method.implementation?.registerCount
+        ?: throw PatchException("zc6.j has no implementation")
+    if (registerCount < 4) {
+        throw PatchException("zc6.j register count $registerCount too small for settings row patch")
+    }
+
+    val hideKeys = listOf(
+        "apps_encryption_on",
+        "messages_encryption_on",
+        "calls_encryption_on",
+        "folders_encryption_on"
+    )
+
+    fun block(site: Int): String {
+        val sb = StringBuilder()
+        hideKeys.forEachIndexed { i, key ->
+            sb.appendLine(
+                """
+                const-string v0, "$key"
+                invoke-virtual {p0, v0}, Lzc6;->k(Ljava/lang/String;)Landroidx/preference/Preference;
+                move-result-object v0
+                if-eqz v0, :morphe_hide_${site}_$i
+                const/4 v1, 0x0
+                invoke-virtual {v0, v1}, Landroidx/preference/Preference;->D(Z)V
+                :morphe_hide_${site}_$i
+                """.trimIndent()
+            )
+        }
+        sb.appendLine(
+            """
+            const-string v0, "encryption_password"
+            invoke-virtual {p0, v0}, Lzc6;->k(Ljava/lang/String;)Landroidx/preference/Preference;
+            move-result-object v0
+            if-eqz v0, :morphe_retitle_$site
+            const-string v1, "Encryption password strategy (restore only)"
+            iput-object v1, v0, Landroidx/preference/Preference;->n:Ljava/lang/CharSequence;
+            :morphe_retitle_$site
+            """.trimIndent()
+        )
+        return sb.toString()
+    }
+
+    val returnIndices = method.instructions.indices.filter {
+        method.instructions[it].opcode == Opcode.RETURN_VOID
+    }
+    if (returnIndices.isEmpty()) {
+        throw PatchException("No return-void found in zc6.j")
+    }
+    // Descending so earlier indices stay valid while inserting.
+    for ((site, index) in returnIndices.withIndex().reversed()) {
+        method.addInstructionsWithLabels(index, block(site))
+    }
+}

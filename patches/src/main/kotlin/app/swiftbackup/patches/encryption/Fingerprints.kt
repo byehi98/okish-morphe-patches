@@ -95,3 +95,20 @@ object FolderArchiveCreatorFingerprint : Fingerprint(
         string("createFolderArchive")
     )
 )
+
+/**
+ * zc6.j(int): PreferenceFragmentCompat.setPreferencesFromResource — every settings screen
+ * inflates through here, so the unencrypted patch can hide the declarative "Encrypt…" rows
+ * (apps/messages/calls/folders_encryption_on, referenced by no code) right after inflation.
+ * Pinned to 5.1.1 by COMPATIBILITY_SWIFTBACKUP.
+ */
+object SetPreferencesFromResourceFingerprint : Fingerprint(
+    definingClass = "Lzc6;",
+    name = "j",
+    parameters = listOf("I"),
+    returnType = "V",
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    filters = listOf(
+        string("This should be called after super.onCreate.")
+    )
+)
