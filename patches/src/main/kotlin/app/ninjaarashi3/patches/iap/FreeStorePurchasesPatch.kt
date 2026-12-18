@@ -7,7 +7,7 @@ import app.ninjaarashi3.patches.shared.NativeAnchor
 import app.ninjaarashi3.patches.shared.applyNativeEdits
 
 /**
- * Ninja Arashi 3 1.8 · **Free Store Purchases** — the shop tabs (Gems, Gold, Chapter
+ * Ninja Arashi 3 1.9 · **Free Store Purchases** — the shop tabs (Gems, Gold, Chapter
  * Pack, Daily Offer, Supply Chest, First/Second Purchase) never open Google Play
  * Billing; the purchase button runs the game's own local grant instead.
  *
@@ -53,42 +53,37 @@ private const val PATCH_NAME = "Ninja Arashi 3 free store purchases"
 private val ARM64_ANCHORS = listOf(
     NativeAnchor(
         label = "ShopManager.BuyGemIAP -> ShopManager.BuyGemPackage",
-        rva = 0x1f987d8,
-        fileOffset = 0x1f947d8,
-        verifyHex = "fe57bea9f44f01a9552701b0f41001f0f303012aa8425039",
-        // b 0x1f97814
+        rva = 0x1fa48c8,
+        fileOffset = 0x1fa08c8,
+        verifyHex = "fe57bea9f44f01a9352701f0f41001b0f303012aa8f27d39",
         replacementHex = "0ffcff17",
     ),
     NativeAnchor(
         label = "ShopManager.BuyNoAdsPack -> ShopManager.RewardBuyNoAdsPack",
-        rva = 0x1f98478,
-        fileOffset = 0x1f94478,
-        verifyHex = "fe0f1ef8f44f01a9542701b0f31001f0882a5039",
-        // b 0x1f9850c
+        rva = 0x1fa4568,
+        fileOffset = 0x1fa0568,
+        verifyHex = "fe0f1ef8f44f01a9342701f0f31001b088da7d39",
         replacementHex = "25000014",
     ),
     NativeAnchor(
         label = "ShopManager.BuyChapterPackage -> ShopManager.CallBackBuyChapterPackage",
-        rva = 0x1f97554,
-        fileOffset = 0x1f93554,
-        verifyHex = "fe57bea9f44f01a9552701d014110190",
-        // b 0x1f975f0
+        rva = 0x1fa3644,
+        fileOffset = 0x1f9f644,
+        verifyHex = "fe57bea9f44f01a955270190",
         replacementHex = "27000014",
     ),
     NativeAnchor(
         label = "SalePackManager.BuyFirstPurchase -> SalePackManager.RewardFirstPurchase",
-        rva = 0x1f8f120,
-        fileOffset = 0x1f8b120,
-        verifyHex = "fe0f1ef8f44f01a9942701d05311019088be4e39",
-        // b 0x1f8f1b4
+        rva = 0x1f9910c,
+        fileOffset = 0x1f9510c,
+        verifyHex = "fe0f1ef8f44f01a9942701d05311019088367c39",
         replacementHex = "25000014",
     ),
     NativeAnchor(
         label = "SalePackManager.BuySecondPurchase -> SalePackManager.RewardSecondPurchase",
-        rva = 0x1f8f918,
-        fileOffset = 0x1f8b918,
-        verifyHex = "fe0f1ef8f44f01a9942701d05311019088de4e39",
-        // b 0x1f8f9ac
+        rva = 0x1f9991c,
+        fileOffset = 0x1f9591c,
+        verifyHex = "fe0f1ef8f44f01a9942701d05311019088567c39",
         replacementHex = "25000014",
     ),
 )
@@ -96,42 +91,37 @@ private val ARM64_ANCHORS = listOf(
 private val ARM32_ANCHORS = listOf(
     NativeAnchor(
         label = "ShopManager.BuyGemIAP -> ShopManager.BuyGemPackage",
-        rva = 0x125e6c4,
-        fileOffset = 0x125e6c4,
-        verifyHex = "70402de9a8509fe50140a0e105508fe00000d5e5000050e30400001a94009fe500009fe78660eaeb",
-        // b 0x125d2d4
+        rva = 0x126b054,
+        fileOffset = 0x126b054,
+        verifyHex = "70402de9a8509fe50140a0e105508fe00000d5e5000050e30400001a94009fe500009fe72032eaeb",
         replacementHex = "02fbffea",
     ),
     NativeAnchor(
         label = "ShopManager.BuyNoAdsPack -> ShopManager.RewardBuyNoAdsPack",
-        rva = 0x125e268,
-        fileOffset = 0x125e268,
-        verifyHex = "30482de9a0409fe504408fe00000d4e5000050e30400001a90009fe500009fe79e61eaeb",
-        // b 0x125e328
+        rva = 0x126abf8,
+        fileOffset = 0x126abf8,
+        verifyHex = "30482de9a0409fe504408fe00000d4e5000050e30400001a90009fe500009fe73833eaeb",
         replacementHex = "2e0000ea",
     ),
     NativeAnchor(
         label = "ShopManager.BuyChapterPackage -> ShopManager.CallBackBuyChapterPackage",
-        rva = 0x125cf3c,
-        fileOffset = 0x125cf3c,
-        verifyHex = "70402de9ac509fe50040a0e105508fe00000d5e5000050e30400001a98009fe500009fe76866eaeb",
-        // b 0x125d008
+        rva = 0x12698cc,
+        fileOffset = 0x12698cc,
+        verifyHex = "70402de9ac509fe50040a0e105508fe00000d5e5000050e30400001a98009fe500009fe70238eaeb",
         replacementHex = "310000ea",
     ),
     NativeAnchor(
         label = "SalePackManager.BuyFirstPurchase -> SalePackManager.RewardFirstPurchase",
-        rva = 0x12529a4,
-        fileOffset = 0x12529a4,
-        verifyHex = "30482de9a0409fe504408fe00000d4e5000050e30400001a90009fe500009fe7cf8feaeb",
-        // b 0x1252a64
+        rva = 0x125c92c,
+        fileOffset = 0x125c92c,
+        verifyHex = "30482de9a0409fe504408fe00000d4e5000050e30400001a90009fe500009fe7eb6beaeb",
         replacementHex = "2e0000ea",
     ),
     NativeAnchor(
         label = "SalePackManager.BuySecondPurchase -> SalePackManager.RewardSecondPurchase",
-        rva = 0x1253384,
-        fileOffset = 0x1253384,
-        verifyHex = "30482de9a0409fe504408fe00000d4e5000050e30400001a90009fe500009fe7578deaeb",
-        // b 0x1253444
+        rva = 0x125d32c,
+        fileOffset = 0x125d32c,
+        verifyHex = "30482de9a0409fe504408fe00000d4e5000050e30400001a90009fe500009fe76b69eaeb",
         replacementHex = "2e0000ea",
     ),
 )

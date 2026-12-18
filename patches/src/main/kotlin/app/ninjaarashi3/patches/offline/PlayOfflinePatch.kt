@@ -7,7 +7,7 @@ import app.ninjaarashi3.patches.shared.NativeAnchor
 import app.ninjaarashi3.patches.shared.applyNativeEdits
 
 /**
- * Ninja Arashi 3 1.8 · **Play Offline** — starts the game on the local guest save instead
+ * Ninja Arashi 3 1.9 · **Play Offline** — starts the game on the local guest save instead
  * of attempting a Google Play Games login that can never succeed on a re-signed build.
  *
  * The game auto-signs-in to Play Games at launch: `CloudSaving.Start()` is literally
@@ -36,7 +36,7 @@ import app.ninjaarashi3.patches.shared.applyNativeEdits
  * Play Games session.
  *
  * ============================================================================
- * OFFSETS (1.8 / versionCode 11)
+ * OFFSETS (1.9 / versionCode 12)
  * ============================================================================
  * `arm64-v8a`: `fileOffset = rva - 0x4000`. `armeabi-v7a`: `fileOffset = rva`; the lib
  * is **A32, not Thumb**. Every verify window occurs exactly once in its lib.
@@ -55,26 +55,23 @@ private const val PATCH_NAME = "Ninja Arashi 3 play offline"
 private val ARM64_ANCHORS = listOf(
     NativeAnchor(
         label = "CloudSaving.Start -> CloudSaving.StartGuestGame (guest save, no Play Games)",
-        rva = 0x1ef1358,
-        fileOffset = 0x1eed358,
-        verifyHex = "01000014fe57bea9f44f01a9752c01f0",
-        // b 0x1efab48 (StartGuestGame); prologue bytes kept
-        replacementHex = "fc250014fe57bea9f44f01a9752c01f0",
+        rva = 0x1ee6888,
+        fileOffset = 0x1ee2888,
+        verifyHex = "01000014fe57bea9f44f01a9352d01b0",
+        replacementHex = "fc250014fe57bea9f44f01a9352d01b0",
     ),
     NativeAnchor(
         label = "CloudSaving.StartGuestGame: skip the GameTime.synced bail-out",
-        rva = 0x1efac74,
-        fileOffset = 0x1ef6c74,
-        verifyHex = "e8130034613a40f9a10000b4e00313aa",
-        // cbz w8 -> nop (keep the synced save, skip the bail-out)
+        rva = 0x1ef01a4,
+        fileOffset = 0x1eec1a4,
+        verifyHex = "e8130034613a40f9",
         replacementHex = "1f2003d5",
     ),
     NativeAnchor(
         label = "CloudSaving.ShowLoginRetry -> CloudSaving.ShowStartButtons (offline start)",
-        rva = 0x1ef2818,
-        fileOffset = 0x1eee818,
-        verifyHex = "fe0f1df8f65701a9f44f02a9762c01d015160190f40301aa",
-        // b 0x1ef5268 (ShowStartButtons)
+        rva = 0x1ee7d48,
+        fileOffset = 0x1ee3d48,
+        verifyHex = "fe0f1df8f65701a9f44f02a9362d0190b51601b0f40301aa",
         replacementHex = "940a0014",
     ),
 )
@@ -82,26 +79,23 @@ private val ARM64_ANCHORS = listOf(
 private val ARM32_ANCHORS = listOf(
     NativeAnchor(
         label = "CloudSaving.Start -> CloudSaving.StartGuestGame (guest save, no Play Games)",
-        rva = 0x1181930,
-        fileOffset = 0x1181930,
+        rva = 0x1170b48,
+        fileOffset = 0x1170b48,
         verifyHex = "ffffffea70402de904529fe50040a0e1",
-        // b 0x118d7f0 (StartGuestGame); prologue bytes kept
         replacementHex = "ae2f00ea70402de904529fe50040a0e1",
     ),
     NativeAnchor(
         label = "CloudSaving.StartGuestGame: skip the GameTime.synced bail-out",
-        rva = 0x118d934,
-        fileOffset = 0x118d934,
-        verifyHex = "c000000a3c1094e5000051e30400000a",
-        // beq -> nop (keep the synced save, skip the bail-out)
+        rva = 0x117cb4c,
+        fileOffset = 0x117cb4c,
+        verifyHex = "c000000a3c1094e5",
         replacementHex = "0000a0e1",
     ),
     NativeAnchor(
         label = "CloudSaving.ShowLoginRetry -> CloudSaving.ShowStartButtons (offline start)",
-        rva = 0x1183258,
-        fileOffset = 0x1183258,
-        verifyHex = "70402de998629fe50040a0e10150a0e1",
-        // b 0x1186738 (ShowStartButtons)
+        rva = 0x1172470,
+        fileOffset = 0x1172470,
+        verifyHex = "70402de998629fe5",
         replacementHex = "360d00ea",
     ),
 )

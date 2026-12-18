@@ -7,7 +7,7 @@ import app.ninjaarashi3.patches.shared.NativeAnchor
 import app.ninjaarashi3.patches.shared.applyNativeEdits
 
 /**
- * Ninja Arashi 3 1.8 · **Free Ad Rewards** — every "watch an ad" button pays out
+ * Ninja Arashi 3 1.9 · **Free Ad Rewards** — every "watch an ad" button pays out
  * immediately, without an ad and without a network connection.
  *
  * Unity 6 / IL2CPP: the rewarded flow is `AdsController` compiled into `libil2cpp.so`.
@@ -48,10 +48,9 @@ private const val PATCH_NAME = "Ninja Arashi 3 free ad rewards"
 private val ARM64_ANCHORS = listOf(
     NativeAnchor(
         label = "AdsController.ShowRewardedAdWithPlacement -> RewardNoAdsActive",
-        rva = 0x1e3296c,
-        fileOffset = 0x1e2e96c,
-        verifyHex = "fe0f1df8f65701a9f44f02a9753201d0",
-        // b 0x1e32cf4 (RewardNoAdsActive)
+        rva = 0x1e2e680,
+        fileOffset = 0x1e2a680,
+        verifyHex = "fe0f1df8f65701a9f44f02a9f53201b0",
         replacementHex = "e2000014",
     ),
 )
@@ -59,10 +58,9 @@ private val ARM64_ANCHORS = listOf(
 private val ARM32_ANCHORS = listOf(
     NativeAnchor(
         label = "AdsController.ShowRewardedAdWithPlacement -> RewardNoAdsActive",
-        rva = 0x1080880,
-        fileOffset = 0x1080880,
-        verifyHex = "f0482de910639fe50040a0e10150a0e1",
-        // b 0x1080ce4 (RewardNoAdsActive)
+        rva = 0x10775a0,
+        fileOffset = 0x10775a0,
+        verifyHex = "f0482de910639fe50040a0e1",
         replacementHex = "170100ea",
     ),
 )

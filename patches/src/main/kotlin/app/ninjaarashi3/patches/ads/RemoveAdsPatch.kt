@@ -7,7 +7,7 @@ import app.ninjaarashi3.patches.shared.NativeAnchor
 import app.ninjaarashi3.patches.shared.applyNativeEdits
 
 /**
- * Ninja Arashi 3 1.8 · **Remove Ads** — the game behaves as if the no-ads entitlement
+ * Ninja Arashi 3 1.9 · **Remove Ads** — the game behaves as if the no-ads entitlement
  * is owned, so no interstitial, banner or rewarded prompt is ever shown.
  *
  * Unity 6 / IL2CPP: the ad surface is `AdsController` (LevelPlay) compiled into
@@ -44,10 +44,9 @@ private const val PATCH_NAME = "Ninja Arashi 3 remove ads"
 private val ARM64_ANCHORS = listOf(
     NativeAnchor(
         label = "AdsController.IsNoAdsActive -> true",
-        rva = 0x1e32c5c,
-        fileOffset = 0x1e2ec5c,
-        verifyHex = "fe0f1ef8f44f01a9743201d0131c01d0",
-        // mov w0, #1 ; ret
+        rva = 0x1e2e970,
+        fileOffset = 0x1e2a970,
+        verifyHex = "fe0f1ef8f44f01a9f43201b0931c01b0",
         replacementHex = "20008052c0035fd6",
     ),
 )
@@ -55,10 +54,9 @@ private val ARM64_ANCHORS = listOf(
 private val ARM32_ANCHORS = listOf(
     NativeAnchor(
         label = "AdsController.IsNoAdsActive -> true",
-        rva = 0x1080c14,
-        fileOffset = 0x1080c14,
+        rva = 0x1077934,
+        fileOffset = 0x1077934,
         verifyHex = "f0412de910d04de2ac409fe504408fe0",
-        // mov r0, #1 ; bx lr
         replacementHex = "0100a0e31eff2fe1",
     ),
 )

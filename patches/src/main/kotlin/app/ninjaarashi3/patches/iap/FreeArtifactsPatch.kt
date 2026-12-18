@@ -7,7 +7,7 @@ import app.ninjaarashi3.patches.shared.NativeAnchor
 import app.ninjaarashi3.patches.shared.applyNativeEdits
 
 /**
- * Ninja Arashi 3 1.8 · **Free Artifacts** — the artifact screen's buy button unlocks the
+ * Ninja Arashi 3 1.9 · **Free Artifacts** — the artifact screen's buy button unlocks the
  * selected artifact directly, with no Google Play Billing sheet and no payment.
  *
  * ----------------------------------------------------------------------------
@@ -84,25 +84,20 @@ private const val PATCH_NAME = "Ninja Arashi 3 free artifacts"
 private val ARM64_ANCHORS = listOf(
     NativeAnchor(
         label = "IAPController.BuyArtifact -> IAPController.UnlockArtifactProduct",
-        rva = 0x1eeab08,
-        fileOffset = 0x1ee6b08,
-        // mov x1,x0 ; mov x0,x19 ; ldp x20,x19,[sp,#0x20] ; ldp x22,x21,[sp,#0x10] ;
-        // ldr x30,[sp],#0x30 ; b MakePurchase(0x1ee9824)
-        verifyHex = "e10300aae00313aaf44f42a9f65741a9fe0743f842fbff17",
-        // mov x1,x0 ; mov x1,xzr ; (restore x19..x22/x30) ; b UnlockArtifactProduct(0x1eeab98)
-        replacementHex = "e10300aae1031faaf44f42a9f65741a9fe0743f81f000014",
+        rva = 0x1edf424,
+        fileOffset = 0x1edb424,
+        verifyHex = "e10300aae00313aaf44f42a9f65741a9fe0743f816fbff17",
+        replacementHex = "e10300aae1031faaf44f42a9f65741a9fe0743f865000014",
     ),
 )
 
 private val ARM32_ANCHORS = listOf(
     NativeAnchor(
         label = "IAPController.BuyArtifact -> IAPController.UnlockArtifactProduct",
-        rva = 0x117a180,
-        fileOffset = 0x117a180,
-        // mov r1,r0 ; mov r0,r4 ; pop {r4,r5,r6,lr} ; b MakePurchase(0x1178b44) ; <literal>
-        verifyHex = "0010a0e10400a0e17040bde86cfaffea467e8702",
-        // mov r1,r0 ; mov r1,#0 ; pop {r4,r5,r6,lr} ; b UnlockArtifactProduct(0x117a220) ; <literal>
-        replacementHex = "0010a0e10010a0e37040bde8230000ea467e8702",
+        rva = 0x11685e0,
+        fileOffset = 0x11685e0,
+        verifyHex = "0010a0e10400a0e17040bde83efaffea9b438902",
+        replacementHex = "0010a0e10010a0e37040bde8710000ea9b438902",
     ),
 )
 

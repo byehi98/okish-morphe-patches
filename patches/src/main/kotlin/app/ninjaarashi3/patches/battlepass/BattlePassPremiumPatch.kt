@@ -7,7 +7,7 @@ import app.ninjaarashi3.patches.shared.NativeAnchor
 import app.ninjaarashi3.patches.shared.applyNativeEdits
 
 /**
- * Ninja Arashi 3 1.8 · **Battle Pass Premium Unlock** — the paid premium track unlocks
+ * Ninja Arashi 3 1.9 · **Battle Pass Premium Unlock** — the paid premium track unlocks
  * for free, without contacting Play Billing.
  *
  * Unity 6 / IL2CPP: `BattlePass.BuyPremium()` normally starts the IAP purchase
@@ -37,10 +37,9 @@ private const val PATCH_NAME = "Ninja Arashi 3 battle pass premium"
 private val ARM64_ANCHORS = listOf(
     NativeAnchor(
         label = "BattlePass.BuyPremium -> RewardBuyBattlePassPremium",
-        rva = 0x1f5f870,
-        fileOffset = 0x1f5b870,
-        verifyHex = "fe0f1ef8f44f01a9142901d0f30300aa880e4939",
-        // b 0x1f5f920 (RewardBuyBattlePassPremium)
+        rva = 0x1f65b04,
+        fileOffset = 0x1f61b04,
+        verifyHex = "fe0f1ef8f44f01a9342901d0f30300aa88e67539",
         replacementHex = "2c000014",
     ),
 )
@@ -48,10 +47,9 @@ private val ARM64_ANCHORS = listOf(
 private val ARM32_ANCHORS = listOf(
     NativeAnchor(
         label = "BattlePass.BuyPremium -> RewardBuyBattlePassPremium",
-        rva = 0x1210c78,
-        fileOffset = 0x1210c78,
-        verifyHex = "30482de9b4509fe50040a0e105508fe00000d5e5000050e30400001aa0009fe500009fe71997ebeb",
-        // b 0x1210d4c (RewardBuyBattlePassPremium)
+        rva = 0x1216228,
+        fileOffset = 0x1216228,
+        verifyHex = "30482de9b4509fe50040a0e105508fe00000d5e5000050e30400001aa0009fe500009fe7ab85ebeb",
         replacementHex = "330000ea",
     ),
 )
