@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.57.0-dev.15",
+  "version": "1.57.0-dev.16",
   "patches": [
     {
       "name": "AD Instant Rewards",
@@ -1148,10 +1148,10 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.9.3",
+              "version": "1.9.5",
               "versionCodes": {
-                "ARM64_V8A": 18,
-                "ARMEABI_V7A": 18
+                "ARM64_V8A": 20,
+                "ARMEABI_V7A": 20
               },
               "isExperimental": false,
               "minSdk": null,
@@ -1489,10 +1489,10 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.9.3",
+              "version": "1.9.5",
               "versionCodes": {
-                "ARM64_V8A": 18,
-                "ARMEABI_V7A": 18
+                "ARM64_V8A": 20,
+                "ARMEABI_V7A": 20
               },
               "isExperimental": false,
               "minSdk": null,
@@ -3594,10 +3594,10 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.9.3",
+              "version": "1.9.5",
               "versionCodes": {
-                "ARM64_V8A": 18,
-                "ARMEABI_V7A": 18
+                "ARM64_V8A": 20,
+                "ARMEABI_V7A": 20
               },
               "isExperimental": false,
               "minSdk": null,
