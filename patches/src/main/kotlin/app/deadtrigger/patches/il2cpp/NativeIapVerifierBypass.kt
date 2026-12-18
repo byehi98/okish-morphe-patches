@@ -9,7 +9,8 @@ import java.io.RandomAccessFile
 
 /**
  * Dead Trigger 2.3.5 — Native IAP verifier bypass (IL2CPP, static libil2cpp.so patch,
- * BOTH ABIs). Native half of `../billing/FreeStorePatch.kt` — NOT a standalone patch:
+ * every ABI shipped by the APK — see ABI HANDLING below). Native half of
+ * `../billing/FreeStorePatch.kt` — NOT a standalone patch:
  * [NativeIapVerifierBypass.patch] builds it and FreeStore attaches it via
  * `dependsOn(NativeIapVerifierBypass.patch())`, so the app exposes exactly ONE
  * selectable entry ("Dead Trigger Free Store") while a run applies BOTH halves.
@@ -144,6 +145,25 @@ import java.io.RandomAccessFile
  * outright: nothing is touched at runtime, before or after Unity's native init.
  *
  * ============================================================================
+ * ABI HANDLING — patch each ABI that is present, require at least one
+ * ============================================================================
+ * Play's split delivery is per-device: a bundle installed on an arm64-only phone
+ * can legitimately contain just `lib/arm64-v8a/libil2cpp.so` and no armv7 lib
+ * (the 1arch/2dpi bundle in analysis/dead-trigger/apk is exactly that shape).
+ * `get("lib/<abi>/libil2cpp.so", true)` does not signal "absent" — it resolves
+ * the path under the RAW_ONLY root whether or not the entry was extracted, and
+ * an absent entry shows up as a non-file / zero-length placeholder. Opening that
+ * with `RandomAccessFile(…, "rw")` would CREATE an empty file and then trip the
+ * bounds guard with a confusing "past end of libil2cpp.so (size=0)".
+ *
+ * So every ABI is probed *before* any file handle is opened: if the lib is
+ * missing or zero-length, log one clear skip line and continue with the next
+ * ABI. Each ABI that IS present is still patched with the full loud guard — a
+ * present lib with a mismatched anchor throws exactly as before. Only when NO
+ * targeted ABI carries a lib does the patch throw (that means the APK layout is
+ * broken/unsupported, not that it is a single-ABI package).
+ *
+ * ============================================================================
  * STRUCTURE — inline rawResourcePatch dependency of Dead Trigger Free Store
  * ============================================================================
  * A bytecodePatch's context (BytecodePatchContext) has NO file API — `get(path)`
@@ -195,7 +215,8 @@ import java.io.RandomAccessFile
  * Anchors are guarded: each site's ORIGINAL 4 bytes are read and compared before
  * the replacement is written, so a moved/changed build fails loudly with a
  * PatchException (offset + expected/found hex) instead of corrupting the lib.
- * Version-locked to 2.3.5 via COMPATIBILITY_DEAD_TRIGGER (both ABIs).
+ * Version-locked to 2.3.5 via COMPATIBILITY_DEAD_TRIGGER (both ABIs when shipped;
+ * a single-ABI bundle patches the ABI it carries).
  */
 internal object NativeIapVerifierBypass {
 
@@ -219,10 +240,33 @@ internal object NativeIapVerifierBypass {
         compatibleWith(COMPATIBILITY_DEAD_TRIGGER)
 
         execute {
-            val arm64 = get("lib/arm64-v8a/libil2cpp.so", true)
-            applyAnchors(arm64, "arm64-v8a", ARM64_ANCHORS)
-            val armv7 = get("lib/armeabi-v7a/libil2cpp.so", true)
-            applyAnchors(armv7, "armeabi-v7a", ARMV7_ANCHORS)
+            // Patch every ABI this APK actually ships. Play's per-device split delivery
+            // can hand us an arm64-only package (no armv7 lib), in which case `get()`
+            // yields a missing/zero-length placeholder — probe it BEFORE opening a file
+            // handle so we never create an empty lib and never trip the bounds guard.
+            var patchedAbis = 0
+            for ((abi, anchors) in listOf(
+                "arm64-v8a" to ARM64_ANCHORS,
+                "armeabi-v7a" to ARMV7_ANCHORS,
+            )) {
+                val lib = runCatching { get("lib/$abi/libil2cpp.so", true) }.getOrNull()
+                if (lib == null || !lib.isFile || lib.length() == 0L) {
+                    println(
+                        "Dead Trigger native IAP ($abi): libil2cpp.so absent from this APK " +
+                            "(single-ABI build) — skipping",
+                    )
+                    continue
+                }
+                applyAnchors(lib, abi, anchors)
+                patchedAbis++
+            }
+            if (patchedAbis == 0) {
+                throw PatchException(
+                    "Dead Trigger native IAP: neither lib/arm64-v8a/libil2cpp.so nor " +
+                        "lib/armeabi-v7a/libil2cpp.so is present in this APK — nothing was " +
+                        "patched. Unsupported app layout?",
+                )
+            }
         }
     }
 }
