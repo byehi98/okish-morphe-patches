@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.57.0-dev.10",
+  "version": "1.57.0-dev.11",
   "patches": [
     {
       "name": "AD Instant Rewards",
@@ -17,7 +17,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.89.1",
+              "version": "1.89.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -581,7 +581,7 @@
     },
     {
       "name": "Dead Trigger Free Store",
-      "description": "Free store: tap any gold or money pack in the shop and it's yours instantly.",
+      "description": "Free store: tap any gold or cash pack in the shop and it's yours instantly.",
       "default": true,
       "dependencies": [
         "RawResourcePatch"
@@ -596,7 +596,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "2.3.4",
+              "version": "2.3.5",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -2089,7 +2089,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.89.1",
+              "version": "1.89.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -2880,7 +2880,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.89.1",
+              "version": "1.89.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,

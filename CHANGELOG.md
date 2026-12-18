@@ -1,3 +1,10 @@
+## [1.57.0-dev.11](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.10...v1.57.0-dev.11) (2026-12-18)
+
+### 🚀 Updated App Support
+
+* **deadtrigger:** Update app target to v2.3.5 ([c411040](https://github.com/byehi98/okish-morphe-patches/commit/c4110404c16781e2f23a66c67cdae60429eee56a))
+* **intothedead2:** Update app target to v1.89.2 ([695dda4](https://github.com/byehi98/okish-morphe-patches/commit/695dda4ffdd527cdcfe0bbe1c0c97ca60ce487fd))
+
 ## [1.57.0-dev.10](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.9...v1.57.0-dev.10) (2026-12-16)
 
 ### 🚀 Updated App Support
