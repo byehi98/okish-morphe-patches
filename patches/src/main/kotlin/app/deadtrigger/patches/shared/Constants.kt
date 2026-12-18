@@ -15,7 +15,7 @@ object Constants {
         // adjust if the patch UI wants the exact icon hue.
         appIconColor = 0xB71C1C,
         targets = listOf(
-            AppTarget(version = "2.3.4"),
+            AppTarget(version = "2.3.5"),
         ),
     )
 }

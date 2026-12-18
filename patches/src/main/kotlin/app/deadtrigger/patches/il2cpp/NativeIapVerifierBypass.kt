@@ -8,7 +8,7 @@ import java.io.File
 import java.io.RandomAccessFile
 
 /**
- * Dead Trigger 2.3.4 — Native IAP verifier bypass (IL2CPP, static libil2cpp.so patch,
+ * Dead Trigger 2.3.5 — Native IAP verifier bypass (IL2CPP, static libil2cpp.so patch,
  * BOTH ABIs). Native half of `../billing/FreeStorePatch.kt` — NOT a standalone patch:
  * [NativeIapVerifierBypass.patch] builds it and FreeStore attaches it via
  * `dependsOn(NativeIapVerifierBypass.patch())`, so the app exposes exactly ONE
@@ -49,13 +49,13 @@ import java.io.RandomAccessFile
  * the shipped .so files + capstone before writing (file offsets below).
  *
  * Option A — force `EBuyState = Success(1)` in `Buy_Internal d__33` state3 ternary
- *   arm64  RVA 0x14AB688 (file 0x14A7688 = RVA − 0x4000)
+ *   arm64  RVA 0x261DA78 (file 0x2619A78 = RVA − 0x4000)
  *          `cinc w1, w9, ne` (21 05 89 1A) → `mov w1, #1` (21 00 80 52)
  *          Context verified: `mov w9, #1` @0x14A7674 … `cmp w10, #1` … cinc … `blr x10`
  *          ⇒ original yields w1 = accepted ? 1 : 2 (the Success/Failure ternary);
  *          replacement forces Success unconditionally right before the continuation
  *          that writes m_LastBuyResult. w1 is the only register touched; flags dead.
- *   armv7  RVA 0xA52544 = file offset (A32, first LOAD R E at vaddr 0)
+ *   armv7  RVA 0x1E28AE4 = file offset (A32, first LOAD R E at vaddr 0)
  *          `movwne r5, #2` (02 50 00 13) → `mov r5, #1` (01 50 A0 E3)
  *          Context verified: jump-table state3 target 0xA52524 (raw table @0xA523B4,
  *          entry 0x170 → 0xA523B4+0x170+0x10), `ldr r5,[r4,#0x14]; cmp r5,#1` …
@@ -68,14 +68,14 @@ import java.io.RandomAccessFile
  *
  * Option B — force `EConfirmState = Accepted(1)` at the `ConfirmTransaction d__37`
  *   callback, covering buy + restore + ProcessPendingTransactions in one place:
- *   arm64  RVA 0x14ABAC4 (file 0x14A7AC4): state1 CantVerify branch
+ *   arm64  RVA 0x261DEB4 (file 0x2619EB4): state1 CantVerify branch
  *          `mov w1, wzr` (E1 03 1F 2A) → `mov w1, #1` (21 00 80 52)
  *          (callback(0) terminal block: ldr x9,[x8,#0x18] … mov w1,wzr … blr x9)
- *   arm64  RVA 0x14ABA9C (file 0x14A7A9C): state2 final callback
+ *   arm64  RVA 0x261DE8C (file 0x2619E8C): state2 final callback
  *          `ldr w1, [x8, #0x10]` (01 11 40 B9) → `mov w1, #1` (21 00 80 52)
  *          ([x8] is the DisplayClass: state @+0x10 on arm64 = @+0x8 on armv7,
  *          consistent with the il2cpp object header sizes on each ABI)
- *   armv7  RVA 0xA52AD0 = file offset: merged shared callback block
+ *   armv7  RVA 0x1E29070 = file offset: merged shared callback block
  *          `ldr r4, [r9, #8]` (08 40 99 E5) → `mov r4, #1` (01 40 A0 E3)
  *          (r4 feeds ONLY `mov r1, r4` @0xA52AE4 → `blx r3` @0xA52AF0 — verified
  *          across the full window 0xA52AA0–0xA52AF4; sb is the r9 alias)
@@ -96,7 +96,8 @@ import java.io.RandomAccessFile
  * buy-path half of A redundant, A stays as the smallest-blast-radius core), so both
  * are applied. The optional armv7 twin `movwne r5, #2` @ RVA 0xA52614 (same word,
  * documented as a *dead* null-DisplayClass fallthrough copy) is deliberately NOT
- * patched — dead code needs no patch, and the jump-table path is 0xA52544.
+ * patched — dead code needs no patch, and the jump-table path is 0x1E28AE4
+ *                (2.3.5; the dead twin sits at 0x1E28BB4, same +0xD0 delta as 2.3.4).
  *
  * DEDUPE (why repeat purchases keep working): `IAPVerifier d__2` appends txn.Id to
  * the PlayerPrefs "IAPTRANSACTIONS" list ONLY when its own dc.state ends Accepted,
@@ -129,8 +130,8 @@ import java.io.RandomAccessFile
  *     `ApkUtils.applyTo` overlays it into `rebuilt.apk` → `signWithLegacyFallback`.
  *  4. EVIDENCE the roundtrip is lossless + merge carries libs: the previous
  *     FreeStore build's `analysis/deadtrigger/deadtrigger_2.3.4_patched.apk`
- *     contains BOTH `lib/arm64-v8a/libil2cpp.so` (51,249,224 B, CRC32 42926e38) and
- *     `lib/armeabi-v7a/libil2cpp.so` (42,902,220 B, CRC32 9ec488d2) — byte-identical
+ *     contains BOTH `lib/arm64-v8a/libil2cpp.so` and `lib/armeabi-v7a/libil2cpp.so` —
+ *     byte-identical
  *     CRC to the original config splits, proving merge+raw-decode+encode preserves
  *     lib bytes exactly, so a 4-byte edit survives to the signed output.
  *
@@ -194,7 +195,7 @@ import java.io.RandomAccessFile
  * Anchors are guarded: each site's ORIGINAL 4 bytes are read and compared before
  * the replacement is written, so a moved/changed build fails loudly with a
  * PatchException (offset + expected/found hex) instead of corrupting the lib.
- * Version-locked to 2.3.4 via COMPATIBILITY_DEAD_TRIGGER (both ABIs).
+ * Version-locked to 2.3.5 via COMPATIBILITY_DEAD_TRIGGER (both ABIs).
  */
 internal object NativeIapVerifierBypass {
 
@@ -240,44 +241,50 @@ private class Anchor(
     val replacementHex: String,
 )
 
-// arm64 — file offset = RVA − 0x4000 (.text vaddr 0x11fc980, LOAD delta 0x4000).
+// arm64 — file offset = RVA − 0x4000 (.text LOAD vaddr/file delta 0x4000).
+// 2.3.5 RVAs re-derived with Il2CppDumper (metadata v31, CodeRegistration 0x2d79c08) +
+// capstone: Billing.<Buy_Internal>d__33.MoveNext @ RVA 0x261D8B8,
+// Billing.<ConfirmTransaction>d__37.MoveNext @ RVA 0x261DCD0.
 private val ARM64_ANCHORS = listOf(
     Anchor(
         label = "Buy_Internal d__33 state3: EBuyState ternary -> Success (Option A)",
-        rva = 0x14AB688,
-        fileOffset = 0x14A7688,
+        rva = 0x261DA78,
+        fileOffset = 0x2619A78,
         originalHex = "2105891A",   // cinc w1, w9, ne   (Success:1 / Failure:2)
         replacementHex = "21008052", // mov w1, #1        (force Success)
     ),
     Anchor(
         label = "ConfirmTransaction d__37 state1: CantVerify callback -> Accepted (Option B)",
-        rva = 0x14ABAC4,
-        fileOffset = 0x14A7AC4,
+        rva = 0x261DEB4,
+        fileOffset = 0x2619EB4,
         originalHex = "E1031F2A",   // mov w1, wzr       (callback(CantVerify=0))
         replacementHex = "21008052", // mov w1, #1        (callback(Accepted=1))
     ),
     Anchor(
         label = "ConfirmTransaction d__37 state2: final callback -> Accepted (Option B)",
-        rva = 0x14ABA9C,
-        fileOffset = 0x14A7A9C,
+        rva = 0x261DE8C,
+        fileOffset = 0x2619E8C,
         originalHex = "011140B9",   // ldr w1, [x8, #0x10]  (w1 = dc.state)
         replacementHex = "21008052", // mov w1, #1            (force Accepted)
     ),
 )
 
 // armv7 — A32 (not Thumb), first LOAD is R E at vaddr 0 → file offset = RVA.
+// 2.3.5 RVAs re-derived with Il2CppDumper (CodeRegistration 0x273b664) + capstone:
+// Billing.<Buy_Internal>d__33.MoveNext @ 0x1E2888C,
+// Billing.<ConfirmTransaction>d__37.MoveNext @ 0x1E28E1C.
 private val ARMV7_ANCHORS = listOf(
     Anchor(
         label = "Buy_Internal d__33 state3: EBuyState ternary -> Success (Option A)",
-        rva = 0xA52544,
-        fileOffset = 0xA52544,
+        rva = 0x1E28AE4,
+        fileOffset = 0x1E28AE4,
         originalHex = "02500013",   // movwne r5, #2   (Failure when != Accepted)
         replacementHex = "0150A0E3", // mov r5, #1      (force Success)
     ),
     Anchor(
         label = "ConfirmTransaction d__37: merged shared callback -> Accepted (Option B)",
-        rva = 0xA52AD0,
-        fileOffset = 0xA52AD0,
+        rva = 0x1E29070,
+        fileOffset = 0x1E29070,
         originalHex = "084099E5",   // ldr r4, [r9, #8]  (r4 = dc.state, sb==r9)
         replacementHex = "0140A0E3", // mov r4, #1        (force Accepted)
     ),
