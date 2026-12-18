@@ -152,7 +152,7 @@ import app.deadtrigger.patches.shared.Constants.COMPATIBILITY_DEAD_TRIGGER
 @Suppress("unused")
 val deadTriggerFreeStorePatch = bytecodePatch(
     name = "Dead Trigger Free Store",
-    description = "Free store: tap any gold or cash pack in the shop and it's yours instantly.",
+    description = "Free store: tap any gold or cash pack in the shop and it's yours instantly. For 2.3.5, source the APKCube APKS (includes UnityDataAssetPack and both arm64-v8a + armeabi-v7a splits) — the APKMirror 1arch_2dpi bundle lacks the asset pack and shows a black screen.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_DEAD_TRIGGER)
