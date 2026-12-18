@@ -1,3 +1,9 @@
+## [1.57.0-dev.13](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.12...v1.57.0-dev.13) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* **deadtrigger:** Handle single-ABI bundles in native IAP bypass ([523006c](https://github.com/byehi98/okish-morphe-patches/commit/523006cadf2d326be0892f608c40246bfba74ad5))
+
 ## [1.57.0-dev.12](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.11...v1.57.0-dev.12) (2026-12-18)
 
 ### 🚀 Updated App Support
