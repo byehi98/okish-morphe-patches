@@ -118,7 +118,9 @@ import java.io.RandomAccessFile
  *  1. morphe-cli input is the `.apks`; PatchEngine runs `ApkMerger.merge()` FIRST
  *     (ApkBundle.loadApkDirectory + mergeModules) → splits (`config.arm64_v8a.apk`,
  *     `config.armeabi_v7a.apk`, …) become ONE merged APK before any patch executes.
- *     Both config splits carry `lib/<abi>/libil2cpp.so` (verified with unzip -l).
+ *     Each config split shipped in the bundle carries `lib/<abi>/libil2cpp.so`
+ *     (verified with unzip -l; an arm64-only bundle ships only arm64-v8a, see
+ *     ABI HANDLING).
  *  2. A rawResourcePatch anywhere in the patch set forces ResourceMode.RAW_ONLY:
  *     decode = `ApkModuleRawDecoder` raw-extract of the merged APK into the working
  *     dir, libs at `root/lib/<abi>/libil2cpp.so`. `get(path, true)` resolves exactly
