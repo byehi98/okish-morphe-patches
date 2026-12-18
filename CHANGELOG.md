@@ -1,3 +1,9 @@
+## [1.57.0-dev.14](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.13...v1.57.0-dev.14) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* **deadtrigger:** document optional-ABI lib delivery in native IAP bypass ([a00ce6d](https://github.com/byehi98/okish-morphe-patches/commit/a00ce6d5a3f789b69a51092afabfa83ed0e62f49))
+
 ## [1.57.0-dev.13](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.12...v1.57.0-dev.13) (2026-12-18)
 
 ### 🐛 Bug Fixes
