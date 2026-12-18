@@ -1,3 +1,9 @@
+## [1.57.0-dev.12](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.11...v1.57.0-dev.12) (2026-12-18)
+
+### 🚀 Updated App Support
+
+* **shared:** Update app target to v26.12.16 ([987fa3c](https://github.com/byehi98/okish-morphe-patches/commit/987fa3c666b240e3534b31f9deae128057d3ff4e))
+
 ## [1.57.0-dev.11](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.10...v1.57.0-dev.11) (2026-12-18)
 
 ### 🚀 Updated App Support
