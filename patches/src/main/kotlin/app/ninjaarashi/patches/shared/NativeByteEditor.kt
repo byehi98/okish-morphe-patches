@@ -53,7 +53,7 @@ private const val SCAN_CHUNK = 1 shl 20
 /**
  * Applies [targets] to the extracted `libil2cpp.so` of every ABI that ships one.
  *
- * Ninja Arashi 1.9.3 is Unity 6.2 / IL2CPP (metadata v31). All game logic — ads,
+ * Ninja Arashi 1.9.5 is Unity 6.2 / IL2CPP (metadata v31). All game logic — ads,
  * rewarded-video completion and the IAP grant methods — lives in `libil2cpp.so`;
  * there is no DEX code for any of it. These edits are **in place and static**: no
  * companion `.so`, no `loadLibrary` trigger, no code executing at launch, so there
