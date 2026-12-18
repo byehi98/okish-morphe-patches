@@ -58,14 +58,14 @@ private const val SCAN_CHUNK = 1 shl 20
  * ============================================================================
  * WHAT THIS EDITS, AND WHY A `rawResourcePatch` IS THE ONLY WAY
  * ============================================================================
- * Head Soccer 8.0 (versionCode 405) is a **complete engine rewrite**: 7.x was
+ * Head Soccer 8.0.3 (versionCode 412) is a **complete engine rewrite**: 7.x was
  * cocos2d-x with the game logic split between `classes*.dex` and `libgame.so`;
  * 8.0 is Unity **6000.6.7f1 / IL2CPP** (`6000.6.7f1;IL2CPP;Release`), so there is
  * no gameplay Java left to fingerprint at all. The DEX of 8.0 carries only three
  * app-owned classes (`com.dnddream.hs.HSGpgsCloud`, `HSQuitGuard` and `share.R`);
  * every shop, ad and collab routine is C# compiled to native ARM inside
- * `lib/<abi>/libil2cpp.so` (arm64-v8a **88,461,560 B**, armeabi-v7a
- * **79,381,588 B**; the metadata is v108, `0xFAB11BAF`).
+ * `lib/<abi>/libil2cpp.so` (8.0.3 arm64-v8a **88,772,040 B**, armeabi-v7a
+ * **79,668,044 B**; the metadata is v108, `0xFAB11BAF`).
  *
  * A `bytecodePatch` cannot touch that: its context is `BytecodePatchContext`, and
  * the file API (`get(path, uncompress)`) exists only on `ResourcePatchContext`.
@@ -90,18 +90,18 @@ private const val SCAN_CHUNK = 1 shl 20
  * ============================================================================
  * ```
  * arm64-v8a  LOAD(1) off 0x0000000  vaddr 0x0000000     R
- *            LOAD(2) off 0x19afba0  vaddr 0x19b3ba0     R E   <-- executable
- *            LOAD(3) off 0x4e99db0  vaddr 0x4ea1db0     RW
- *            LOAD(4) off 0x5151050  vaddr 0x515d050     RW
+ *            LOAD(2) off 0x19c4a80  vaddr 0x19c8a80     R E   <-- executable
+ *            LOAD(3) off 0x4ee19f0  vaddr 0x4ee99f0     RW
+ *            LOAD(4) off 0x519af90  vaddr 0x51a6f90     RW
  *      =>  fileOffset = RVA - 0x4000
  *
- * armeabi-v7a LOAD(1) off 0x0000000 vaddr 0x0000000     R E   <-- single R E
- *             LOAD(2) off 0x48d33d0 vaddr 0x48d73d0     RW
- *             LOAD(3) off 0x4a2ee58 vaddr 0x4a36e58     RW
+ * armeabi-v7a LOAD(1) off 0x0000000  vaddr 0x0000000     R E   <-- single R E
+ *             LOAD(2) off 0x49172c0  vaddr 0x491b2c0     RW
+ *             LOAD(3) off 0x4a73ec8  vaddr 0x4a7bec8     RW
  *      =>  fileOffset = RVA  (delta 0)
  * ```
  * The arm64 `+0x4000` exists because IL2CPP's executable LOAD segment starts at
- * file offset `0x19afba0` but at virtual address `0x19b3ba0` — the linker
+ * file offset `0x19c4a80` but at virtual address `0x19c8a80` — the linker
  * inserted a 16 KiB alignment gap, so every arm64 address is 0x4000 lower on
  * disk than in memory. The armv7 build has a **single** `R E` LOAD at offset 0 /
  * vaddr 0, so its delta is **0**. The armv7 lib is A32, not Thumb.
@@ -179,11 +179,11 @@ private const val SCAN_CHUNK = 1 shl 20
  * ============================================================================
  * DO NOT — packaging rules this patch set must never violate
  * ============================================================================
- * 1. **NEVER bump `versionCode` (410).** The 8.0.2 bundle's split names and the
+ * 1. **NEVER bump `versionCode` (412).** The 8.0.3 bundle's split names and the
  *    off-store install state are tied to it; there is no OBB to rename and the
  *    patches do not need a new code.
  * 2. **NEVER touch `assets/bin/Data/Managed/Metadata/global-metadata.dat`**
- *    (16,622,266 B, magic `0xFAB11BAF`, version 108). Every RVA in these patches
+ *    (16,669,222 B, magic `0xFAB11BAF`, version 108). Every RVA in these patches
  *    depends on it surviving the round-trip byte-identical.
  * 3. Do not delete or replace `libunity.so`, `libmain.so` or the (vestigial)
  *    `libgame.so`; only `libil2cpp.so` is edited.
