@@ -1,3 +1,9 @@
+## [1.57.0-dev.17](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.16...v1.57.0-dev.17) (2026-12-18)
+
+### 🚀 Updated App Support
+
+* **headsoccer:** Bump target version to 8.0.3 (v412) ([4baf0f0](https://github.com/byehi98/okish-morphe-patches/commit/4baf0f0269dccbdc7f629851fe832e67f7690e44))
+
 ## [1.57.0-dev.16](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.15...v1.57.0-dev.16) (2026-12-18)
 
 ### 🚀 Updated App Support
