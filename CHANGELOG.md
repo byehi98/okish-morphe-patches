@@ -1,3 +1,9 @@
+## [1.57.0-dev.18](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.17...v1.57.0-dev.18) (2026-12-18)
+
+### 🚀 Updated App Support
+
+* **ninjaarashi:** Bump target version to 1.9 ([b224a61](https://github.com/byehi98/okish-morphe-patches/commit/b224a61cf4ba16597d2c7e88254f725a46374cd3))
+
 ## [1.57.0-dev.17](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.16...v1.57.0-dev.17) (2026-12-18)
 
 ### 🚀 Updated App Support
