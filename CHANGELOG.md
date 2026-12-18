@@ -1,3 +1,9 @@
+## [1.57.0-dev.15](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.14...v1.57.0-dev.15) (2026-12-18)
+
+### 🐛 Bug Fixes
+
+* **deadtrigger:** Force APKCube source via ABI version codes for 2.3.5 ([71bbd3a](https://github.com/byehi98/okish-morphe-patches/commit/71bbd3a1b9f38316a822f1dfc226e49fd04ef463))
+
 ## [1.57.0-dev.14](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.13...v1.57.0-dev.14) (2026-12-18)
 
 ### 🐛 Bug Fixes

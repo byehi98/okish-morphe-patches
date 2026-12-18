@@ -35,7 +35,7 @@ Direct URL:
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.57.0-dev.14](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.57.0-dev.14)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;202 patches total
+> **[v1.57.0-dev.15](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.57.0-dev.15)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;202 patches total
 <details>
 <summary>📦 Into the Dead 2&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
 <br>
@@ -273,7 +273,7 @@ Direct URL:
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
-| [Dead Trigger Free Store](#dead-trigger-free-store) | Free store: tap any gold or cash pack in the shop and it's yours instantly. |  |
+| [Dead Trigger Free Store](#dead-trigger-free-store) | Free store: tap any gold or cash pack in the shop and it's yours instantly. For 2.3.5, source the APKCube APKS (includes UnityDataAssetPack and both arm64-v8a + armeabi-v7a splits) — the APKMirror 1arch_2dpi bundle lacks the asset pack and shows a black screen. |  |
 
 </details>
 

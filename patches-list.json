@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.57.0-dev.14",
+  "version": "1.57.0-dev.15",
   "patches": [
     {
       "name": "AD Instant Rewards",
@@ -581,7 +581,7 @@
     },
     {
       "name": "Dead Trigger Free Store",
-      "description": "Free store: tap any gold or cash pack in the shop and it's yours instantly.",
+      "description": "Free store: tap any gold or cash pack in the shop and it's yours instantly. For 2.3.5, source the APKCube APKS (includes UnityDataAssetPack and both arm64-v8a + armeabi-v7a splits) — the APKMirror 1arch_2dpi bundle lacks the asset pack and shows a black screen.",
       "default": true,
       "dependencies": [
         "RawResourcePatch"
@@ -597,7 +597,12 @@
           "targets": [
             {
               "version": "2.3.5",
-              "versionCodes": null,
+              "versionCodes": {
+                "ARM64_V8A": 1,
+                "ARMEABI_V7A": 1,
+                "X86_64": 1,
+                "X86": 210800214
+              },
               "isExperimental": false,
               "minSdk": null,
               "description": null
