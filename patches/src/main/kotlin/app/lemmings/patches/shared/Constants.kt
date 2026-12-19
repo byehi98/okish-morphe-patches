@@ -8,15 +8,15 @@ object Constants {
     val COMPATIBILITY_LEMMINGS = Compatibility(
         name = "Lemmings: Puzzle Survival",
         packageName = "com.sadpuppy.lemmings",
-        // APKPure XAPK: base APK + config.arm64_v8a / config.armeabi_v7a native
-        // splits (base APK holds classes.dex–classes9.dex; morphe-cli resolves
-        // the bundle itself).
-        apkFileType = ApkFileType.XAPK,
-        // Sampled from the XAPK's own icon.png: warm sunset-orange accent
+        // APKCube .apks bundle: base.apk + split_config.arm64_v8a.apk /
+        // split_config.armeabi_v7a.apk native splits (morphe-cli resolves the
+        // bundle itself).
+        apkFileType = ApkFileType.APKS,
+        // Sampled from the app icon: warm sunset-orange accent
         // (dominant icon tone, with a dark-navy secondary).
         appIconColor = 0xFFAD71,
         targets = listOf(
-            AppTarget(version = "9.5.1"),
+            AppTarget(version = "9.6.2"),
         ),
     )
 }
