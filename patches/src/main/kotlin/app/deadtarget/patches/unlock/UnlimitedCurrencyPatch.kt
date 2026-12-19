@@ -8,17 +8,17 @@ import java.io.RandomAccessFile
 import kotlin.io.readBytes
 
 /**
- * Dead Target: Offline Games 3D 4.186.0 — Unlimited ALL in-game currency
+ * Dead Target: Offline Games 3D 4.189.0 — Unlimited ALL in-game currency
  * (arm64-v8a + armeabi-v7a).
  *
  * ============================================================================
- * DUAL-ABI SUPPORT (4.186.0 ships in two shapes)
+ * DUAL-ABI SUPPORT (4.189.0 ships in both shapes)
  * ============================================================================
- * APKPure publishes this version as an **armeabi-v7a-only** XAPK (base +
- * `UnityDataAssetPack.apk` + `config.armeabi_v7a.apk`, libil2cpp.so = 76,435,716 bytes of
- * 32-bit **A32/ARM**), while other re-split mirrors (e.g. `apkcube`, and what `apkeep`
- * currently downloads) include **both** config splits, so the merged APK also contains
- * `lib/arm64-v8a/libil2cpp.so` (85,202,576 bytes of **AArch64**).
+ * Some mirrors publish this version as an **armeabi-v7a-only** XAPK (base +
+ * `UnityDataAssetPack.apk` + `config.armeabi_v7a.apk`, libil2cpp.so = 76,491,708 bytes of
+ * 32-bit **A32/ARM**), while re-split mirrors (e.g. `apkcube`, and what `apkeep`
+ * downloads) include **both** config splits, so the merged APK also contains
+ * `lib/arm64-v8a/libil2cpp.so` (85,267,240 bytes of **AArch64**).
  *
  * The old code hard-coded `get("lib/armeabi-v7a/libil2cpp.so", true)` and read it without
  * checking `exists()`, which was the `FileNotFoundException` seen in CI on arm64-only
@@ -40,11 +40,11 @@ import kotlin.io.readBytes
  *
  *  | Currency    | Method                          | arm32 RVA    | arm64 RVA    |
  *  |-------------|---------------------------------|--------------|--------------|
- *  | Cash        | DProject.DSystem.get_gameMoney  | 0x013296D8   | 0x021AB024   |
- *  | Gold        | DProject.DSystem.get_payMoney   | 0x01332B44   | 0x021B1A08   |
- *  | Diamonds    | DProject.DSystem.get_Diamond    | 0x01333A50   | 0x021B2660   |
- *  | Tapjoy pts  | DProject.DSystem.get_tapjoyMoney| 0x013329C8   | 0x021B1890   |
- *  | Mascot coin | DProject.DSystem.get_mascotCoin | 0x01335540   | 0x021B3E58   |
+ *  | Cash        | DProject.DSystem.get_gameMoney  | 0x0134BE94   | 0x021C995C   |
+ *  | Gold        | DProject.DSystem.get_payMoney   | 0x013552FC   | 0x021D0340   |
+ *  | Diamonds    | DProject.DSystem.get_Diamond    | 0x013561F8   | 0x021D0F98   |
+ *  | Tapjoy pts  | DProject.DSystem.get_tapjoyMoney| 0x01355180   | 0x021D01C8   |
+ *  | Mascot coin | DProject.DSystem.get_mascotCoin | 0x01357CE8   | 0x021D2790   |
  *
  * ============================================================================
  * REPLACEMENT STUB — both return 999,999,999 (0x3B9AC9FF)
@@ -158,8 +158,8 @@ private const val STUB_INT32 = "FF090CE39A0B43E31EFF2FE1"
 private val ARM32_ANCHORS = listOf(
     Anchor(
         label = "DSystem.get_gameMoney -> 999,999,999 (cash, int64)",
-        va = 0x013296D8,
-        fileOffset = 0x013296D8,
+        va = 0x0134BE94,
+        fileOffset = 0x0134BE94,
         anchorHex =
             "F04F2DE91CD04DE214439FE50060A0E1" +
                 "04408FE00000D4E5000050E30400001A" +
@@ -168,48 +168,48 @@ private val ARM32_ANCHORS = listOf(
     ),
     Anchor(
         label = "DSystem.get_payMoney -> 999,999,999 (gold, int64)",
-        va = 0x01332B44,
-        fileOffset = 0x01332B44,
+        va = 0x013552FC,
+        fileOffset = 0x013552FC,
         // 48 bytes: the 36-byte prologue alone is shared with get_Diamond, which has a
         // byte-identical entry sequence.
         anchorHex =
             "F0472DE918D04DE298529FE50040A0E1" +
                 "05508FE00000D5E5000050E30400001A" +
-                "84029FE500009FE7EC9FF1EB0100A0E3",
+                "84029FE500009FE78C1FF1EB0100A0E3",
         replacementHex = STUB_INT64,
     ),
     Anchor(
         label = "DSystem.get_Diamond -> 999,999,999 (diamonds, int64)",
-        va = 0x01333A50,
-        fileOffset = 0x01333A50,
+        va = 0x013561F8,
+        fileOffset = 0x013561F8,
         // 48 bytes for the same reason as gold — these two prologues differ only in the
         // adrp/adr displacement and the class-init call displacement that follow.
         anchorHex =
             "F0472DE918D04DE298529FE50040A0E1" +
                 "05508FE00000D5E5000050E30400001A" +
-                "84029FE500009FE7299CF1EB0100A0E3",
+                "84029FE500009FE7CD1BF1EB0100A0E3",
         replacementHex = STUB_INT64,
     ),
     Anchor(
         label = "DSystem.get_tapjoyMoney -> 999,999,999 (tapjoy points, int32)",
-        va = 0x013329C8,
-        fileOffset = 0x013329C8,
+        va = 0x01355180,
+        fileOffset = 0x01355180,
         // 36 bytes = 9 instructions: `push {r4,lr}` … `ldr r0,[r4,#0x48]` / `pop {r4,pc}`,
         // then the first instruction of the adjacent setter. Only the first 12 bytes are
         // written, so the setter is untouched.
         anchorHex =
-            "10402DE9F04090E5000054E30000001A" +
-                "E6A0F1EB480094E51080BDE830482DE9" +
-                "F05090E5",
+            "10402DE9F84090E5000054E30000001A" +
+                "8620F1EB480094E51080BDE830482DE9" +
+                "F85090E5",
         replacementHex = STUB_INT32,
     ),
     Anchor(
         label = "DSystem.get_mascotCoin -> 999,999,999 (mascot coin, int32)",
-        va = 0x01335540,
-        fileOffset = 0x01335540,
+        va = 0x01357CE8,
+        fileOffset = 0x01357CE8,
         anchorHex =
-            "30482DE9F05090E5000055E30100001A" +
-                "0040A0E10796F1EBD40095E53088BDE8" +
+            "30482DE9F85090E5000055E30100001A" +
+                "0040A0E1AB15F1EBD40095E53088BDE8" +
                 "0050A0E1",
         replacementHex = STUB_INT32,
     ),
@@ -229,37 +229,39 @@ private const val STUB_ARM64 = "E03F99524073A772C0035FD6"
 private val ARM64_ANCHORS = listOf(
     Anchor(
         label = "DSystem.get_gameMoney -> 999,999,999 (cash, int64)",
-        va = 0x021AB024,
-        fileOffset = 0x021A7024,
-        anchorHex = "FF8301D1FE1300F9F85F03A9F65704A9F44F05A9147D01D0",
+        va = 0x021C995C,
+        fileOffset = 0x021C595C,
+        anchorHex = "FF8301D1FE1300F9F85F03A9F65704A9F44F05A9B47C0190",
         replacementHex = STUB_ARM64,
     ),
     Anchor(
         label = "DSystem.get_payMoney -> 999,999,999 (gold, int64)",
-        va = 0x021B1A08,
-        fileOffset = 0x021ADA08,
-        anchorHex = "FF4301D1FE0B00F9F85F02A9F65703A9F44F04A9F47C0190",
+        va = 0x021D0340,
+        fileOffset = 0x021CC340,
+        // 28 bytes — the shared 24-byte prologue also occurs at get_Diamond.
+        anchorHex = "FF4301D1FE0B00F9F85F02A9F65703A9F44F04A9747C01B0886A7039",
         replacementHex = STUB_ARM64,
     ),
     Anchor(
         label = "DSystem.get_Diamond -> 999,999,999 (diamonds, int64)",
-        va = 0x021B2660,
-        fileOffset = 0x021AE660,
-        anchorHex = "FF4301D1FE0B00F9F85F02A9F65703A9F44F04A9D47C01F0",
+        va = 0x021D0F98,
+        fileOffset = 0x021CCF98,
+        // 28 bytes for the same reason as gold.
+        anchorHex = "FF4301D1FE0B00F9F85F02A9F65703A9F44F04A9747C01B088827039",
         replacementHex = STUB_ARM64,
     ),
     Anchor(
         label = "DSystem.get_tapjoyMoney -> 999,999,999 (tapjoy points, int32)",
-        va = 0x021B1890,
-        fileOffset = 0x021AD890,
-        anchorHex = "FE0F1FF808D040F9880000B4008140B9",
+        va = 0x021D01C8,
+        fileOffset = 0x021CC1C8,
+        anchorHex = "FE0F1FF808D840F9880000B4008140B9FE0741F8C0035FD6",
         replacementHex = STUB_ARM64,
     ),
     Anchor(
         label = "DSystem.get_mascotCoin -> 999,999,999 (mascot coin, int32)",
-        va = 0x021B3E58,
-        fileOffset = 0x021AFE58,
-        anchorHex = "FE0F1EF8F44F01A908D040F9A80000B4005141B9",
+        va = 0x021D2790,
+        fileOffset = 0x021CE790,
+        anchorHex = "FE0F1EF8F44F01A908D840F9A80000B4005141B9F44F41A9",
         replacementHex = STUB_ARM64,
     ),
 )
