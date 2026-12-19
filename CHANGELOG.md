@@ -1,3 +1,9 @@
+## [1.57.0-dev.22](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.21...v1.57.0-dev.22) (2026-12-19)
+
+### 🚀 Updated App Support
+
+* **lemmings:** Bump target version to 9.6.2 ([389146e](https://github.com/byehi98/okish-morphe-patches/commit/389146e90addeb90f236518fa80e4718db5469f9))
+
 ## [1.57.0-dev.21](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.20...v1.57.0-dev.21) (2026-12-19)
 
 ### 🚀 Updated App Support
