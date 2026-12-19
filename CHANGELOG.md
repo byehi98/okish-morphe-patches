@@ -1,3 +1,9 @@
+## [1.57.0-dev.23](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.22...v1.57.0-dev.23) (2026-12-19)
+
+### 🚀 Updated App Support
+
+* **deadtarget:** Bump target version to 4.189.0 ([7938ef8](https://github.com/byehi98/okish-morphe-patches/commit/7938ef83e82b8f90b9f37419b21a9ba5d1add238))
+
 ## [1.57.0-dev.22](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.21...v1.57.0-dev.22) (2026-12-19)
 
 ### 🚀 Updated App Support

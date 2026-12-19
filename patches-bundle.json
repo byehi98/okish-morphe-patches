@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-19T05:07:46",
-  "description": "## [1.57.0-dev.22](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.21...v1.57.0-dev.22) (2026-12-19)\n\n### 🚀 Updated App Support\n\n* **lemmings:** Bump target version to 9.6.2 ([389146e](https://github.com/byehi98/okish-morphe-patches/commit/389146e90addeb90f236518fa80e4718db5469f9))",
-  "download_url": "https://github.com/byehi98/okish-morphe-patches/releases/download/v1.57.0-dev.22/patches-1.57.0-dev.22.mpp",
+  "created_at": "2026-12-19T05:46:03",
+  "description": "## [1.57.0-dev.23](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.22...v1.57.0-dev.23) (2026-12-19)\n\n### 🚀 Updated App Support\n\n* **deadtarget:** Bump target version to 4.189.0 ([7938ef8](https://github.com/byehi98/okish-morphe-patches/commit/7938ef83e82b8f90b9f37419b21a9ba5d1add238))",
+  "download_url": "https://github.com/byehi98/okish-morphe-patches/releases/download/v1.57.0-dev.23/patches-1.57.0-dev.23.mpp",
   "signature_download_url": "",
-  "version": "1.57.0-dev.22"
+  "version": "1.57.0-dev.23"
 }
