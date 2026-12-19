@@ -1,3 +1,9 @@
+## [1.57.0-dev.21](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.20...v1.57.0-dev.21) (2026-12-19)
+
+### 🚀 Updated App Support
+
+* **onlyone:** Bump target version to 1.3054 ([f06ed81](https://github.com/byehi98/okish-morphe-patches/commit/f06ed8126e564381ce35cade74cee139cc0ddac6))
+
 ## [1.57.0-dev.20](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0-dev.19...v1.57.0-dev.20) (2026-12-19)
 
 ### 🚀 Updated App Support

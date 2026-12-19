@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.57.0-dev.20",
+  "version": "1.57.0-dev.21",
   "patches": [
     {
       "name": "AD Instant Rewards",
@@ -2932,12 +2932,12 @@
           "packageName": "com.rebelbinary.onlyone",
           "name": "Only One",
           "description": null,
-          "apkFileType": "XAPK",
+          "apkFileType": "APKS",
           "appIconColor": "#E2E2E2",
           "signatures": null,
           "targets": [
             {
-              "version": "1.3053",
+              "version": "1.3054",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -2958,12 +2958,12 @@
           "packageName": "com.rebelbinary.onlyone",
           "name": "Only One",
           "description": null,
-          "apkFileType": "XAPK",
+          "apkFileType": "APKS",
           "appIconColor": "#E2E2E2",
           "signatures": null,
           "targets": [
             {
-              "version": "1.3053",
+              "version": "1.3054",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -2984,12 +2984,12 @@
           "packageName": "com.rebelbinary.onlyone",
           "name": "Only One",
           "description": null,
-          "apkFileType": "XAPK",
+          "apkFileType": "APKS",
           "appIconColor": "#E2E2E2",
           "signatures": null,
           "targets": [
             {
-              "version": "1.3053",
+              "version": "1.3054",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
