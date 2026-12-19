@@ -7,34 +7,32 @@ import app.morphe.patcher.patch.rawResourcePatch
 import java.io.File
 
 /**
- * Lemmings: Puzzle Survival 9.5.1 · **Native Grant Hook** — store taps grant
+ * Lemmings: Puzzle Survival 9.6.2 · **Native Grant Hook** — store taps grant
  * the tapped item through the game's OWN reward chain, with Unity IAP never
  * entered at all, and the native fail-popup dispatcher is RET-killed (folded
  * inline dependency, single listing entry).
  *
- * **Scope for 9.5.1: arm64-v8a + armeabi-v7a.** The 9.5.1 XAPK ships base +
- * `config.arm64_v8a` + `config.armeabi_v7a` splits (versionCode 7952), and
- * both native splits are patched. The armv7 offset set was re-derived from
- * that `config.armeabi_v7a` split (`libil2cpp.so` md5
- * 41d619ee37b1d371d9ef976695a06074, 60,094,268 bytes, VA == file offset).
- * All four 9.5.0 armv7 anchors are byte-identical in 9.5.1, and the
- * cluster-internal distances are unchanged (hook→target **0x1F98**,
- * dispatcher→leaf **−0x2F4C**), which pins each site uniquely:
- *   * hook **0x11424B0**, grant target **0x1144448**
- *   * popup A1 **0x11E09C4**, popup A2 **0x11DDA78**
- * (9.5.0 was 0x1131308 / 0x11332A0 and 0x11CF5CC / 0x11CC680.)
+ * **Scope for 9.6.2: arm64-v8a + armeabi-v7a.** The 9.6.2 APKCube `.apks`
+ * bundle ships base + `split_config.arm64_v8a.apk` +
+ * `split_config.armeabi_v7a.apk` (versionCode 8072), and both native splits
+ * are patched. All four anchors on both ABIs are byte-identical to 9.5.1; only
+ * the absolute file offsets moved with the new build:
+ *   * arm64: hook **0x1F2F720**, target **0x1F33B04**,
+ *     popup A1 **0x1FAEF60**, popup A2 **0x1FAC704**
+ *     (9.5.1 was 0x1EED5DC / 0x1EEEE50, 0x1F6B640 / 0x1F68FBC)
+ *   * armv7: hook **0x116CD40**, target **0x1172510**,
+ *     popup A1 **0x120CCC4**, popup A2 **0x1209ABC**
+ *     (9.5.1 was 0x11424B0 / 0x1144448, 0x11E09C4 / 0x11DDA78)
  *
- * Rebase method: the 9.5.0 arm64 lib (md5 502bd49e80824697bf376a2f0e4c8bb1)
- * and the 9.5.1 arm64 lib (md5 a67418b38a6d07e59c0c4a7dcd98a118, 71,240,224
- * bytes) were disassembled with capstone and each of the four sites below was
- * matched on its prologue + body shape. The matched functions are shifted by a
- * per-cluster constant:
- *   * store/grant cluster (`RockCakes.Store` + `RockCakes.Purchases`):
- *     **+0x25FA4**
- *   * fail-popup cluster: **+0x26194**
- * Both clusters keep their internal distances (hook→target stays 0x1874,
- * dispatcher→leaf stays 0x2684), so every relative branch encoding below is
- * byte-identical to 9.5.0 and only the absolute file offsets moved.
+ * Rebase method for 9.6.2: Il2CppDumper (metadata v39) resolved every method
+ * directly from libil2cpp.so + global-metadata.dat; the branch-write anchors
+ * and read-only guards were then byte-verified with capstone on both ABIs.
+ * 9.6.2 arm64 lib md5 `42456c0ed1c346ba48d2dad6c9ef5dc0` (71,733,312 bytes,
+ * VA = file + 0x4000); 9.6.2 armv7 lib md5
+ * `c5b9f5fc64194a513b5da509c3af12ee` (60,496,868 bytes, VA == file offset).
+ * Because the functions themselves moved, both hook→target relative branches
+ * were re-encoded (`0x43E4` on arm64, `0x57D0` on armv7) and are verified
+ * against the resolved target entry.
  *
  * Why the tap-path hijack (full analysis in
  * `analysis/com.sadpuppy.lemmings/notes/native-grant-hook.md`):
@@ -58,15 +56,14 @@ import java.io.File
  * * The EXACT hook the real-money store button invokes on tap (2-arg
  *   overload `(this, bool)` — the second argument is unused by the hooked
  *   target).
- * * arm64 file offset **0x1EED5DC** for 9.5.1 (9.5.0 was **0x1EC7638**;
- *   `VA = file + 0x4000`, lib md5 `a67418b38a6d07e59c0c4a7dcd98a118`).
+ * * arm64 file offset **0x1F2F720** for 9.6.2 (9.5.1 was 0x1EED5DC;
+ *   `VA = file + 0x4000`, lib md5 `42456c0ed1c346ba48d2dad6c9ef5dc0`).
  *   Entry words `FE 5F BD A9 / F6 57 01 A9 / F4 4F 02 A9`
  *   (`stp x30,x23,[sp,#-0x30]! ; stp x22,x21,[sp,#0x10] ; stp x20,x19,[sp,#0x20]`).
- *   Patch: word0 → `1D 06 00 14` — arm64 `b #0x1EEEE50`, the entry of
- *   `PurchaseCompleted` (md16190, takes only `this`). Encoding check:
- *   `0x14000000 | ((0x1EEEE50 − 0x1EED5DC) >> 2) = 0x14000000 | 0x61D`
- *   — capstone-verified, unchanged from 9.5.0 because the two sites share the
- *   same +0x25FA4 shift. Relative branch, build-independent.
+ *   Patch: word0 → `F9 10 00 14` — arm64 `b #0x1F33B04`, the entry of
+ *   `PurchaseCompleted` (takes only `this`). Encoding check:
+ *   `0x14000000 | ((0x1F33B04 − 0x1F2F720) >> 2) = 0x14000000 | 0x10F9`
+ *   — capstone-verified. Relative branch.
  * * Both hook into the method BEFORE its own `push`, so `x0` is still the
  *   controller instance and `x30` the caller's return address; the target
  *   builds and pops its own frame. Convention preserved: the target's internal
@@ -76,10 +73,10 @@ import java.io.File
  * ============================================================================
  * READ-ONLY GUARD — `PurchaseCompleted` prologue (no write)
  * ============================================================================
- * * arm64: 16 bytes at **0x1EEEE50** must read
+ * * arm64: 16 bytes at **0x1F33B04** must read
  *   `FF 43 01 D1 FE 13 00 F9 F6 57 03 A9 F4 4F 04 A9`
  *   (`sub sp,sp,#0x50 ; str x30,[sp,#0x20] ; stp x22,x21,… ; stp x20,x19,…`).
- *   Verified byte-identical to 9.5.0 at the shifted address.
+ *   Verified byte-identical at the 9.6.2 address.
  * * Checked BEFORE the branch write: if the grant target drifted layout,
  *   patching the caller blind would jump into garbage — fail loudly instead.
  *
@@ -94,17 +91,17 @@ import java.io.File
  *
  * * PRIMARY: `RockCakes.Purchases.PurchaseReceiptManager::ShowPurchaseFailedPopup`
  *   — the CENTRAL fail-popup dispatcher (8 UI call sites converge here).
- *   * arm64 file offset **0x1F6B640** for 9.5.1 (9.5.0 was 0x1F454AC,
- *     delta +0x26194), entry `FE 4F BF A9 F3 03 00 AA E0 03 1F AA`.
+ *   * arm64 file offset **0x1FAEF60** for 9.6.2 (9.5.1 was 0x1F6B640),
+ *     entry `FE 4F BF A9 F3 03 00 AA E0 03 1F AA`.
  *     word0 → `C0035FD6` (`ret`).
  * * BACKUP: `RockCakes.Purchases.PurchaseFailedPopupController::ShowPurchaseFailedPopup`
  *   — leaf, 1 caller (the dispatcher's tail-call `b`).
- *   * arm64 file offset **0x1F68FBC** for 9.5.1 (9.5.0 was 0x1F42E28),
+ *   * arm64 file offset **0x1FAC704** for 9.6.2 (9.5.1 was 0x1F68FBC),
  *     12-B anchor `FE0F1DF8 F65701A9 F44F02A9` (word3 is an `adrp`,
- *     excluded); word0 → `C0035FD6`. Byte-identical prologue at the shifted
+ *     excluded); word0 → `C0035FD6`. Byte-identical prologue at the 9.6.2
  *     address.
- * * 9.5.1 dispatcher→leaf distance is still 0x2684, so the tail-call `b`
- *   from A1 to A2 needs no re-encoding.
+ * * 9.6.2 dispatcher→leaf distance is 0x3208; the tail-call `b` from A1 to A2
+ *   is unchanged in the lib and is never reached after the A1 `ret` write.
  * * Neither anchor matches on an ABI → loud [PatchException], never a blind
  *   write.
  *
@@ -192,7 +189,7 @@ val lemmingsNativeGrantHookPatch = rawResourcePatch(
 }
 
 /**
- * Logs a loud warning when an ABI split is present but has no verified 9.5.1
+ * Logs a loud warning when an ABI split is present but has no verified 9.6.2
  * anchors. The patch leaves that lib untouched (never a blind write) so the
  * user knows that ABI is unpatched instead of silently assuming all are
  * covered.
@@ -202,7 +199,7 @@ private fun warnUnsupportedAbis(tag: String, resolve: (String) -> java.io.File) 
         val lib = runCatching { resolve("lib/$abiId/libil2cpp.so") }.getOrNull() ?: continue
         if (lib.exists()) {
             println(
-                "$tag: WARNING lib/$abiId/libil2cpp.so is present but 9.5.1 $abiId offsets " +
+                "$tag: WARNING lib/$abiId/libil2cpp.so is present but 9.6.2 $abiId offsets " +
                     "are not derived — this ABI is left UNPATCHED.",
             )
         }
@@ -233,50 +230,49 @@ private class LemmingsGrantAbi(
     val retStub: String,
 ) {
     companion object {
-        /** 9.5.1 arm64 (md5 a67418b38a6d07e59c0c4a7dcd98a118, VA = file + 0x4000). */
+        /** 9.6.2 arm64 (md5 42456c0ed1c346ba48d2dad6c9ef5dc0, VA = file + 0x4000). */
         val ARM64 = LemmingsGrantAbi(
             id = "arm64-v8a",
-            versionNote = "9.5.1 arm64 (+0x25FA4 store/grant, +0x26194 popups vs 9.5.0)",
-            hookOffset = 0x1EED5DCL,
+            versionNote = "9.6.2 arm64 (Il2CppDumper v39 offsets)",
+            hookOffset = 0x1F2F720L,
             hookOrig = "FE5FBDA9F65701A9F44F02A9",
-            hookBranch = "1D060014", // b #0x1EEEE50
-            targetOffset = 0x1EEEE50L,
+            hookBranch = "F9100014", // b #0x1F33B04
+            targetOffset = 0x1F33B04L,
             targetExpected = "FF4301D1FE1300F9F65703A9F44F04A9",
-            popupPrimaryOffset = 0x1F6B640L,
+            popupPrimaryOffset = 0x1FAEF60L,
             popupPrimaryOrig = "FE4FBFA9F30300AAE0031FAA",
-            popupBackupOffset = 0x1F68FBCL,
+            popupBackupOffset = 0x1FAC704L,
             popupBackupOrig = "FE0F1DF8F65701A9F44F02A9",
             retStub = "C0035FD6", // ret
         )
 
         /**
-         * 9.5.1 armeabi-v7a (md5 41d619ee37b1d371d9ef976695a06074, VA == file
+         * 9.6.2 armeabi-v7a (md5 c5b9f5fc64194a513b5da509c3af12ee, VA == file
          * offset). ARM state (A32), not Thumb: every prologue starts `E9…`.
          *
-         * All four anchors are byte-identical to 9.5.0 and the two
-         * cluster-internal distances are unchanged, so the relative branch
-         * encoding is byte-identical too (`b #0x1144448` from 0x11424B0 is
-         * `E40700EA`, exactly as in 9.5.0).
+         * All four anchors are byte-identical to 9.5.1; the function layout
+         * moved, so the hook→target branch was re-encoded for the new distance
+         * (`b #0x1172510` from 0x116CD40 is `F21500EA`).
          */
         val ARM32 = LemmingsGrantAbi(
             id = "armeabi-v7a",
-            versionNote = "9.5.1 armeabi-v7a (VA == file offset)",
-            hookOffset = 0x11424B0L,
+            versionNote = "9.6.2 armeabi-v7a (Il2CppDumper v39 offsets)",
+            hookOffset = 0x116CD40L,
             hookOrig = "F0412DE908D04DE2",
-            hookBranch = "E40700EA", // b #0x1144448
-            targetOffset = 0x1144448L,
+            hookBranch = "F21500EA", // b #0x1172510
+            targetOffset = 0x1172510L,
             targetExpected = "F04B2DE910D04DE2",
-            popupPrimaryOffset = 0x11E09C4L,
+            popupPrimaryOffset = 0x120CCC4L,
             popupPrimaryOrig = "10402DE90040A0E10000A0E3",
-            popupBackupOffset = 0x11DDA78L,
+            popupBackupOffset = 0x1209ABCL,
             popupBackupOrig = "F0412DE908D04DE2",
             retStub = "1EFF2FE1", // bx lr
         )
 
-        /** Both 9.5.1 ABI splits are supported. */
+        /** Both 9.6.2 ABI splits are supported. */
         val all = listOf(ARM64, ARM32)
 
-        /** ABIs whose 9.5.1 offsets are not derived yet — none. */
+        /** ABIs whose 9.6.2 offsets are not derived yet — none. */
         val unsupported = emptyList<String>()
     }
 }

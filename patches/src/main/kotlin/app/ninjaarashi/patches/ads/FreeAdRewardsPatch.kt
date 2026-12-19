@@ -7,7 +7,7 @@ import app.ninjaarashi.patches.shared.NativeAnchor
 import app.ninjaarashi.patches.shared.applyNativeEdits
 
 /**
- * Ninja Arashi 1.9.3 · **Free Ad Rewards** — "watch ad" buttons pay out with no ad.
+ * Ninja Arashi 1.9.5 · **Free Ad Rewards** — "watch ad" buttons pay out with no ad.
  *
  * Unity 6.2 / IL2CPP: the whole reward flow is C# compiled into `libil2cpp.so`, and
  * `AdCreator.ShowFullAD` / `AdCreator.CompleteMethod` have **zero direct `bl` callers**
@@ -37,8 +37,8 @@ import app.ninjaarashi.patches.shared.applyNativeEdits
  * EDIT B1 — `AdCreator.CheckAd`: always "rewarded ad available"
  * ============================================================================
  * ```
- * arm64 0x13D7148: mov w0, #1     (was: bl MobileAdsManager.IsRewardedVideoAvailable)
- * armv7 0xA12198:  mov r0, #1     (was: bl MobileAdsManager.IsRewardedVideoAvailable)
+ * arm64 0x1552684: mov w0, #1     (was: bl MobileAdsManager.IsRewardedVideoAvailable)
+ * armv7 0xAD2E70:  mov r0, #1     (was: bl MobileAdsManager.IsRewardedVideoAvailable)
  * ```
  * The following `and w9,w0,#1` / `strb` stores the returned 1 into `GiftAdReady`, so
  * the flag ends up exactly as it would after a successful availability probe.
@@ -48,11 +48,11 @@ import app.ninjaarashi.patches.shared.applyNativeEdits
  * ============================================================================
  * Branch to `CompleteMethod(true)` after `this.lv` has already been stored:
  * ```
- * arm64 0x13D70C0: mov x0, x19 ; mov w1, #1 ; b 0x13D7168   (CompleteMethod)
- * armv7 0xA12108:  mov r0, r4  ; mov r1, #1 ; b 0xA121C0    (CompleteMethod)
+ * arm64 0x15525FC: mov x0, x19 ; mov w1, #1 ; b 0x15526A4   (CompleteMethod)
+ * armv7 0xAD2DE0:  mov r0, r4  ; mov r1, #1 ; b 0xAD2E98   (CompleteMethod)
  * ```
- * `x19`/`r4` hold `this` at that point (`mov x19,x0` at 0x13D708C / `mov r4,r0` at
- * 0xA120C8) and `this.lv` was stored at 0x13D70BC / 0xA12104, so `CompleteMethod` sees
+ * `x19`/`r4` hold `this` at that point (`mov x19,x0` at 0x15525C8 / `mov r4,r0` at
+ * 0xAD2DA0) and `this.lv` was stored at 0x15525F8 / 0xAD2DDC, so `CompleteMethod` sees
  * the same state a real completed video would produce:
  *
  * ```
@@ -83,24 +83,24 @@ private const val PATCH_NAME = "Ninja Arashi free ad rewards"
 private val ARM64_ANCHORS = listOf(
     NativeAnchor(
         label = "AdCreator.CheckAd — GiftAdReady is always true",
-        rva = 0x13D7148,
-        fileOffset = 0x13D3148,
-        verifyHex = "53360194680240F9F44F41A909000012085D40F909010039FE0742F8C0035FD6" +
-            "FE57BEA9F44F01A935D800F0F303012A",
+        rva = 0x1552684,
+        fileOffset = 0x154E684,
+        verifyHex = "01310194680240F9F44F41A909000012085D40F909010039FE0742F8C0035FD6" +
+            "FE57BEA9F44F01A9B5E600B0F303012A",
         // mov w0, #1  (was `bl MobileAdsManager.IsRewardedVideoAvailable`)
         replacementHex = "20008052",
     ),
     NativeAnchor(
         label = "AdCreator.ShowFullAD — branch straight to CompleteMethod(true)",
-        rva = 0x13D70C0,
-        fileOffset = 0x13D30C0,
-        verifyHex = "7536019420020036A8C90090B4C90090084543F9944243F9000140F93D5AFB97" +
+        rva = 0x15525FC,
+        fileOffset = 0x154E5FC,
+        verifyHex = "2331019420020036E8D600F0F4D600F0083546F9943246F9000140F9745FFB97" +
             "820240F9E10313AAE3031FAAF40300AA",
         // mov x0, x19        ; this (AdCreator)
         // mov w1, #1         ; completed = true
         // ldp x20, x19, [sp, #0x10]   ┐ unwind THIS function's frame
         // ldp x30, x21, [sp], #0x20   ┘ before the tail branch
-        // b 0x13D7168        ; CompleteMethod
+        // b 0x15526A4        ; CompleteMethod
         //
         // The epilogue is mandatory: `ShowFullAD` pushes 0x20 bytes
         // (`stp x30,x21,[sp,#-0x20]!` + `stp x20,x19,[sp,#0x10]`). A bare
@@ -115,23 +115,23 @@ private val ARM64_ANCHORS = listOf(
 private val ARM32_ANCHORS = listOf(
     NativeAnchor(
         label = "AdCreator.CheckAd — GiftAdReady is always true",
-        rva = 0xA12198,
-        fileOffset = 0xA12198,
-        verifyHex = "D9A001EB18109FE501109FE7001091E55C1091E50000C1E51080BDE833ACD401" +
-            "D8F7C501BCF7C50170402DE934619FE5",
+        rva = 0xAD2E70,
+        fileOffset = 0xAD2E70,
+        verifyHex = "819901EB18109FE501109FE7001091E55C1091E50000C1E51080BDE8A97FF301" +
+            "18B1E301FCB0E30170402DE934619FE5",
         // mov r0, #1  (was `bl MobileAdsManager.IsRewardedVideoAvailable`)
         replacementHex = "0100A0E3",
     ),
     NativeAnchor(
         label = "AdCreator.ShowFullAD — branch straight to CompleteMethod(true)",
-        rva = 0xA12108,
-        fileOffset = 0xA12108,
-        verifyHex = "FDA001EB000050E37080BD0844009FE500009FE7000090E556B2FBEB0050A0E1" +
+        rva = 0xAD2DE0,
+        fileOffset = 0xAD2DE0,
+        verifyHex = "A59901EB000050E37080BD0844009FE500009FE7000090E511B8FBEB0050A0E1" +
             "34009FE50410A0E10030A0E300009FE7",
         // mov r0, r4                 ; this (AdCreator)
         // mov r1, #1                 ; completed = true
         // pop {r4, r5, r6, lr}       ; unwind THIS function's frame (mandatory)
-        // b 0xA121C0                 ; CompleteMethod
+        // b 0xAD2E98                 ; CompleteMethod (0xAD2DE0+0xB8)
         replacementHex = "0400A0E10110A0E37040BDE8290000EA",
     ),
 )

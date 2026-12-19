@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.56.0",
+  "version": "1.57.0-dev.23",
   "patches": [
     {
       "name": "AD Instant Rewards",
@@ -17,7 +17,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.89.1",
+              "version": "1.89.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -121,7 +121,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "4.186.0",
+              "version": "4.189.0",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -272,12 +272,12 @@
           "packageName": "com.crazygames.crazygamesapp",
           "name": "CrazyGames",
           "description": null,
-          "apkFileType": "APKS",
+          "apkFileType": "XAPK",
           "appIconColor": "#6842FF",
           "signatures": null,
           "targets": [
             {
-              "version": "1.7.14",
+              "version": "1.8.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -303,10 +303,10 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.7",
+              "version": "1.9",
               "versionCodes": {
-                "ARM64_V8A": 10,
-                "ARMEABI_V7A": 10
+                "ARM64_V8A": 12,
+                "ARMEABI_V7A": 12
               },
               "isExperimental": false,
               "minSdk": null,
@@ -332,7 +332,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "26.12.6",
+              "version": "26.12.16",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -423,7 +423,7 @@
     },
     {
       "name": "Bypass installer tamper check",
-      "description": "Disables the installer-package blacklist in CrazyGamesApplication.onCreate and in the portal's document-start bundle. Without it, an APK installed by Morphe Manager (installer app.morphe.manager) is SIGKILLed during startup and, if it survives, shows the \"Time to update\" wall. adb-installed builds are unaffected. No gameplay impact.",
+      "description": "Disables the installer-package blacklist in CrazyGamesApplication.onCreate and in the portal's document-start bundle. Without it, an APK installed by Morphe Manager (installer app.morphe.manager) is killed during startup and, if it survives, shows the \"Time to update\" wall. adb-installed builds are unaffected. No gameplay impact.",
       "default": true,
       "dependencies": [
         "ResourcePatch"
@@ -433,12 +433,12 @@
           "packageName": "com.crazygames.crazygamesapp",
           "name": "CrazyGames",
           "description": null,
-          "apkFileType": "APKS",
+          "apkFileType": "XAPK",
           "appIconColor": "#6842FF",
           "signatures": null,
           "targets": [
             {
-              "version": "1.7.14",
+              "version": "1.8.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -581,7 +581,7 @@
     },
     {
       "name": "Dead Trigger Free Store",
-      "description": "Free store: tap any gold or money pack in the shop and it's yours instantly.",
+      "description": "Free store: tap any gold or cash pack in the shop and it's yours instantly. For 2.3.5, source the APKCube APKS (includes UnityDataAssetPack and both arm64-v8a + armeabi-v7a splits) — the APKMirror 1arch_2dpi bundle lacks the asset pack and shows a black screen.",
       "default": true,
       "dependencies": [
         "RawResourcePatch"
@@ -596,8 +596,13 @@
           "signatures": null,
           "targets": [
             {
-              "version": "2.3.4",
-              "versionCodes": null,
+              "version": "2.3.5",
+              "versionCodes": {
+                "ARM64_V8A": 1,
+                "ARMEABI_V7A": 1,
+                "X86_64": 1,
+                "X86": 210800214
+              },
               "isExperimental": false,
               "minSdk": null,
               "description": null
@@ -994,6 +999,32 @@
       "options": []
     },
     {
+      "name": "Force Enchant Button",
+      "description": "Un-greys the enchant/forge APPLY button and lets the craft request through, by replacing the prologues of both client-side gates (GGLKHCAIGDI.DDAKFOBLNJL -> true, GGLKHCAIGDI.EJOADHBJICP -> true, native libil2cpp.so, arm64-v8a + armeabi-v7a). Verified working on device: enchanting completes and the item's timer starts even when the real Shadow Orbs balance is below the quoted price. It grants no orbs itself and sends the normal price list.",
+      "default": true,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.nekki.shadowfight",
+          "name": "Shadow Fight 2",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#E03A2F",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "2.46.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Free Ad Rewards",
       "description": "The \"watch a video\" buttons give you the reward straight away. Tap one and the cash, gold or bonus is yours — no video, no waiting, and the buttons are always ready to use.",
       "default": true,
@@ -1023,6 +1054,35 @@
     },
     {
       "name": "Free Ad Rewards",
+      "description": "The \"watch a video\" reward offers give you the reward straight away. Tap one and you get it immediately — no video plays and you no longer need an ad to be available, so the Stash ad cards work even with ad blocking or offline.",
+      "default": true,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.halfbrick.fruitninjafree",
+          "name": "Fruit Ninja (Free)",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#C36B3E",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "3.98.6",
+              "versionCodes": {
+                "ARM64_V8A": 90812500,
+                "ARMEABI_V7A": 90812500
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Free Ad Rewards",
       "description": "Get your ad rewards for free. Every \"watch ad\" button gives you the reward right away — no ad to sit through, no waiting.",
       "default": true,
       "dependencies": [],
@@ -1037,32 +1097,6 @@
           "targets": [
             {
               "version": "4.6.4",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Free Ad Rewards",
-      "description": "Every \"watch ad\" reward is granted instantly — no ad appears, no \"failed to load advertisement\" popup, and nothing to wait for.",
-      "default": true,
-      "dependencies": [],
-      "compatiblePackages": [
-        {
-          "packageName": "com.dnddream.headsoccer.android",
-          "name": "Head Soccer",
-          "description": null,
-          "apkFileType": "XAPK",
-          "appIconColor": "#0496EC",
-          "signatures": null,
-          "targets": [
-            {
-              "version": "7.1.12",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -1114,10 +1148,10 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.9.3",
+              "version": "1.9.5",
               "versionCodes": {
-                "ARM64_V8A": 18,
-                "ARMEABI_V7A": 18
+                "ARM64_V8A": 20,
+                "ARMEABI_V7A": 20
               },
               "isExperimental": false,
               "minSdk": null,
@@ -1143,10 +1177,10 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.9.6",
+              "version": "2.0",
               "versionCodes": {
-                "ARM64_V8A": 26,
-                "ARMEABI_V7A": 26
+                "ARM64_V8A": 28,
+                "ARMEABI_V7A": 28
               },
               "isExperimental": false,
               "minSdk": null,
@@ -1172,10 +1206,10 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.7",
+              "version": "1.9",
               "versionCodes": {
-                "ARM64_V8A": 10,
-                "ARMEABI_V7A": 10
+                "ARM64_V8A": 12,
+                "ARMEABI_V7A": 12
               },
               "isExperimental": false,
               "minSdk": null,
@@ -1203,7 +1237,62 @@
           "signatures": null,
           "targets": [
             {
-              "version": "10.8.0",
+              "version": "10.9.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Free Artifacts",
+      "description": "The artifact screen's buy button unlocks the selected artifact directly through the game's own save path instead of opening Google Play Billing, so IAP artifacts are granted for free. Works offline.",
+      "default": true,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.bpg.ninjaarashi3",
+          "name": "Ninja Arashi 3",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": null,
+          "signatures": null,
+          "targets": [
+            {
+              "version": "1.9",
+              "versionCodes": {
+                "ARM64_V8A": 12,
+                "ARMEABI_V7A": 12
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Free Enchanting (Shadow Orbs)",
+      "description": "BROKEN — do not enable: it empties the enchant tier list, which is also the data source for RecipePriceUI.RefreshMaterials, so the enchant panel renders with no options at all. Kept disabled for reference; use \"Force Enchant Button\" instead (native libil2cpp.so, arm64-v8a + armeabi-v7a).",
+      "default": false,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.nekki.shadowfight",
+          "name": "Shadow Fight 2",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#E03A2F",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "2.46.0",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -1258,7 +1347,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.14.14",
+              "version": "1.14.16",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -1286,7 +1375,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.15.27",
+              "version": "1.15.28",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -1314,10 +1403,10 @@
           "signatures": null,
           "targets": [
             {
-              "version": "3.98.4",
+              "version": "3.98.6",
               "versionCodes": {
-                "ARM64_V8A": 90061600,
-                "ARMEABI_V7A": 90061600
+                "ARM64_V8A": 90812500,
+                "ARMEABI_V7A": 90812500
               },
               "isExperimental": false,
               "minSdk": null,
@@ -1345,7 +1434,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "0.0.3630",
+              "version": "0.0.3702",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -1371,10 +1460,10 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.7",
+              "version": "1.9",
               "versionCodes": {
-                "ARM64_V8A": 10,
-                "ARMEABI_V7A": 10
+                "ARM64_V8A": 12,
+                "ARMEABI_V7A": 12
               },
               "isExperimental": false,
               "minSdk": null,
@@ -1400,10 +1489,10 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.9.3",
+              "version": "1.9.5",
               "versionCodes": {
-                "ARM64_V8A": 18,
-                "ARMEABI_V7A": 18
+                "ARM64_V8A": 20,
+                "ARMEABI_V7A": 20
               },
               "isExperimental": false,
               "minSdk": null,
@@ -1416,7 +1505,7 @@
     },
     {
       "name": "Free In-App Purchases",
-      "description": "Every shop button grants its item directly instead of opening Google Play billing: Remove Ads and the four diamond packs (1 / 2 / 5 / 10). No payment sheet appears, the grant runs the game's own success handler, and the purchase is saved normally.",
+      "description": "Every shop and artifact button grants its item directly instead of opening Google Play billing: Remove Ads, the four diamond packs (1 / 2 / 5 / 10) and the eight artifact-grid items. No payment sheet appears, the grant runs the game's own success handler, and the purchase is saved normally.",
       "default": false,
       "dependencies": [],
       "compatiblePackages": [
@@ -1429,10 +1518,10 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.9.6",
+              "version": "2.0",
               "versionCodes": {
-                "ARM64_V8A": 26,
-                "ARMEABI_V7A": 26
+                "ARM64_V8A": 28,
+                "ARMEABI_V7A": 28
               },
               "isExperimental": false,
               "minSdk": null,
@@ -1458,10 +1547,10 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.7",
+              "version": "1.9",
               "versionCodes": {
-                "ARM64_V8A": 10,
-                "ARMEABI_V7A": 10
+                "ARM64_V8A": 12,
+                "ARMEABI_V7A": 12
               },
               "isExperimental": false,
               "minSdk": null,
@@ -1534,12 +1623,12 @@
           "packageName": "com.dnddream.headsoccer.android",
           "name": "Head Soccer",
           "description": null,
-          "apkFileType": "XAPK",
+          "apkFileType": "APKS",
           "appIconColor": "#0496EC",
           "signatures": null,
           "targets": [
             {
-              "version": "7.1.12",
+              "version": "8.0.3",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -1671,10 +1760,10 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.7",
+              "version": "1.9",
               "versionCodes": {
-                "ARM64_V8A": 10,
-                "ARMEABI_V7A": 10
+                "ARM64_V8A": 12,
+                "ARMEABI_V7A": 12
               },
               "isExperimental": false,
               "minSdk": null,
@@ -1730,7 +1819,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "10.8.0",
+              "version": "10.9.0",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -2005,7 +2094,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.89.1",
+              "version": "1.89.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -2054,12 +2143,12 @@
           "packageName": "com.crazygames.crazygamesapp",
           "name": "CrazyGames",
           "description": null,
-          "apkFileType": "APKS",
+          "apkFileType": "XAPK",
           "appIconColor": "#6842FF",
           "signatures": null,
           "targets": [
             {
-              "version": "1.7.14",
+              "version": "1.8.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -2111,7 +2200,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.75.0",
+              "version": "1.75.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -2137,7 +2226,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.75.0",
+              "version": "1.75.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -2163,7 +2252,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.75.0",
+              "version": "1.75.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -2322,7 +2411,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "0.0.3630",
+              "version": "0.0.3702",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -2374,7 +2463,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "4.186.0",
+              "version": "4.189.0",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -2475,12 +2564,12 @@
           "packageName": "com.sadpuppy.lemmings",
           "name": "Lemmings: Puzzle Survival",
           "description": null,
-          "apkFileType": "XAPK",
+          "apkFileType": "APKS",
           "appIconColor": "#FFAD71",
           "signatures": null,
           "targets": [
             {
-              "version": "9.5.1",
+              "version": "9.6.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -2501,12 +2590,12 @@
           "packageName": "com.sadpuppy.lemmings",
           "name": "Lemmings: Puzzle Survival",
           "description": null,
-          "apkFileType": "XAPK",
+          "apkFileType": "APKS",
           "appIconColor": "#FFAD71",
           "signatures": null,
           "targets": [
             {
-              "version": "9.5.1",
+              "version": "9.6.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -2768,7 +2857,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.14.14",
+              "version": "1.14.16",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -2796,7 +2885,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.89.1",
+              "version": "1.89.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -2843,12 +2932,12 @@
           "packageName": "com.rebelbinary.onlyone",
           "name": "Only One",
           "description": null,
-          "apkFileType": "XAPK",
+          "apkFileType": "APKS",
           "appIconColor": "#E2E2E2",
           "signatures": null,
           "targets": [
             {
-              "version": "1.3053",
+              "version": "1.3054",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -2869,12 +2958,12 @@
           "packageName": "com.rebelbinary.onlyone",
           "name": "Only One",
           "description": null,
-          "apkFileType": "XAPK",
+          "apkFileType": "APKS",
           "appIconColor": "#E2E2E2",
           "signatures": null,
           "targets": [
             {
-              "version": "1.3053",
+              "version": "1.3054",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -2895,12 +2984,12 @@
           "packageName": "com.rebelbinary.onlyone",
           "name": "Only One",
           "description": null,
-          "apkFileType": "XAPK",
+          "apkFileType": "APKS",
           "appIconColor": "#E2E2E2",
           "signatures": null,
           "targets": [
             {
-              "version": "1.3053",
+              "version": "1.3054",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -3266,10 +3355,10 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.7",
+              "version": "1.9",
               "versionCodes": {
-                "ARM64_V8A": 10,
-                "ARMEABI_V7A": 10
+                "ARM64_V8A": 12,
+                "ARMEABI_V7A": 12
               },
               "isExperimental": false,
               "minSdk": null,
@@ -3414,6 +3503,32 @@
     },
     {
       "name": "Remove Ads",
+      "description": "Ad buttons no longer load or play a video — no ad appears and no ad network request is made. Rewards are not granted.",
+      "default": true,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.dnddream.headsoccer.android",
+          "name": "Head Soccer",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#0496EC",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "8.0.3",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Remove Ads",
       "description": "Stops the full-screen interstitial adverts Jetpack Joyride shows between runs. The game's own \"no ad available\" path is replayed, so the run continues immediately instead of freezing or waiting on a skipped advert.",
       "default": true,
       "dependencies": [],
@@ -3453,7 +3568,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "0.0.3630",
+              "version": "0.0.3702",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -3479,10 +3594,10 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.9.3",
+              "version": "1.9.5",
               "versionCodes": {
-                "ARM64_V8A": 18,
-                "ARMEABI_V7A": 18
+                "ARM64_V8A": 20,
+                "ARMEABI_V7A": 20
               },
               "isExperimental": false,
               "minSdk": null,
@@ -3508,10 +3623,10 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.9.6",
+              "version": "2.0",
               "versionCodes": {
-                "ARM64_V8A": 26,
-                "ARMEABI_V7A": 26
+                "ARM64_V8A": 28,
+                "ARMEABI_V7A": 28
               },
               "isExperimental": false,
               "minSdk": null,
@@ -3537,10 +3652,10 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.7",
+              "version": "1.9",
               "versionCodes": {
-                "ARM64_V8A": 10,
-                "ARMEABI_V7A": 10
+                "ARM64_V8A": 12,
+                "ARMEABI_V7A": 12
               },
               "isExperimental": false,
               "minSdk": null,
@@ -3620,7 +3735,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "10.8.0",
+              "version": "10.9.0",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -3698,7 +3813,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.14.14",
+              "version": "1.14.16",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -3781,7 +3896,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.15.27",
+              "version": "1.15.28",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -3830,12 +3945,12 @@
           "packageName": "com.crazygames.crazygamesapp",
           "name": "CrazyGames",
           "description": null,
-          "apkFileType": "APKS",
+          "apkFileType": "XAPK",
           "appIconColor": "#6842FF",
           "signatures": null,
           "targets": [
             {
-              "version": "1.7.14",
+              "version": "1.8.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -4917,6 +5032,32 @@
       "options": []
     },
     {
+      "name": "Unlimited Shadow Orbs (Display)",
+      "description": "Shows 9999 for every wallet currency read through the descriptor getter — all three Shadow Orbs, forge materials and raid currency. Cosmetic only: it does not create or grant orbs and does not change craft outcomes (use Force Enchant Button for that), and the inflated values can be written back into the save; the server re-syncs on login (native libil2cpp.so, arm64-v8a + armeabi-v7a). On by default — turn it off if a shop price or a cheat detector complains about the 9999.",
+      "default": true,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.nekki.shadowfight",
+          "name": "Shadow Fight 2",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#E03A2F",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "2.46.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Unlimited coins",
       "description": "Coin save reads always return ~1.34 billion coins (native libil2cpp.so patch on Org.TotalCoins for both arm64-v8a and armeabi-v7a).",
       "default": true,
@@ -4957,7 +5098,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "4.186.0",
+              "version": "4.189.0",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -4983,7 +5124,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.14.14",
+              "version": "1.14.16",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -5009,7 +5150,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.14.14",
+              "version": "1.14.16",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -5035,10 +5176,10 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.7",
+              "version": "1.9",
               "versionCodes": {
-                "ARM64_V8A": 10,
-                "ARMEABI_V7A": 10
+                "ARM64_V8A": 12,
+                "ARMEABI_V7A": 12
               },
               "isExperimental": false,
               "minSdk": null,
@@ -5051,7 +5192,7 @@
     },
     {
       "name": "Unlock Collab Characters",
-      "description": "Characters that normally want Head Boxing, Boom Tank Showdown or Head Basketball installed are unlocked from the start — no other game, no Play Store, nothing to download.",
+      "description": "Characters that normally want Head Boxing, Boom Tank Showdown or Head Basketball installed are unlocked from the start — no other game, no Play Store.",
       "default": true,
       "dependencies": [],
       "compatiblePackages": [
@@ -5059,12 +5200,12 @@
           "packageName": "com.dnddream.headsoccer.android",
           "name": "Head Soccer",
           "description": null,
-          "apkFileType": "XAPK",
+          "apkFileType": "APKS",
           "appIconColor": "#0496EC",
           "signatures": null,
           "targets": [
             {
-              "version": "7.1.12",
+              "version": "8.0.3",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -5202,7 +5343,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "26.12.6",
+              "version": "26.12.16",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -5255,58 +5396,6 @@
           "targets": [
             {
               "version": "1.18.2",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Vita Mahjong Remove Ads",
-      "description": "Removes banners and interstitials and makes rewarded ads pay out instantly without a video. Ad-gated buttons stay usable even when no ad is filled or the placement config is missing.",
-      "default": true,
-      "dependencies": [],
-      "compatiblePackages": [
-        {
-          "packageName": "com.vitastudio.mahjong",
-          "name": "Vita Mahjong",
-          "description": null,
-          "apkFileType": "XAPK",
-          "appIconColor": null,
-          "signatures": null,
-          "targets": [
-            {
-              "version": "3.50.1",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": []
-    },
-    {
-      "name": "Vita Mahjong Restore Purchases",
-      "description": "On a fresh install, \"Restore Purchases\" reports the no-ads pack and the yearly VIP subscription as already owned, so those entitlements activate without a real Google Play purchase.",
-      "default": true,
-      "dependencies": [],
-      "compatiblePackages": [
-        {
-          "packageName": "com.vitastudio.mahjong",
-          "name": "Vita Mahjong",
-          "description": null,
-          "apkFileType": "XAPK",
-          "appIconColor": null,
-          "signatures": null,
-          "targets": [
-            {
-              "version": "3.50.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,

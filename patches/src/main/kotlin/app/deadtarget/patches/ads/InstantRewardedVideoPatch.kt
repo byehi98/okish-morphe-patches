@@ -8,7 +8,7 @@ import java.io.RandomAccessFile
 import kotlin.io.readBytes
 
 /**
- * Dead Target: Offline Games 3D 4.186.0 — Instant rewarded video
+ * Dead Target: Offline Games 3D 4.189.0 — Instant rewarded video
  * (arm64-v8a + armeabi-v7a).
  *
  * One site, one goal: **the reward is granted instantly, with no ad watched.** The "watch an
@@ -18,7 +18,7 @@ import kotlin.io.readBytes
  * ============================================================================
  * DUAL-ABI SUPPORT
  * ============================================================================
- * 4.186.0 ships either as an **armeabi-v7a-only** XAPK (APKPure) or, on re-split mirrors
+ * 4.189.0 ships either as an **armeabi-v7a-only** XAPK (APKPure) or, on re-split mirrors
  * such as `apkcube` / current `apkeep` downloads, with **both** `config.arm64_v8a.apk` and
  * `config.armeabi_v7a.apk`. The previous revision hard-coded
  * `get("lib/armeabi-v7a/libil2cpp.so", true)` and read it unconditionally, so an arm64-only
@@ -27,8 +27,8 @@ import kotlin.io.readBytes
  * "neither exists" is an error.
  *
  * `AdsController` (MonoBehaviour) owns the whole rewarded flow on both:
- *   * `ShowRewardedVideoAds(int32 segmentId)` — arm32 RVA 0x01C111A4 / arm64 VA 0x0286E5A4
- *   * `OnCompleteShow(bool isNeedSendLog)`     — arm32 RVA 0x01C11704 / arm64 VA 0x0286E9BC
+ *   * `ShowRewardedVideoAds(int32 segmentId)` — arm32 RVA 0x01C3700C / arm64 VA 0x02890298
+ *   * `OnCompleteShow(bool isNeedSendLog)`     — arm32 RVA 0x01C3756C / arm64 VA 0x028906B0
  * `_crtSegmentID` sits at **0x24** in the 32-bit field layout and **0x48** on arm64.
  *
  * ============================================================================
@@ -47,12 +47,12 @@ import kotlin.io.readBytes
  * ARM32 (12 bytes over the first 12):
  *   24 10 80 E5   str r1, [r0, #0x24]      ← store segmentId into _crtSegmentID
  *   00 10 A0 E3   mov r1, #0               ← isNeedSendLog = false
- *   54 01 00 EA   b  0x01C11704            ← tail-jump into OnCompleteShow
+ *   54 01 00 EA   b  0x01C3756C            ← tail-jump into OnCompleteShow
  *
  * ARM64 (12 bytes over the first 12):
  *   01 48 00 B9   str w1, [x0, #0x48]      ← store segmentId into _crtSegmentID
  *   01 00 80 52   mov w1, #0               ← isNeedSendLog = false
- *   04 01 00 14   b  0x0286E9BC            ← tail-jump into OnCompleteShow
+ *   04 01 00 14   b  0x028906B0            ← tail-jump into OnCompleteShow
  *   (the `b` is at entry+8, hence its displacement 0x410/4 = 0x104)
  *
  * No ad is requested, no mediation call is made, and no availability gate is touched.
@@ -141,22 +141,22 @@ private class Anchor(
 )
 
 /**
- * `str r1,[r0,#0x24] ; mov r1,#0 ; b 0x01C11704` — set `_crtSegmentID` from the argument,
+ * `str r1,[r0,#0x24] ; mov r1,#0 ; b 0x01C3756C` — set `_crtSegmentID` from the argument,
  * then jump straight into the completion handler.
  */
 private const val TAIL_REWARD = "241080E50010A0E3540100EA"
 
 /**
- * `str w1,[x0,#0x48] ; mov w1,#0 ; b 0x0286E9BC` — arm64 equivalent of [TAIL_REWARD].
- * The `b` sits at entry+8, displacement (0x0286E9BC − 0x0286E5AC) / 4 = 0x104.
+ * `str w1,[x0,#0x48] ; mov w1,#0 ; b 0x028906B0` — arm64 equivalent of [TAIL_REWARD].
+ * The `b` sits at entry+8, displacement (0x028906B0 − 0x028902A0) / 4 = 0x104.
  */
 private const val TAIL_REWARD_64 = "014800B90100805204010014"
 
 private val ARM32_ANCHORS = listOf(
     Anchor(
         label = "AdsController.ShowRewardedVideoAds -> set _crtSegmentID, branch to OnCompleteShow",
-        va = 0x01C111A4,
-        fileOffset = 0x01C111A4,
+        va = 0x01C3700C,
+        fileOffset = 0x01C3700C,
         anchorHex =
             "F0412DE910D04DE270619FE50050A0E1" +
                 "0140A0E106608FE00000D6E5000050E3" +
@@ -166,15 +166,15 @@ private val ARM32_ANCHORS = listOf(
 )
 
 /**
- * The same site on arm64-v8a. VA 0x0286E5A4, file offset 0x0286A5A4 (VA − 0x4000); the
- * 20-byte window occurs exactly once in the 85,202,576-byte library.
+ * The same site on arm64-v8a. VA 0x02890298, file offset 0x0288C298 (VA − 0x4000); the
+ * 20-byte window occurs exactly once in the 85,267,240-byte library.
  */
 private val ARM64_ANCHORS = listOf(
     Anchor(
         label = "AdsController.ShowRewardedVideoAds -> set _crtSegmentID, branch to OnCompleteShow",
-        va = 0x0286E5A4,
-        fileOffset = 0x0286A5A4,
-        anchorHex = "FF4301D1FE1300F9F65703A9F44F04A9154701F0",
+        va = 0x02890298,
+        fileOffset = 0x0288C298,
+        anchorHex = "FF4301D1FE1300F9F65703A9F44F04A9954601B0",
         replacementHex = TAIL_REWARD_64,
     ),
 )

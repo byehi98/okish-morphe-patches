@@ -7,7 +7,7 @@ import app.ninjaarashi3.patches.shared.NativeAnchor
 import app.ninjaarashi3.patches.shared.applyNativeEdits
 
 /**
- * Ninja Arashi 3 1.6 · **Free IAP Entry Redirects** — every remaining path from the
+ * Ninja Arashi 3 1.9 · **Free IAP Entry Redirects** — every remaining path from the
  * store into `IAPController.Buy*` (and therefore into `MakePurchase` → Unity IAP →
  * Google Play Billing) runs the game's own local grant instead.
  *
@@ -34,7 +34,7 @@ import app.ninjaarashi3.patches.shared.applyNativeEdits
  * | `IAPController` entry | → local grant | notes |
  * |---|---|---|
  * | `BuyGemProduct(int)` | `ShopManager.BuyGemPackage(int)` | same index space |
- * | `BuyDailyPackage(int)` | `DailyPackageContainer.Instance.dailyPackage[index].BuyPack()` | index + 4 selects `dailyPackageOne..Five` |
+ * | `BuyDailyPackage(int)` | `DailyPackageContainer.Instance.dailyPackage[index].BuyPack()` | `dailyPackageOne..Five` sit at 0x20+8·i (arm64) / 0x10+4·i (v7a) |
  * | `BuyProductNoAds()` | `ShopManager.RewardBuyNoAdsPack()` | |
  * | `BuyFirstPurchase()` | `ShopManager.salePackManager.RewardFirstPurchase()` | |
  * | `BuySecondPurchase()` | `ShopManager.salePackManager.RewardSecondPurchase()` | |
@@ -69,166 +69,146 @@ private const val PATCH_NAME = "Ninja Arashi 3 free IAP entries"
 private val ARM64_ANCHORS = listOf(
     NativeAnchor(
         label = "IAPController.BuyGemProduct -> ShopManager.BuyGemPackage",
-        rva = 0x1ee8894,
-        fileOffset = 0x1ee4894,
-        verifyHex = "fe57bea9f44f01a9b52c01b0f403012af30300aaa89a4b39",
-        // adrp/ldr ShopManager.Instance; b 0x1F83360
-        replacementHex = "481601b0083542f9080140f9085d40f9000140f911ae0214",
+        rva = 0x1eddf50,
+        fileOffset = 0x1ed9f50,
+        verifyHex = "fe57bea9f44f01a9752d01d0f403012af30300aaa86e6339",
+        replacementHex = "081701d0083940f9080140f9085d40f9000140f968160314",
     ),
     NativeAnchor(
         label = "IAPController.BuyDailyPackage -> DailyPackageManager.BuyPack",
-        rva = 0x1ee9480,
-        fileOffset = 0x1ee5480,
-        verifyHex = "fe57bea9f44f01a9b52c0190f403012af30300aaa89e4b39c8000037401601f0",
-        // DailyPackageContainer.Instance; x0 = dailyPackage[index + 4]; b 0x1F770BC
-        replacementHex = "481601f0088143f9080140f9085d40f9000140f929100011005869f8e1790214",
+        rva = 0x1edeb80,
+        fileOffset = 0x1edab80,
+        verifyHex = "fe57bea9f44f01a9752d01b0f403012af30300aaa8726339c8000037001701f0",
+        replacementHex = "081701f0087546f9080140f9085d40f9000140f929100011005869f880cf0214",
     ),
     NativeAnchor(
         label = "IAPController.BuyProductNoAds -> ShopManager.RewardBuyNoAdsPack",
-        rva = 0x1ee95c0,
-        fileOffset = 0x1ee55c0,
-        verifyHex = "fe57bea9f44f01a9b52c0190541601f0f30300aaa8a24b39",
-        // adrp/ldr ShopManager.Instance; b 0x1F84058
-        replacementHex = "48160190083542f9080140f9085d40f9000140f904ae0214",
+        rva = 0x1edecc0,
+        fileOffset = 0x1edacc0,
+        verifyHex = "fe57bea9f44f01a9752d01b0141701f0f30300aaa8766339",
+        replacementHex = "081701b0083940f9080140f9085d40f9000140f94a160314",
     ),
     NativeAnchor(
         label = "IAPController.BuyFirstPurchase -> SalePackManager.RewardFirstPurchase",
-        rva = 0x1ee9620,
-        fileOffset = 0x1ee5620,
-        verifyHex = "fe57bea9f44f01a9b52c0190541601f0f30300aaa8a64b39946e43f9",
-        // ShopManager.Instance -> salePackManager (+0x180); b 0x1F7C4B4
-        replacementHex = "48160190083542f9080140f9085d40f9000140f900c040f9788e0214",
+        rva = 0x1eded20,
+        fileOffset = 0x1edad20,
+        verifyHex = "fe57bea9f44f01a9752d01b0141701f0f30300aaa87a6339946246f9",
+        replacementHex = "081701b0083940f9080140f9085d40f9000140f900c040f91ae90214",
     ),
     NativeAnchor(
         label = "IAPController.BuySecondPurchase -> SalePackManager.RewardSecondPurchase",
-        rva = 0x1ee9680,
-        fileOffset = 0x1ee5680,
-        verifyHex = "fe57bea9f44f01a9b52c0190541601f0f30300aaa8aa4b39946e43f9",
-        // ShopManager.Instance -> salePackManager (+0x180); b 0x1F7CBFC
-        replacementHex = "48160190083542f9080140f9085d40f9000140f900c040f932900214",
+        rva = 0x1eded80,
+        fileOffset = 0x1edad80,
+        verifyHex = "fe57bea9f44f01a9752d01b0141701f0f30300aaa87e6339946246f9",
+        replacementHex = "081701b0083940f9080140f9085d40f9000140f900c040f906eb0214",
     ),
     NativeAnchor(
         label = "IAPController.BuyArtifactFlashSale -> SalePackManager.HandleArtifactFlashSalePurchase",
-        rva = 0x1ee96e0,
-        fileOffset = 0x1ee56e0,
-        verifyHex = "fe57bea9f44f01a9b52c0190f403012af30300aaa8ae",
-        // mov w0, w1 (SalePackType); b 0x1F80B0C (static)
-        replacementHex = "e003012a6aa00214",
+        rva = 0x1edede0,
+        fileOffset = 0x1edade0,
+        verifyHex = "fe57bea9f44f01a9752d01b0f403012af30300aaa8826339",
+        replacementHex = "e003012ae6040314",
     ),
     NativeAnchor(
         label = "IAPController.BuyBattlePass -> BattlePass.RewardBuyBattlePassPremium",
-        rva = 0x1ee9914,
-        fileOffset = 0x1ee5914,
-        verifyHex = "fe57bea9f44f01a9b52c0190541601f0f30300aaa8b64b39",
-        // adrp/ldr BattlePass.Instance; b 0x1F4DE58
-        replacementHex = "481601f0087d43f9080140f9085d40f9000140f929d40114",
+        rva = 0x1edf148,
+        fileOffset = 0x1edb148,
+        verifyHex = "fe57bea9f44f01a9752d0190141701d0f30300aaa88a6339",
+        replacementHex = "081701d0087146f9080140f9085d40f9000140f9961a0214",
     ),
     NativeAnchor(
         label = "IAPController.BuyBlueEquipmentPackage -> EquipmentPackageManager.BuyPack",
-        rva = 0x1ee9974,
-        fileOffset = 0x1ee5974,
-        verifyHex = "fe57bea9f44f01a9b52c0190541601f0f30300aaa8ba4b39946e43f9",
-        // ShopManager.Instance -> equipmentPackageManager (+0x190); b 0x1F78724
-        replacementHex = "48160190083542f9080140f9085d40f9000140f900c840f93f7e0214",
+        rva = 0x1edf1a8,
+        fileOffset = 0x1edb1a8,
+        verifyHex = "fe57bea9f44f01a9752d0190141701d0f30300aaa88e6339946246f9",
+        replacementHex = "08170190083940f9080140f9085d40f9000140f900c840f991d30214",
     ),
     NativeAnchor(
         label = "IAPController.BuyEpicEquipmentPackage -> EquipmentPackageManager.BuyPack",
-        rva = 0x1ee99d4,
-        fileOffset = 0x1ee59d4,
-        verifyHex = "fe57bea9f44f01a9b52c0190541601f0f30300aaa8be4b39946e43f9",
-        // ShopManager.Instance -> equipmentPackageManager (+0x190); b 0x1F78724
-        replacementHex = "48160190083542f9080140f9085d40f9000140f900c840f9277e0214",
+        rva = 0x1edf208,
+        fileOffset = 0x1edb208,
+        verifyHex = "fe57bea9f44f01a9752d0190141701d0f30300aaa8926339946246f9",
+        replacementHex = "08170190083940f9080140f9085d40f9000140f900c840f979d30214",
     ),
     NativeAnchor(
         label = "IAPController.BuyExtraEquipmentPackage -> EquipmentPackageManager.BuyPack",
-        rva = 0x1ee9a34,
-        fileOffset = 0x1ee5a34,
-        verifyHex = "fe57bea9f44f01a9b52c0190541601f0f30300aaa8c24b39946e43f9",
-        // ShopManager.Instance -> equipmentPackageManager (+0x190); b 0x1F78724
-        replacementHex = "48160190083542f9080140f9085d40f9000140f900c840f90f7e0214",
+        rva = 0x1edf268,
+        fileOffset = 0x1edb268,
+        verifyHex = "fe57bea9f44f01a9752d0190141701d0f30300aaa8966339946246f9",
+        replacementHex = "08170190083940f9080140f9085d40f9000140f900c840f961d30214",
     ),
 )
 
 private val ARM32_ANCHORS = listOf(
     NativeAnchor(
         label = "IAPController.BuyGemProduct -> ShopManager.BuyGemPackage",
-        rva = 0x1178510,
-        fileOffset = 0x1178510,
-        verifyHex = "70402de93c619fe50040a0e10150a0e106608fe00000d6e5000050e30400001a24019fe500009fe7c2",
-        // ldr/add ShopManager.Instance; b 0x124B354
-        replacementHex = "10c09fe50cc08fe000c09ce55cc09ce500009ce5908503ea08f27902",
+        rva = 0x1166d88,
+        fileOffset = 0x1166d88,
+        verifyHex = "70402de93c619fe50040a0e10150a0e106608fe00000d6e5000050e30400001a24019fe500009fe7d242eeeb",
+        replacementHex = "10809fe508808fe0008098e55c8098e5000098e5b00b04ea64f37a02",
     ),
     NativeAnchor(
         label = "IAPController.BuyDailyPackage -> DailyPackageManager.BuyPack",
-        rva = 0x1179374,
-        fileOffset = 0x1179374,
-        verifyHex = "70402de93c619fe50040a0e10150a0e106608fe00000d6e5000050e30400001a24019fe500009fe729",
-        // DailyPackageContainer.Instance; r0 = dailyPackage[index + 4]; b 0x123B2DC
-        replacementHex = "18c09fe50cc08fe000c09ce55cc09ce500009ce5041081e2010190e72b4103ea206f7a02",
+        rva = 0x1167c38,
+        fileOffset = 0x1167c38,
+        verifyHex = "70402de93c619fe50040a0e10150a0e106608fe00000d6e5000050e30400001a24019fe500009fe7263feeeb",
+        replacementHex = "18809fe508808fe0008098e55c8098e5000098e5041081e2010190e7d2af03eaa0b77a02",
     ),
     NativeAnchor(
         label = "IAPController.BuyProductNoAds -> ShopManager.RewardBuyNoAdsPack",
-        rva = 0x11794d8,
-        fileOffset = 0x11794d8,
-        verifyHex = "30482de958509fe50040a0e105508fe00000d5e5000050e30400001a44009fe500009fe7d1f3",
-        // ldr/add ShopManager.Instance; b 0x124C3A8
-        replacementHex = "10c09fe50cc08fe000c09ce55cc09ce500009ce5b38503ea40e27902",
+        rva = 0x1167d9c,
+        fileOffset = 0x1167d9c,
+        verifyHex = "30482de958509fe50040a0e105508fe00000d5e5000050e30400001a44009fe500009fe7ce3eeeeb",
+        replacementHex = "10809fe508808fe0008098e55c8098e5000098e5c00b04ea50e37a02",
     ),
     NativeAnchor(
         label = "IAPController.BuyFirstPurchase -> SalePackManager.RewardFirstPurchase",
-        rva = 0x1179548,
-        fileOffset = 0x1179548,
-        verifyHex = "30482de958509fe50040a0e105508fe00000d5e5000050e30400001a44009fe500009fe7b5f3",
-        // ShopManager.Instance -> salePackManager (+0xCC); b 0x1242820
-        replacementHex = "14c09fe50cc08fe000c09ce55cc09ce500009ce5cc0090e5085e03ead0e17902",
+        rva = 0x1167e0c,
+        fileOffset = 0x1167e0c,
+        verifyHex = "30482de958509fe50040a0e105508fe00000d5e5000050e30400001a44009fe500009fe7b23eeeeb",
+        replacementHex = "14809fe508808fe0008098e55c8098e5000098e5cc0090e5f0d203eae0e27a02",
     ),
     NativeAnchor(
         label = "IAPController.BuySecondPurchase -> SalePackManager.RewardSecondPurchase",
-        rva = 0x11795b8,
-        fileOffset = 0x11795b8,
-        verifyHex = "30482de958509fe50040a0e105508fe00000d5e5000050e30400001a44009fe500009fe799f3",
-        // ShopManager.Instance -> salePackManager (+0xCC); b 0x1243130
-        replacementHex = "14c09fe50cc08fe000c09ce55cc09ce500009ce5cc0090e5306003ea60e17902",
+        rva = 0x1167e7c,
+        fileOffset = 0x1167e7c,
+        verifyHex = "30482de958509fe50040a0e105508fe00000d5e5000050e30400001a44009fe500009fe7963eeeeb",
+        replacementHex = "14809fe508808fe0008098e55c8098e5000098e5cc0090e554d503ea70e27a02",
     ),
     NativeAnchor(
         label = "IAPController.BuyArtifactFlashSale -> SalePackManager.HandleArtifactFlashSalePurchase",
-        rva = 0x1179628,
-        fileOffset = 0x1179628,
-        verifyHex = "70402de90c619fe50040a0e10150a0e106608fe00000d6e5000050e30400001af4009fe500009fe77cf3",
-        // mov r0, r1 (SalePackType); b 0x1247EE0 (static)
-        replacementHex = "0100a0e12e7403ea",
+        rva = 0x1167eec,
+        fileOffset = 0x1167eec,
+        verifyHex = "70402de99c619fe50040a0e10150a0e106608fe00000d6e5000050e30400001a",
+        replacementHex = "0100a0e1aef503ea",
     ),
     NativeAnchor(
         label = "IAPController.BuyBattlePass -> BattlePass.RewardBuyBattlePassPremium",
-        rva = 0x117989c,
-        fileOffset = 0x117989c,
-        verifyHex = "30482de958509fe50040a0e105508fe00000d5e5000050e30400001a44009fe500009fe7e0f2",
-        // ldr/add BattlePass.Instance; b 0x12021BC
-        replacementHex = "10c09fe50cc08fe000c09ce55cc09ce500009ce5a05b02eaf4697a02",
+        rva = 0x11682a4,
+        fileOffset = 0x11682a4,
+        verifyHex = "30482de958509fe50040a0e105508fe00000d5e5000050e30400001a44009fe500009fe78c3deeeb",
+        replacementHex = "10809fe508808fe0008098e55c8098e5000098e50fb802eab0a97a02",
     ),
     NativeAnchor(
         label = "IAPController.BuyBlueEquipmentPackage -> EquipmentPackageManager.BuyPack",
-        rva = 0x117990c,
-        fileOffset = 0x117990c,
-        verifyHex = "30482de958509fe50040a0e105508fe00000d5e5000050e30400001a44009fe500009fe7c4",
-        // ShopManager.Instance -> equipmentPackageManager (+0xD4); b 0x123D3AC
-        replacementHex = "14c09fe50cc08fe000c09ce55cc09ce500009ce5d40090e5fa4703ea0cde7902",
+        rva = 0x1168314,
+        fileOffset = 0x1168314,
+        verifyHex = "30482de958509fe50040a0e105508fe00000d5e5000050e30400001a44009fe500009fe7703deeeb",
+        replacementHex = "14809fe508808fe0008098e55c8098e5000098e5d40090e550b603ead8dd7a02",
     ),
     NativeAnchor(
         label = "IAPController.BuyEpicEquipmentPackage -> EquipmentPackageManager.BuyPack",
-        rva = 0x117997c,
-        fileOffset = 0x117997c,
-        verifyHex = "30482de958509fe50040a0e105508fe00000d5e5000050e30400001a44009fe500009fe7a8f2",
-        // ShopManager.Instance -> equipmentPackageManager (+0xD4); b 0x123D3AC
-        replacementHex = "14c09fe50cc08fe000c09ce55cc09ce500009ce5d40090e5de4703ea9cdd7902",
+        rva = 0x1168384,
+        fileOffset = 0x1168384,
+        verifyHex = "30482de958509fe50040a0e105508fe00000d5e5000050e30400001a44009fe500009fe7543deeeb",
+        replacementHex = "14809fe508808fe0008098e55c8098e5000098e5d40090e534b603ea68dd7a02",
     ),
     NativeAnchor(
         label = "IAPController.BuyExtraEquipmentPackage -> EquipmentPackageManager.BuyPack",
-        rva = 0x11799ec,
-        fileOffset = 0x11799ec,
-        verifyHex = "30482de958509fe50040a0e105508fe00000d5e5000050e30400001a44009fe500009fe78cf2",
-        // ShopManager.Instance -> equipmentPackageManager (+0xD4); b 0x123D3AC
-        replacementHex = "14c09fe50cc08fe000c09ce55cc09ce500009ce5d40090e5c24703ea2cdd7902",
+        rva = 0x11683f4,
+        fileOffset = 0x11683f4,
+        verifyHex = "30482de958509fe50040a0e105508fe00000d5e5000050e30400001a44009fe500009fe7383deeeb",
+        replacementHex = "14809fe508808fe0008098e55c8098e5000098e5d40090e518b603eaf8dc7a02",
     ),
 )
 

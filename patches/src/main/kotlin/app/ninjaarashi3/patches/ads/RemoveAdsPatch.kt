@@ -7,7 +7,7 @@ import app.ninjaarashi3.patches.shared.NativeAnchor
 import app.ninjaarashi3.patches.shared.applyNativeEdits
 
 /**
- * Ninja Arashi 3 1.6 · **Remove Ads** — the game behaves as if the no-ads entitlement
+ * Ninja Arashi 3 1.9 · **Remove Ads** — the game behaves as if the no-ads entitlement
  * is owned, so no interstitial, banner or rewarded prompt is ever shown.
  *
  * Unity 6 / IL2CPP: the ad surface is `AdsController` (LevelPlay) compiled into
@@ -17,8 +17,8 @@ import app.ninjaarashi3.patches.shared.applyNativeEdits
  * EDIT — `AdsController.IsNoAdsActive() -> true`
  * ============================================================================
  * ```
- * arm64 0x1E294F4 (file 0x1E254F4)  -> mov w0, #1 ; ret
- * v7a   0x107C3B4                    -> mov r0, #1 ; bx lr
+ * arm64 0x1E32C5C (file 0x1E2EC5C)  -> mov w0, #1 ; ret
+ * v7a   0x1080C14                    -> mov r0, #1 ; bx lr
  * ```
  * The method normally returns `DateTime.Now < GetNoAdsEndTime()`. Forcing it true is
  * the single choke point the game itself uses for the paid no-ads pack:
@@ -44,10 +44,9 @@ private const val PATCH_NAME = "Ninja Arashi 3 remove ads"
 private val ARM64_ANCHORS = listOf(
     NativeAnchor(
         label = "AdsController.IsNoAdsActive -> true",
-        rva = 0x1e31e0c,
-        fileOffset = 0x1e2de0c,
-        verifyHex = "fe0f1ef8f44f01a9543201f013",
-        // mov w0, #1 ; ret
+        rva = 0x1e2e970,
+        fileOffset = 0x1e2a970,
+        verifyHex = "fe0f1ef8f44f01a9f43201b0931c01b0",
         replacementHex = "20008052c0035fd6",
     ),
 )
@@ -55,10 +54,9 @@ private val ARM64_ANCHORS = listOf(
 private val ARM32_ANCHORS = listOf(
     NativeAnchor(
         label = "AdsController.IsNoAdsActive -> true",
-        rva = 0x1080744,
-        fileOffset = 0x1080744,
-        verifyHex = "f0412de910d04de2ac409fe504",
-        // mov r0, #1 ; bx lr
+        rva = 0x1077934,
+        fileOffset = 0x1077934,
+        verifyHex = "f0412de910d04de2ac409fe504408fe0",
         replacementHex = "0100a0e31eff2fe1",
     ),
 )

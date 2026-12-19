@@ -1,11 +1,10 @@
 package app.crazygames.patches.tamper
 
 import app.morphe.patcher.Fingerprint
-import app.morphe.patcher.methodCall
 import app.morphe.patcher.string
 import com.android.tools.smali.dexlib2.AccessFlags
 
-// ── Installer-name tamper check (CrazyGames 1.7.14) ──────────────────────────
+// ── Installer-name tamper check (CrazyGames 1.8.1) ───────────────────────────
 // CrazyGamesApplication.onCreate() silently kills the process when it was
 // installed by a known patching tool. Verified by installing the Morphe Manager
 // build on Android 17:
@@ -15,60 +14,56 @@ import com.android.tools.smali.dexlib2.AccessFlags
 //
 // No Java exception and no ANR — the app SIGKILLs itself.
 //
-// smali: classes/com/crazygames/crazygamesapp/CrazyGamesApplication.smali
+// smali: smali/com/crazygames/crazygamesapp/CrazyGamesApplication.smali
 //   .method public final onCreate()V
-//     ... InstallSourceInfo (API 30+) / PackageManager.getInstallerPackageName()
-//     if-nez v1, :cond_3c            ← null installer (adb install) → skip check
-//     const-string v2, "SHA-256"
-//     const-string v3, "ddf3401cac0d92a767306e43ec35eaeb"
-//     invoke-virtual {v3, v1}, String;->concat(String;)String
-//     ... MessageDigest.digest(utf8) → Lhj;->I(...) hex encode ...
-//     sget-object v1, Lrr;->a:Ljava/util/Set;
+//     sget-object v0, Lj30;->a                          ← blacklist Set
+//     invoke-static {p0}, Lv96;->o(Landroid/content/Context;)Ljava/lang/String;
+//                                                       ← installer package,
+//                                                         InstallSourceInfo /
+//                                                         getInstallerPackageName
+//     if-nez v0, :cond_1                                ← null installer (adb) → skip
+//     const-string v1, "SHA-256"
+//     invoke-static {v1}, MessageDigest;->getInstance
+//     const-string v3, "ddf3401cac0d92a767306e43ec35eaeb"   ← salt
+//     invoke-virtual {v3, v0}, String;->concat(String;)String
+//     ... MessageDigest.digest(utf8) → Lmu;->Y hex encode ...
+//     sget-object v1, Lj30;->a
 //     invoke-interface {v1, v0}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
 //     move-result v0
-//   :goto_6a
-//     if-eqz v0, :cond_99            ← contained → DO NOT skip
+//   :goto_1
+//     if-eqz v0, :cond_3            ← contained → kill path, NOT normal startup
 //     ... ActivityManager.getAppTasks() → finishAndRemoveTask() ...
-//     invoke-static {}, Process;->myPid()I
-//     invoke-static {p0}, Process;->killProcess(I)V
-//   :cond_99
-//     ... normal startup continues ...
+//     const-string p0, "37775f187919783f7b4007"   ← obfuscated "killProcess"
+//     invoke-static {p0}, Lfa7;->h → Class.getMethod → Method.invoke
+//     :cond_3
+//     ... normal startup (Adjust, Capacitor, Suprsend) continues ...
 //
-// Lrr.<clinit> has a one-element set:
+// L j30.<clinit> has the same one-element blacklist as 1.7.14:
 //   "b5a5c4ad73b440e70092cb6b9aa91e183423ccf4a6a15d3585aa8d36feef4632"
 // which is exactly
 //   sha256("ddf3401cac0d92a767306e43ec35eaeb" + "app.morphe.manager")
-// (reproduced independently with sha256sum). Only Morphe Manager installs are
-// blacklisted today; adb/morphe-cli installs have a null installer and skip the
-// check, which is why the same APK "works from CLI, crashes from Manager".
+// Only Morphe Manager installs are blacklisted today; adb/morphe-cli installs
+// have a null installer and skip the check, which is why the same APK
+// "works from CLI, crashes from Manager".
 //
-// FILTER ORDER IS INSTRUCTION ORDER (the patcher matches filters sequentially),
-// so the four anchors below must stay in this exact order:
-//   getInstallerPackageName  →  "SHA-256"  →  salt  →  Process.killProcess
-// The obfuscated helpers (se4/lhj/k21/nb) can change between builds; these four
-// anchors cannot, because they are framework API calls plus the app's own salt.
-// The salt is NOT a filter requirement on its own — it is included to pin the
-// exact method if the vendor ever adds a second SHA-256 site — but the
-// fingerprint also matches if only the framework anchors are present, so
-// rotating the salt does not silently break the patch.
+// MATCH STRATEGY — 1.8.1 changed the shape of the check:
+//   * the installer lookup moved into the obfuscated helper Lv96;->o, so the
+//     old `PackageManager.getInstallerPackageName` methodCall anchor is gone;
+//   * Process.killProcess is now called reflectively (decode "37775f1879..." →
+//     "killProcess"), so the old `Process.killProcess` methodCall anchor is gone;
+//   * the blacklist Set moved from Lrr; to Lj30; (both one-element, hash above).
+// The two literals below are the stable anchors: the app-authored salt (unique
+// across all DEXes, used only in this method) and the SHA-256 algorithm name
+// that precedes it. definingClass/name/returnType/accessFlags pin the method.
+// Filter list is in EXACT instruction order — "SHA-256" (line 31) comes before
+// the salt (line 37).
 internal object InstallerTamperFingerprint : Fingerprint(
     definingClass = "Lcom/crazygames/crazygamesapp/CrazyGamesApplication;",
     name = "onCreate",
     returnType = "V",
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
     filters = listOf(
-        methodCall(
-            definingClass = "Landroid/content/pm/PackageManager;",
-            name = "getInstallerPackageName",
-            returnType = "Ljava/lang/String;",
-        ),
         string("SHA-256"),
         string("ddf3401cac0d92a767306e43ec35eaeb"),
-        methodCall(
-            definingClass = "Landroid/os/Process;",
-            name = "killProcess",
-            returnType = "V",
-            parameters = listOf("I"),
-        ),
     ),
 )

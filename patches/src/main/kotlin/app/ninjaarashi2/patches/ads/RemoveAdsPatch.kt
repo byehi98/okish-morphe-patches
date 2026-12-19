@@ -7,48 +7,47 @@ import app.ninjaarashi2.patches.shared.NativeAnchor
 import app.ninjaarashi2.patches.shared.applyNativeEdits
 
 /**
- * Ninja Arashi 2 1.9.6 · **Remove Ads** — no banner, interstitial, app-open or rewarded
+ * Ninja Arashi 2 2.0 · **Remove Ads** — no banner, interstitial, app-open or rewarded
  * prompt ever plays, enforced in native code rather than in a preference.
  *
- * Unity 6000.2.6f2 / IL2CPP: the ad surface is entirely `Assembly-CSharp` compiled into
- * `libil2cpp.so`; DEX only carries the Unity player and the ad SDKs, so the flags are
- * patched where they are *read*.
+ * Unity 6 / IL2CPP (`global-metadata.dat` v39): the ad surface is entirely `Assembly-CSharp`
+ * compiled into `libil2cpp.so`; DEX only carries the Unity player and the ad SDKs, so the
+ * flags are patched where they are *read*. Every address below was re-derived from the 2.0
+ * dumps — 1.9.6's offsets are all stale after the engine/metadata bump.
  *
  * ============================================================================
  * EDIT 1 — `MobileAdsManager.CanShowAds -> false`
  * ============================================================================
  * ```
- * arm64 0x1618BE8  (file 0x1614BE8)   ->  mov w0, #0 ; ret
- * v7a   0xC4747C   (file 0xC4747C)    ->  mov r0, #0 ; bx lr
+ * arm64 0x17AEFCC  (file 0x17AAFCC)   ->  mov w0, #0 ; ret
+ * v7a   0xD16638   (file 0xD16638)    ->  mov r0, #0 ; bx lr
  * ```
  * This is the gate every banner / interstitial / app-open call site consults before it
  * talks to ironSource/LevelPlay, so returning `false` is a single choke point for the
  * whole "should an ad be shown" decision.
  *
  * ============================================================================
- * EDIT 2 — `AdCreator.ShowAD` forced onto its own ad-free branch
+ * EDIT 2 — `AdCreator.ShowAD` returns before it ever reaches the SDK
  * ============================================================================
- * `ShowAD` already contains the game's no-ads test and an early exit:
+ * 2.0 restructured `ShowAD(bool mustShow)`; it no longer starts with a `cmp`/`b.eq` pair.
+ * Its body is now:
  * ```
- * arm64 0x152309C   cmp w0, #1
- *       0x15230A0   b.eq <epilogue>     ; "no ads" path: return before the SDK call
- *       0x15230A4   mov x0, xzr
- *       0x15230A8   bl  <SDK ShowAd>
- * v7a   0xAF5C58    cmp r0, #1
- *       0xAF5C5C    beq <epilogue>
- *       0xAF5C60    mov r0, #0
- *       0xAF5C64    bl  <SDK ShowAd>
+ * arm64 0x16B8DFC  bl AdCreator.IsNoAds
+ *       0x16B8E00  tbnz w0, #0, <epilogue>      ; "no ads" path: return
+ *       0x16B8E04  bl Gley.API.IsInterstitialAvailable
+ *       ...
+ * v7a   0xBC4898   bl AdCreator.IsNoAds
+ *       0xBC489C   cmp r0, #0
+ *       0xBC48A0   bne <epilogue>
+ *       0xBC48A4   bl Gley.API.IsInterstitialAvailable
  * ```
- * The `cmp` is `nop`ed and the conditional branch is replaced with an **unconditional**
- * branch to that very same epilogue target — the `b.eq`/`beq` displacement is reused, so
- * the destination is bit-for-bit the path the game takes when its no-ads preference is
- * already set:
+ * The conditional branch is replaced with an **unconditional** branch to that very same
+ * epilogue target, so `ShowAD` behaves exactly like a build with the game's own "no ads"
+ * preference already set — the interstitial/rewarded entry points can never reach the SDK:
  * ```
- * arm64 0x152309C -> nop ; b 0x15230EC
- * v7a   0xAF5C58  -> nop ; b 0xAF5C78
+ * arm64 0x16B8E00 -> b 0x16B8E4C      (then nop)
+ * v7a   0xBC48A0  -> b 0xBC48BC
  * ```
- * This covers the rewarded/rewarded-30s entry points too, so an ad can never slip past
- * edit 1 through a second gate.
  *
  * ============================================================================
  * NO PREFERENCE SEEDING NEEDED
@@ -70,19 +69,19 @@ private const val PATCH_NAME = "Ninja Arashi 2 remove ads"
 private val ARM64_ANCHORS = listOf(
     NativeAnchor(
         label = "MobileAdsManager.CanShowAds -> false",
-        rva = 0x1618BE8,
-        fileOffset = 0x1614BE8,
-        verifyHex = "FE0F1EF8F44F01A9D4DE00B053CF00B0",
+        rva = 0x17AEFCC,
+        fileOffset = 0x17AAFCC,
+        verifyHex = "FE0F1EF8F44F01A994EE0090B3DD00F0",
         // mov w0, #0 ; ret
         replacementHex = "00008052C0035FD6",
     ),
     NativeAnchor(
-        label = "AdCreator.ShowAD -> always take the ad-free branch",
-        rva = 0x152309C,
-        fileOffset = 0x151F09C,
-        verifyHex = "1F04007160020054E0031FAADDBE0394",
-        // nop (was: cmp w0, #1) ; b 0x15230EC (same target as the original b.eq)
-        replacementHex = "1F2003D513000014",
+        label = "AdCreator.ShowAD -> return before the SDK call",
+        rva = 0x16B8E00,
+        fileOffset = 0x16B4E00,
+        verifyHex = "60020037E0031FAA",
+        // b 0x16B8E4C (this function's own epilogue) ; nop (was: tbnz w0, #0, <epilogue>)
+        replacementHex = "130000141F2003D5",
     ),
 )
 
@@ -90,20 +89,20 @@ private val ARM64_ANCHORS = listOf(
 private val ARM32_ANCHORS = listOf(
     NativeAnchor(
         label = "MobileAdsManager.CanShowAds -> false",
-        rva = 0xC4747C,
-        fileOffset = 0xC4747C,
+        rva = 0xD16638,
+        fileOffset = 0xD16638,
         verifyHex = "10402DE95C409FE504408FE00000D4E5000050E30400001A4C009FE500009FE7" +
-            "767AF4EB",
+            "D16DF4EB",
         // mov r0, #0 ; bx lr
         replacementHex = "0000A0E31EFF2FE1",
     ),
     NativeAnchor(
-        label = "AdCreator.ShowAD -> always take the ad-free branch",
-        rva = 0xAF5C58,
-        fileOffset = 0xAF5C58,
-        verifyHex = "010050E30500000A0000A0E3D82A05EB",
-        // nop (was: cmp r0, #1) ; b 0xAF5C78 (same target as the original beq)
-        replacementHex = "0000A0E1050000EA",
+        label = "AdCreator.ShowAD -> return before the SDK call",
+        rva = 0xBC48A0,
+        fileOffset = 0xBC48A0,
+        verifyHex = "0500001A0000A0E3692A05EB",
+        // b 0xBC48BC (this function's own epilogue) — was: bne <epilogue>
+        replacementHex = "050000EA",
     ),
 )
 
@@ -127,8 +126,8 @@ val ninjaArashi2RemoveAdsPatch = rawResourcePatch(
         )
         println(
             "$PATCH_NAME: MobileAdsManager.CanShowAds now returns false and AdCreator.ShowAD" +
-                " always takes its ad-free branch on every shipped ABI (static in-place edit," +
-                " no launch code).",
+                " always returns before the SDK call on every shipped ABI (static in-place" +
+                " edit, no launch code).",
         )
     }
 }

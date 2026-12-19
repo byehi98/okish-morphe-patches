@@ -5,7 +5,7 @@ import app.morphe.patcher.patch.rawResourcePatch
 import app.morphe.patches.all.misc.hex.hexPatch
 
 /**
- * Dan the Man — native IAP grant (libmortargame.so, arm64-v8a + armeabi-v7a, 1.14.14).
+ * Dan the Man — native IAP grant (libmortargame.so, arm64-v8a + armeabi-v7a, 1.14.15).
  *
  * WHY: the store's real GRANT gate is `GameStoreService::Update` polling the
  * active purchase object with `ChankaNet::GetLastPurchaseResult` (wrapping
@@ -29,17 +29,20 @@ import app.morphe.patches.all.misc.hex.hexPatch
  * correct on 64-bit and 32-bit devices:
  *
  *   ABI          DoPurchase (symbol)  result var   patched instruction
- *   arm64-v8a    0x6947b4             0x1124208    `mov w8, #1` -> `mov w8, #0`
- *   armeabi-v7a  0x5489d4 (Thumb)     0xC7D106     `movs r0, #1` -> `movs r0, #0`
+ *   arm64-v8a    0x692394             0x112c208    `mov w8, #1` -> `mov w8, #0`
+ *   armeabi-v7a  0x547824 (Thumb)     0xC7D106     `movs r0, #1` -> `movs r0, #0`
  *
- * 1.14.14 note: both functions kept the same instruction/register layout; the
- * symbol table moved by ~0x11E0 (arm64) / ~0x180 (armv7), so every
- * PC-relative immediate in the anchor run changed (adrp/add of the SKU rodata
- * pointer + both BL/BLX offsets). The arm64 anchor also starts at a different
- * adrp x1 encoding (`41 49 00 90` / `21 FC 19 91`); the armv7 anchor differs
- * only in the trailing BLX immediate (`45 F7 52 E8`). All values below were
- * re-read from the live 1.14.14 binaries and re-verified UNIQUE (count = 1
- * each, already-patched variant count = 0).
+ * 1.14.15 note: both functions kept the same instruction/register layout as
+ * 1.14.14; the symbol table moved again (arm64 DoPurchase 0x6947b4 -> 0x692394,
+ * armv7 0x5489d4 -> 0x547824), so every PC-relative immediate in the anchor run
+ * changed (adrp/add of the result-var + SKU rodata pointers and both BL/BLX
+ * offsets). The arm64 prologue was reordered slightly by the compiler (the
+ * `adrp x21` / `add x20,x20,#0x8b0` pair now precedes `adrp x1`), so the 48-byte
+ * anchor was re-cut from the live 1.14.15 binary starting at 0x6923a8. The armv7
+ * anchor differs from 1.14.14 only in the trailing BLX immediate
+ * (`45 F7 52 E8` -> `45 F7 3A E9`). All values below were re-read from the live
+ * 1.14.15 binaries and re-verified UNIQUE (count = 1 each, already-patched
+ * variant count = 0).
  *
  * Addresses above were resolved from the exported symbol table
  * (`_ZN11IAP_Support10DoPurchaseEPKc`) — the library is not stripped — and the
@@ -47,7 +50,7 @@ import app.morphe.patches.all.misc.hex.hexPatch
  * (`str w8, [x21]` / `str r0, [r6]`), so no register is clobbered in between.
  *
  * Patterns are the 48-byte (arm64) / 32-byte (thumb) instruction run around that
- * store, verified UNIQUE in each 1.14.12 library (occurrences = 1 each). Only the
+ * store, verified UNIQUE in each 1.14.15 library (occurrences = 1 each). Only the
  * single immediate byte differs in the replacement. Everything else in the run —
  * including PC-relative ADRP/ADD and BL/BLX targets — is carried over verbatim
  * from the live binaries, so the anchor doubles as a byte-for-byte diff check.
@@ -76,20 +79,20 @@ val dtmNativeIapPatch = rawResourcePatch(
 
     // First (positional) flag = "skip files that are not present in the APK".
     dependsOn(hexPatch(true, block = {
-        // ── arm64-v8a: IAP_Support::DoPurchase @ 0x6947b4 ────────────────────
-        // mov w8, #1  @ 0x6947dc  ->  mov w8, #0   (payload byte 12)
-        "41 49 00 90 F3 03 00 AA B5 22 08 91 28 00 80 52" +
-            "21 FC 19 91 E0 03 14 AA E2 03 1F AA A8 02 00 B9" +
-            "94 5C FD 97 E0 03 13 AA BF 06 00 B9 45 58 FD 97" asPatternTo
-        "41 49 00 90 F3 03 00 AA B5 22 08 91 08 00 80 52" +
-            "21 FC 19 91 E0 03 14 AA E2 03 1F AA A8 02 00 B9" +
-            "94 5C FD 97 E0 03 13 AA BF 06 00 B9 45 58 FD 97" inFile LIB_ARM64
+        // ── arm64-v8a: IAP_Support::DoPurchase @ 0x692394 ────────────────────
+        // mov w8, #1  @ 0x6923bc  ->  mov w8, #0   (payload byte 20)
+        "D5 54 00 D0 94 C2 22 91 81 49 00 D0 F3 03 00 AA" +
+            "B5 22 08 91 28 00 80 52 21 7C 2E 91 E0 03 14 AA" +
+            "E2 03 1F AA A8 02 00 B9 E4 60 FD 97 E0 03 13 AA" asPatternTo
+        "D5 54 00 D0 94 C2 22 91 81 49 00 D0 F3 03 00 AA" +
+            "B5 22 08 91 08 00 80 52 21 7C 2E 91 E0 03 14 AA" +
+            "E2 03 1F AA A8 02 00 B9 E4 60 FD 97 E0 03 13 AA" inFile LIB_ARM64
 
-        // ── armeabi-v7a: IAP_Support::DoPurchase @ 0x5489d4 (Thumb-2) ────────
-        // movs r0, #1  @ 0x5489e2  ->  movs r0, #0   (payload byte 6: 01 -> 00)
+        // ── armeabi-v7a: IAP_Support::DoPurchase @ 0x547824 (Thumb-2) ────────
+        // movs r0, #1  @ 0x547832  ->  movs r0, #0   (payload byte 6: 01 -> 00)
         "10 4E 04 46 10 49 01 20 10 4D 7E 44 79 44 00 22" +
-            "7D 44 30 60 05 F1 1C 00 4F F0 00 08 45 F7 52 E8" asPatternTo
+            "7D 44 30 60 05 F1 1C 00 4F F0 00 08 45 F7 3A E9" asPatternTo
         "10 4E 04 46 10 49 00 20 10 4D 7E 44 79 44 00 22" +
-            "7D 44 30 60 05 F1 1C 00 4F F0 00 08 45 F7 52 E8" inFile LIB_ARMV7
+            "7D 44 30 60 05 F1 1C 00 4F F0 00 08 45 F7 3A E9" inFile LIB_ARMV7
     }))
 }

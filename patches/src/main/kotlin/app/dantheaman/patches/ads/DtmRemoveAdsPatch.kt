@@ -61,8 +61,11 @@ val dtmRemoveAdsPatch = bytecodePatch(
 
     execute {
         // --- Interstitial: return-void stub (proven on device) ---
+        // 1.14.16: inner-class numbering shifted again — interstitial show
+        // runnable is now $9 (was $3 in 1.14.15); $3 became the
+        // RetryRewardedLoadLater runnable.
         val interstitialRun = object : Fingerprint(
-            definingClass = "Lcom/halfbrick/mortar/Provider_IronsourceMediationBackend\$3;",
+            definingClass = "Lcom/halfbrick/mortar/Provider_IronsourceMediationBackend\$9;",
             name = "run",
             returnType = "V",
             accessFlags = listOf(AccessFlags.PUBLIC),
@@ -86,8 +89,9 @@ val dtmRemoveAdsPatch = bytecodePatch(
         println("DTM remove ads: stubbed interstitial show runnable (\$3.run)")
 
         // --- Rewarded: replay the native reward handshake ---
+        // 1.14.16: rewarded show runnable is now $11 (was $5).
         val rewardedRun = object : Fingerprint(
-            definingClass = "Lcom/halfbrick/mortar/Provider_IronsourceMediationBackend\$5;",
+            definingClass = "Lcom/halfbrick/mortar/Provider_IronsourceMediationBackend\$11;",
             name = "run",
             returnType = "V",
             accessFlags = listOf(AccessFlags.PUBLIC),
@@ -176,8 +180,10 @@ val dtmRemoveAdsPatch = bytecodePatch(
             addInstructions(
                 0,
                 """
-                new-instance v0, Lcom/halfbrick/mortar/Provider_IronsourceMediationBackend${'$'}5;
-                invoke-direct {v0, p1}, Lcom/halfbrick/mortar/Provider_IronsourceMediationBackend${'$'}5;-><init>(Ljava/lang/String;)V
+                const/4 v0, 0x1
+                sput-boolean v0, Lcom/halfbrick/mortar/Provider_IronsourceMediationBackend;->s_stageNoWait:Z
+                new-instance v0, Lcom/halfbrick/mortar/Provider_IronsourceMediationBackend${'$'}11;
+                invoke-direct {v0, p1}, Lcom/halfbrick/mortar/Provider_IronsourceMediationBackend${'$'}11;-><init>(Ljava/lang/String;)V
                 sget-object v1, Lcom/halfbrick/mortar/MortarGameActivity;->sActivity:Lcom/halfbrick/mortar/MortarGameActivity;
                 invoke-virtual {v1, v0}, Lcom/halfbrick/mortar/MortarGameActivity;->runOnUiThread(Ljava/lang/Runnable;)V
                 return-void

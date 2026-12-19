@@ -7,7 +7,7 @@ import app.ninjaarashi3.patches.shared.NativeAnchor
 import app.ninjaarashi3.patches.shared.applyNativeEdits
 
 /**
- * Ninja Arashi 3 1.6 · **Free Ad Rewards** — every "watch an ad" button pays out
+ * Ninja Arashi 3 1.9 · **Free Ad Rewards** — every "watch an ad" button pays out
  * immediately, without an ad and without a network connection.
  *
  * Unity 6 / IL2CPP: the rewarded flow is `AdsController` compiled into `libil2cpp.so`.
@@ -21,21 +21,14 @@ import app.ninjaarashi3.patches.shared.applyNativeEdits
  * intact, so the ad-suppression patch and this one are independent:
  *
  * ```
- * arm64 0x1E29334 (file 0x1E25334)
- *   mov x0, x19            (this)            <- unchanged
- *   bl  IsNoAdsActive      (replaced)        -> mov w0, #1
- *   tbz w0, #0, <ad path>  (unchanged; now never taken)
- *   ...                    -> RewardNoAdsActive(placement)
- *
- * v7a   0x107C150
- *   mov r0, r4             (this)            <- unchanged
- *   bl  IsNoAdsActive      (replaced)        -> mov r0, #1
- *   cmp r0, #0             (unchanged; now never equal)
- *   beq <ad path>          (unchanged; now never taken)
+ * arm64 0x1E3296C (file 0x1E2E96C)  ->  b 0x1E32CF4  (RewardNoAdsActive)
+ * v7a   0x1080880                    ->  b 0x1080CE4  (RewardNoAdsActive)
  * ```
  *
- * The win is a single 4-byte edit per ABI and the flow after the branch is byte-for-byte
- * the path the game already takes for no-ads owners, so no new code runs.
+ * The whole entry is replaced by that one branch: `placement` is still in `w1/r1`
+ * (`RewardNoAdsActive` takes the same enum as its own parameter), the ad path is never
+ * entered, and the flow after the branch is byte-for-byte the path the game already
+ * takes for no-ads owners, so no new code runs.
  *
  * ============================================================================
  * CAVEAT
@@ -54,24 +47,20 @@ private const val PATCH_NAME = "Ninja Arashi 3 free ad rewards"
 
 private val ARM64_ANCHORS = listOf(
     NativeAnchor(
-        label = "AdsController.ShowRewardedAdWithPlacement -> always take the instant-reward path",
-        rva = 0x1e31b1c,
-        fileOffset = 0x1e2db1c,
-        verifyHex = "fe0f1df8f65701a9f44f02a9553201f0",
-        // mov x0, x19 (keep) ; mov w0, #1 (was: bl IsNoAdsActive) — the following
-        // tbz then falls through to the RewardNoAdsActive tail call.
+        label = "AdsController.ShowRewardedAdWithPlacement -> RewardNoAdsActive",
+        rva = 0x1e2e680,
+        fileOffset = 0x1e2a680,
+        verifyHex = "fe0f1df8f65701a9f44f02a9f53201b0",
         replacementHex = "e2000014",
     ),
 )
 
 private val ARM32_ANCHORS = listOf(
     NativeAnchor(
-        label = "AdsController.ShowRewardedAdWithPlacement -> always take the instant-reward path",
-        rva = 0x10803b0,
-        fileOffset = 0x10803b0,
-        verifyHex = "f0482de910639fe50040",
-        // mov r0, r4 (keep) ; mov r0, #1 (was: bl IsNoAdsActive) — cmp/beq then
-        // fall through to the RewardNoAdsActive tail call.
+        label = "AdsController.ShowRewardedAdWithPlacement -> RewardNoAdsActive",
+        rva = 0x10775a0,
+        fileOffset = 0x10775a0,
+        verifyHex = "f0482de910639fe50040a0e1",
         replacementHex = "170100ea",
     ),
 )

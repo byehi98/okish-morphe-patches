@@ -13,10 +13,10 @@ object Constants {
         packageName = PACKAGE_NAME,
         // The ONLY patchable input is the split bundle (`.xapk`), which morphe-cli
         // merges itself before patching:
-        //   0.0.3580 — base `com.grandgames.magicsort.apk` +
+        //   0.0.3702 — base `com.grandgames.magicsort.apk` +
         //              `config.arm64_v8a.apk` + `config.armeabi_v7a.apk` (the full
         //              split bundle — base APK contains no `lib/` entries, both arch
-        //              splits do). Some mirrors publish an arm64-only 3580 variant
+        //              splits do). Some mirrors publish an arm64-only variant
         //              (APKPure's and Uptodown's default XAPKs omit
         //              `config.armeabi_v7a.apk`); the patch skips the missing ABI
         //              with a log line.
@@ -28,8 +28,8 @@ object Constants {
         appIconColor = 0x6C4AB6,
         targets = listOf(
             // Every RVA below is version-specific: IL2CPP compiles to fixed
-            // addresses, so the native anchors are only valid for 0.0.3630.
-            AppTarget(version = "0.0.3630"),
+            // addresses, so the native anchors are only valid for 0.0.3702.
+            AppTarget(version = "0.0.3702"),
         ),
     )
 }

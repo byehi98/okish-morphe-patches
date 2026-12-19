@@ -8,10 +8,10 @@ object Constants {
     val COMPATIBILITY_ONLY_ONE = Compatibility(
         name = "Only One",
         packageName = "com.rebelbinary.onlyone",
-        apkFileType = ApkFileType.XAPK,
+        apkFileType = ApkFileType.APKS,
         appIconColor = 0xE2E2E2, // ic_launcher_background (#e2e2e2)
         targets = listOf(
-            AppTarget(version = "1.3053")
+            AppTarget(version = "1.3054")
         )
     )
 }

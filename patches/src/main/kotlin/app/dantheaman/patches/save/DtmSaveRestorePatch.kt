@@ -38,8 +38,13 @@ val dtmSaveRestorePatch = bytecodePatch(
     execute {
         // ────────────────────────────────────────────────────────────────────
         // 1. Locate MortarApplication.onCreate. The defining class + name are
-        //    already exact; the AppsFlyer init call (waitForCustomerUserId) is
-        //    unique to this method and keeps the match self-verifying.
+        //    already exact; the call to GetProcessName() is unique to this
+        //    method and keeps the match self-verifying.
+        //
+        //    1.14.15: the AppsFlyer init call (waitForCustomerUserId) that used
+        //    to anchor this fingerprint is GONE — onCreate now only installs
+        //    the static Handler/context and gates SDK init on the process
+        //    name. GetProcessName() replaces it as the self-check filter.
         // ────────────────────────────────────────────────────────────────────
         val onCreateFingerprint = object : Fingerprint(
             definingClass = "Lcom/halfbrick/mortar/MortarApplication;",
@@ -48,8 +53,8 @@ val dtmSaveRestorePatch = bytecodePatch(
             parameters = listOf(),
             filters = listOf(
                 methodCall(
-                    definingClass = "Lcom/appsflyer/AppsFlyerLib;",
-                    name = "waitForCustomerUserId"
+                    definingClass = "Lcom/halfbrick/mortar/MortarApplication;",
+                    name = "GetProcessName"
                 )
             )
         ) {}

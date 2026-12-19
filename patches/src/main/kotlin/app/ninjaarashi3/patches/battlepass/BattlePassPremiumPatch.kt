@@ -7,22 +7,22 @@ import app.ninjaarashi3.patches.shared.NativeAnchor
 import app.ninjaarashi3.patches.shared.applyNativeEdits
 
 /**
- * Ninja Arashi 3 1.6 · **Battle Pass Premium Unlock** — the paid premium track unlocks
+ * Ninja Arashi 3 1.9 · **Battle Pass Premium Unlock** — the paid premium track unlocks
  * for free, without contacting Play Billing.
  *
  * Unity 6 / IL2CPP: `BattlePass.BuyPremium()` normally starts the IAP purchase
  * (`IAPController.BuyBattlePass`), and the grant arrives in
- * `BattlePass.RewardBuyBattlePassPremium()`, which sets `isUnlockPremium` (field 0x60)
+ * `BattlePass.RewardBuyBattlePassPremium()`, which sets `isUnlockPremium` (0x68 on arm64, 0x3C on v7a)
  * and hands out the track rewards. The patch rewrites the button entry to tail-call the
  * grant directly on the same object:
  *
  * ```
- * arm64 0x1F4DDC4 (file 0x1F49DC4)  ->  b 0x1F4DE58   (RewardBuyBattlePassPremium)
- * v7a   0x12020FC                    ->  b 0x12021BC   (RewardBuyBattlePassPremium)
+ * arm64 0x1F5F870 (file 0x1F5B870)  ->  b 0x1F5F920   (RewardBuyBattlePassPremium)
+ * v7a   0x1210C78                    ->  b 0x1210D4C   (RewardBuyBattlePassPremium)
  * ```
  *
- * The super-premium track (`BuySuperPremium`, field 0x61) is intentionally **not**
- * touched in 1.6: its grant is inlined differently and has no separate reward method,
+ * The super-premium track (`BuySuperPremium`, 0x69 / 0x3D) is intentionally **not**
+ * touched in 1.8: its grant is inlined differently and has no separate reward method,
  * so it is left to the regular purchase flow.
  *
  * ============================================================================
@@ -37,22 +37,20 @@ private const val PATCH_NAME = "Ninja Arashi 3 battle pass premium"
 private val ARM64_ANCHORS = listOf(
     NativeAnchor(
         label = "BattlePass.BuyPremium -> RewardBuyBattlePassPremium",
-        rva = 0x1f5e938,
-        fileOffset = 0x1f5a938,
-        verifyHex = "fe0f1ef8f44f01a9f42801f0b3",
-        // b 0x1F4DE58
-        replacementHex = "25000014",
+        rva = 0x1f65b04,
+        fileOffset = 0x1f61b04,
+        verifyHex = "fe0f1ef8f44f01a9342901d0f30300aa88e67539",
+        replacementHex = "2c000014",
     ),
 )
 
 private val ARM32_ANCHORS = listOf(
     NativeAnchor(
         label = "BattlePass.BuyPremium -> RewardBuyBattlePassPremium",
-        rva = 0x1210678,
-        fileOffset = 0x1210678,
-        verifyHex = "30482de9a0409fe504408fe00000d4e5000050e30400001a90009fe500009fe76a",
-        // b 0x12021BC
-        replacementHex = "2e0000ea",
+        rva = 0x1216228,
+        fileOffset = 0x1216228,
+        verifyHex = "30482de9b4509fe50040a0e105508fe00000d5e5000050e30400001aa0009fe500009fe7ab85ebeb",
+        replacementHex = "330000ea",
     ),
 )
 

@@ -7,7 +7,7 @@ import app.morphe.patcher.patch.SupportedAbi
 
 object Constants {
     /**
-     * Ninja Arashi 3 1.7 (versionCode 10) — Unity 6 / IL2CPP (global-metadata v39).
+     * Ninja Arashi 3 1.9 (versionCode 12) — Unity 6 / IL2CPP (global-metadata v39).
      *
      * Distributed as an **APKS** bundle:
      *  - `base.apk`                  — DEX + `assets/bin/Data/Managed/Metadata/global-metadata.dat`
@@ -34,10 +34,10 @@ object Constants {
         apkFileType = ApkFileType.APKS,
         targets = listOf(
             AppTarget(
-                version = "1.7",
+                version = "1.9",
                 versionCodes = mapOf(
-                    SupportedAbi.ARM64_V8A to 10,
-                    SupportedAbi.ARMEABI_V7A to 10,
+                    SupportedAbi.ARM64_V8A to 12,
+                    SupportedAbi.ARMEABI_V7A to 12,
                 ),
             )
         )

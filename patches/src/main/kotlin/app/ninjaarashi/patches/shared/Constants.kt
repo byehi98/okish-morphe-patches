@@ -7,7 +7,7 @@ import app.morphe.patcher.patch.SupportedAbi
 
 object Constants {
     /**
-     * Ninja Arashi 1.9.3 (versionCode 18) — Unity 6.2 / IL2CPP.
+     * Ninja Arashi 1.9.5 (versionCode 20) — Unity 6.2 / IL2CPP.
      *
      * Published as a **single universal APK** (no `.apkm`/`.xapk`, no splits), shipping a
      * full `libil2cpp.so` for both `arm64-v8a` and `armeabi-v7a`. Every gameplay, ad and
@@ -23,10 +23,10 @@ object Constants {
         apkFileType = ApkFileType.APK,
         targets = listOf(
             AppTarget(
-                version = "1.9.3",
+                version = "1.9.5",
                 versionCodes = mapOf(
-                    SupportedAbi.ARM64_V8A to 18,
-                    SupportedAbi.ARMEABI_V7A to 18,
+                    SupportedAbi.ARM64_V8A to 20,
+                    SupportedAbi.ARMEABI_V7A to 20,
                 ),
             )
         )

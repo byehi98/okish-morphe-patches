@@ -2,21 +2,30 @@ package app.vector.patches.ads
 
 import app.morphe.patcher.patch.rawResourcePatch
 import app.vector.shared.Constants.COMPATIBILITY_VECTOR
-import app.vector.shared.TextReplacement
-import app.vector.shared.applyTextReplacements
+import app.vector.shared.RegexTextReplacement
+import app.vector.shared.applyRegexTextReplacements
 import app.vector.shared.wwwFile
 
 /**
  * Vector 3.1.0 — Remove ads (interstitials and rewarded).
  *
- * `assets/www/level.js` configures the ad platform with two remote switches:
+ * `assets/www/level.js` configures the ad platform with two remote switches of
+ * the shape `()=><minified>("interstitial")` / `()=><minified>("rewarded")`:
  *
- *     interstitialsOff:()=>Yh("interstitial"),
- *     rewardedOff:()=>Yh("rewarded"),
+ *     interstitialsOff:()=><minified>("interstitial"),
+ *     rewardedOff:()=><minified>("rewarded"),
  *
- * Forcing both to `()=>!0` makes `platform.js` skip every commercial break and
- * every rewarded request even when the FULL edition patch is not selected (FULL
- * already sets `adsDisabled`, so this is the standalone equivalent).
+ * The minified helper name is not stable across 3.1.0 builds — it is `Yh` in
+ * version code 5000297 and `Jh` in version code 5000299 — so the anchors are
+ * regexes (`interstitialsOff:\(\)=>[\w$.]+\(["']interstitial["']\)`) rather
+ * than literals, and only the stable `key:()=>(...args)` skeleton is matched.
+ * The unrelated default-config entries `interstitialsOff:r=()=>!1` and
+ * `rewardedOff:s=()=>!1` are not matched by these patterns.
+ *
+ * Forcing both switches to `()=>!0` makes `platform.js` skip every commercial
+ * break and every rewarded request even when the FULL edition patch is not
+ * selected (FULL already sets `adsDisabled`, so this is the standalone
+ * equivalent).
  *
  * Trade-off, by design: with rewarded ads off, the ad-backed rewards are no
  * longer obtainable — crate-ad, the ad-unlocked hero (`!L()` gated) and
@@ -34,16 +43,16 @@ val vectorRemoveAdsPatch = rawResourcePatch(
     compatibleWith(COMPATIBILITY_VECTOR)
 
     execute {
-        applyTextReplacements(
+        applyRegexTextReplacements(
             file = get(wwwFile("level.js"), true),
             label = "Vector ads",
             replacements = listOf(
-                TextReplacement(
-                    anchor = "interstitialsOff:()=>Yh(\"interstitial\")",
+                RegexTextReplacement(
+                    pattern = Regex("""interstitialsOff:\(\)=>[\w$.]+\(["']interstitial["']\)"""),
                     replacement = "interstitialsOff:()=>!0",
                 ),
-                TextReplacement(
-                    anchor = "rewardedOff:()=>Yh(\"rewarded\")",
+                RegexTextReplacement(
+                    pattern = Regex("""rewardedOff:\(\)=>[\w$.]+\(["']rewarded["']\)"""),
                     replacement = "rewardedOff:()=>!0",
                 ),
             ),

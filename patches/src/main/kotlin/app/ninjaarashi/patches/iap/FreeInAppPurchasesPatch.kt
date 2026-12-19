@@ -7,7 +7,7 @@ import app.ninjaarashi.patches.shared.NativeAnchor
 import app.ninjaarashi.patches.shared.applyNativeEdits
 
 /**
- * Ninja Arashi 1.9.3 · **Free In-App Purchases** — the four shop buttons grant their
+ * Ninja Arashi 1.9.5 · **Free In-App Purchases** — the four shop buttons grant their
  * item directly, with no Play Billing sheet.
  *
  * Unity 6.2 / IL2CPP: `InappCanvas.BuyGolds/BuyDiamonds/BuyRemoveAds/BuyHalo` are
@@ -17,24 +17,24 @@ import app.ninjaarashi.patches.shared.applyNativeEdits
  *
  * | Button | ABI | file offset | replacement | meaning |
  * |---|---|---|---|---|
- * | `BuyGolds` | arm64 | `0x13F1EB8` | `movz w1,#0x4E20 ; b AddGolds` | grant 20,000 coins |
- * | `BuyGolds` | armv7 | `0xA3D00C` | `movw r1,#0x4E20 ; b AddGolds` | grant 20,000 coins |
- * | `BuyDiamonds` | arm64 | `0x13F1F08` | `movz w1,#0x7D0 ; b AddDM` | grant 2,000 diamonds |
- * | `BuyDiamonds` | armv7 | `0xA3D070` | `movw r1,#0x7D0 ; b AddDM` | grant 2,000 diamonds |
- * | `BuyRemoveAds` | arm64 | `0x13F1F58` | `b AddRemoveAds` | unlock ad-free |
- * | `BuyRemoveAds` | armv7 | `0xA3D0D0` | `b AddRemoveAds` | unlock ad-free |
- * | `BuyHalo` | arm64 | `0x13F1FDC` | `b AddHalo` | unlock the Halo pack |
- * | `BuyHalo` | armv7 | `0xA3D160` | `b AddHalo` | unlock the Halo pack |
+ * | `BuyGolds` | arm64 | `0x156C868` | `movz w1,#0x4E20 ; b AddGolds` | grant 20,000 coins |
+ * | `BuyGolds` | armv7 | `0xAFCDD4` | `movw r1,#0x4E20 ; b AddGolds` | grant 20,000 coins |
+ * | `BuyDiamonds` | arm64 | `0x156C8B8` | `movz w1,#0x7D0 ; b AddDM` | grant 2,000 diamonds |
+ * | `BuyDiamonds` | armv7 | `0xAFCE38` | `movw r1,#0x7D0 ; b AddDM` | grant 2,000 diamonds |
+ * | `BuyRemoveAds` | arm64 | `0x156C908` | `b AddRemoveAds` | unlock ad-free |
+ * | `BuyRemoveAds` | armv7 | `0xAFCE98` | `b AddRemoveAds` | unlock ad-free |
+ * | `BuyHalo` | arm64 | `0x156C98C` | `b AddHalo` | unlock the Halo pack |
+ * | `BuyHalo` | armv7 | `0xAFCF28` | `b AddHalo` | unlock the Halo pack |
  *
  * Branch targets (verified by decoding each encoded `b`, and by patching a copy and
  * reading the result back):
  *
  * ```
  *             arm64                  armv7
- * AddGolds    0x13F5324              0xA3C228
- * AddDM       0x13F5370              0xA3C27C
- * AddRemoveAds 0x13F5410             0xA3C330
- * AddHalo     0x13F54DC              0xA3C418
+ * AddGolds    0x156FC1C              0xAFBF24
+ * AddDM       0x156FC68              0xAFBF78
+ * AddRemoveAds 0x156FD08             0xAFC02C
+ * AddHalo     0x156FDD4              0xAFC114
  * ```
  *
  * `AddGolds`/`AddDM` set the static pending-grant fields `InappCanvas.c` / `.d`, which
@@ -64,39 +64,39 @@ private const val PATCH_NAME = "Ninja Arashi free in-app purchases"
 private val ARM64_ANCHORS = listOf(
     NativeAnchor(
         label = "InappCanvas.BuyGolds -> AddGolds(20000)",
-        rva = 0x13F5EB8,
-        fileOffset = 0x13F1EB8,
-        verifyHex = "FE0F1EF8F44F01A953D700B0B4C800D0683A5139947E45F9C8000037A0C800D0" +
-            "007C45F92FDEFA9728008052683A1139",
-        // movz w1, #0x4E20 (20000) ; b 0x13F5324 (AddGolds)
-        replacementHex = "01C489521AFDFF17",
+        rva = 0x1570868,
+        fileOffset = 0x156C868,
+        verifyHex = "FE0F1EF8F44F01A9B3E500F014D600D068BA7C39947240F9C800003700D600D0" +
+            "007040F949E6FA972800805268BA3C39",
+        // movz w1, #0x4E20 (20000) ; b 0x156FC1C (AddGolds)
+        replacementHex = "01C48952ECFCFF17",
     ),
     NativeAnchor(
         label = "InappCanvas.BuyDiamonds -> AddDM(2000)",
-        rva = 0x13F5F08,
-        fileOffset = 0x13F1F08,
-        verifyHex = "FE0F1EF8F44F01A953D700B0B4C800D0683E5139947E45F9C8000037A0C800D0" +
-            "007C45F91BDEFA9728008052683E1139",
-        // movz w1, #0x7D0 (2000) ; b 0x13F5370 (AddDM)
-        replacementHex = "01FA805219FDFF17",
+        rva = 0x15708B8,
+        fileOffset = 0x156C8B8,
+        verifyHex = "FE0F1EF8F44F01A9B3E500F014D600D068BE7C39947240F9C800003700D600D0" +
+            "007040F935E6FA972800805268BE3C39",
+        // movz w1, #0x7D0 (2000) ; b 0x156FC68 (AddDM)
+        replacementHex = "01FA8052EBFCFF17",
     ),
     NativeAnchor(
         label = "InappCanvas.BuyRemoveAds -> AddRemoveAds()",
-        rva = 0x13F5F58,
-        fileOffset = 0x13F1F58,
-        verifyHex = "FE0F1EF8F44F01A953D700B0B4C800D068425139943643F928010037A0C800D0" +
-            "007C45F907DEFA97A0C800D0003443F9",
-        // b 0x13F5410 (AddRemoveAds)
-        replacementHex = "2EFDFF17",
+        rva = 0x1570908,
+        fileOffset = 0x156C908,
+        verifyHex = "FE0F1EF8F44F01A9B3E500F014D600B068C27C39942646F92801003700D600D0" +
+            "007040F921E6FA9700D600B0002446F9",
+        // b 0x156FD08 (AddRemoveAds)
+        replacementHex = "00FDFF17",
     ),
     NativeAnchor(
         label = "InappCanvas.BuyHalo -> AddHalo()",
-        rva = 0x13F5FDC,
-        fileOffset = 0x13F1FDC,
-        verifyHex = "FE0F1EF8F44F01A953D700B0B4C800D06846513994CE45F928010037A0C800D0" +
-            "007C45F9E6DDFA97A0C800B000CC45F9",
-        // b 0x13F54DC (AddHalo)
-        replacementHex = "40FDFF17",
+        rva = 0x157098C,
+        fileOffset = 0x156C98C,
+        verifyHex = "FE0F1EF8F44F01A9B3E500F014D600D068C67C3994C240F92801003700D600D0" +
+            "007040F900E6FA9700D600D000C040F9",
+        // b 0x156FDD4 (AddHalo)
+        replacementHex = "12FDFF17",
     ),
 )
 
@@ -104,43 +104,43 @@ private val ARM64_ANCHORS = listOf(
 private val ARM32_ANCHORS = listOf(
     NativeAnchor(
         label = "InappCanvas.BuyGolds -> AddGolds(20000)",
-        rva = 0xA3D00C,
-        fileOffset = 0xA3D00C,
+        rva = 0xAFCDD4,
+        fileOffset = 0xAFCDD4,
         verifyHex = "10402DE94C409FE504408FE00000D4E5000050E30400001A3C009FE500009FE7" +
-            "0006FBEB0100A0E30000C4E52C009FE5",
-        // movw r1, #0x4E20 (20000) ; b 0xA3C228 (AddGolds)
-        replacementHex = "201E04E384FCFFEA",
+            "7F0FFBEB0100A0E30000C4E52C009FE5",
+        // movw r1, #0x4E20 (20000) ; b 0xAFBF24 (AddGolds)
+        replacementHex = "201E04E351FCFFEA",
     ),
     NativeAnchor(
         label = "InappCanvas.BuyDiamonds -> AddDM(2000)",
-        rva = 0xA3D070,
-        fileOffset = 0xA3D070,
-        // The `bl` displacement here is unique to BuyDiamonds (`E705FBEB`); a copy of the
+        rva = 0xAFCE38,
+        fileOffset = 0xAFCE38,
+        // The `bl` displacement here is unique to BuyDiamonds (`660FFBEB`); a copy of the
         // BuyGolds window would not match. 48 B is exactly one occurrence in the lib.
         verifyHex = "10402DE948409FE504408FE00000D4E5000050E30400001A38009FE500009FE7" +
-            "E705FBEB0100A0E30000C4E528009FE5",
-        // movw r1, #0x7D0 (2000) ; b 0xA3C27C (AddDM)
-        replacementHex = "D01700E380FCFFEA",
+            "660FFBEB0100A0E30000C4E528009FE5",
+        // movw r1, #0x7D0 (2000) ; b 0xAFBF78 (AddDM)
+        replacementHex = "D01700E34DFCFFEA",
     ),
     NativeAnchor(
         label = "InappCanvas.BuyRemoveAds -> AddRemoveAds()",
-        rva = 0xA3D0D0,
-        fileOffset = 0xA3D0D0,
+        rva = 0xAFCE98,
+        fileOffset = 0xAFCE98,
         // Differs from BuyHalo only in the two `bl` displacements, which this 48 B window
         // covers — hence the window is unique even though the prologues are identical.
         verifyHex = "10402DE970409FE504408FE00000D4E5000050E30700001A60009FE500009FE7" +
-            "CF05FBEB58009FE500009FE7CC05FBEB",
-        // b 0xA3C330 (AddRemoveAds)
-        replacementHex = "96FCFFEA",
+            "4E0FFBEB58009FE500009FE74B0FFBEB",
+        // b 0xAFC02C (AddRemoveAds)
+        replacementHex = "63FCFFEA",
     ),
     NativeAnchor(
         label = "InappCanvas.BuyHalo -> AddHalo()",
-        rva = 0xA3D160,
-        fileOffset = 0xA3D160,
+        rva = 0xAFCF28,
+        fileOffset = 0xAFCF28,
         verifyHex = "10402DE970409FE504408FE00000D4E5000050E30700001A60009FE500009FE7" +
-            "AB05FBEB58009FE500009FE7A805FBEB",
-        // b 0xA3C418 (AddHalo)
-        replacementHex = "ACFCFFEA",
+            "2A0FFBEB58009FE500009FE7270FFBEB",
+        // b 0xAFC114 (AddHalo)
+        replacementHex = "79FCFFEA",
     ),
 )
 

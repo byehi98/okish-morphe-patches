@@ -11,7 +11,7 @@ import app.ninjaarashi.patches.shared.Constants.COMPATIBILITY_NINJA_ARASHI
 import com.android.tools.smali.dexlib2.Opcode
 
 /**
- * Ninja Arashi 1.9.3 · **Remove Ads** — the game starts up already ad-free.
+ * Ninja Arashi 1.9.5 · **Remove Ads** — the game starts up already ad-free.
  *
  * ============================================================================
  * WHY THIS IS A DEX PATCH AND NOT A NATIVE ONE

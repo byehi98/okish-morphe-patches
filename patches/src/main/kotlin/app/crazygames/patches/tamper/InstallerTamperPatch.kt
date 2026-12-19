@@ -5,21 +5,24 @@ import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.resourcePatch
+import app.morphe.util.indexOfFirstStringInstructionOrThrow
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 /**
- * CrazyGames 1.7.14 — disable the installer-name tamper check.
+ * CrazyGames 1.8.1 — disable the installer-name tamper check.
  *
  * WHY: `CrazyGamesApplication.onCreate()` reads the package that installed the
- * app, hashes it with a salt and looks the result up in a one-entry blacklist
- * (`Lrr;->a`). The entry is
+ * app (1.8.1: through the obfuscated helper `Lv96;->o`, which uses
+ * `InstallSourceInfo` on API 30+), hashes it with a salt and looks the result up
+ * in a one-entry blacklist (`Lj30;->a`). The entry is
  * `sha256("ddf3401cac0d92a767306e43ec35eaeb" + "app.morphe.manager")`, so an APK
- * installed by **Morphe Manager** finishes every task and calls
- * `Process.killProcess(Process.myPid())` during Application.onCreate — a silent
- * SIGKILL with no stack trace:
+ * installed by **Morphe Manager** finishes every task and kills the process
+ * during Application.onCreate — since 1.8.1 `Process.killProcess` is invoked
+ * reflectively (the string `"37775f187919783f7b4007"` is decoded with
+ * `Lfa7;->h`), so there is still no stack trace:
  *
  *   ApplicationExitInfo: reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
  *   logcat:              I Process : Sending signal. PID: <pid> SIG: 9
@@ -34,14 +37,14 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
  * `move-result` to `const/4 <result>, 0x0` makes the blacklisted branch always
  * fall through to normal startup. Both instructions touch one register, so the
  * method stays verifier-safe, and the rest of `onCreate` (Adjust, Capacitor,
- * Firebase, ...) runs untouched.
+ * Firebase, Suprsend, ...) runs untouched.
  */
 @Suppress("unused")
 val crazyGamesInstallerTamperPatch = bytecodePatch(
     name = "Bypass installer tamper check",
     description = "Disables the installer-package blacklist in CrazyGamesApplication.onCreate and " +
         "in the portal's document-start bundle. Without it, an APK installed by Morphe Manager " +
-        "(installer app.morphe.manager) is SIGKILLed during startup and, if it survives, shows " +
+        "(installer app.morphe.manager) is killed during startup and, if it survives, shows " +
         "the \"Time to update\" wall. adb-installed builds are unaffected. No gameplay impact.",
     default = true,
 ) {
@@ -101,17 +104,22 @@ val crazyGamesInstallerTamperPatch = bytecodePatch(
         val instructions = method.implementation?.instructions
             ?: error("CrazyGames installer tamper: onCreate has no implementation")
 
+        // Anchor the search after the salt so we only consider the blacklist
+        // Set->contains that follows the installer hash calculation.
+        val saltIndex = method.indexOfFirstStringInstructionOrThrow(TAMPER_SALT)
+
         // Set membership result: invoke-interface Set;->contains(Object)Z + move-result.
-        val containsIndex = instructions.indexOfFirst { instruction ->
-            if (instruction.opcode != Opcode.INVOKE_INTERFACE) return@indexOfFirst false
+        val containsIndex = (saltIndex until instructions.size).firstOrNull { index ->
+            val instruction = instructions[index]
+            if (instruction.opcode != Opcode.INVOKE_INTERFACE) return@firstOrNull false
             val reference = (instruction as ReferenceInstruction).reference as? MethodReference
-                ?: return@indexOfFirst false
+                ?: return@firstOrNull false
             reference.definingClass == "Ljava/util/Set;" &&
                 reference.name == "contains" &&
                 reference.returnType == "Z"
         }
 
-        check(containsIndex >= 0) {
+        check(containsIndex != null) {
             "CrazyGames installer tamper: Set->contains not found in onCreate — " +
                 "the check was restructured, review the fingerprint"
         }
@@ -130,6 +138,12 @@ val crazyGamesInstallerTamperPatch = bytecodePatch(
         method.replaceInstruction(moveResultIndex, "const/4 v$resultRegister, 0x0")
     }
 }
+
+/**
+ * Salt used by the portal to hash the installer package before the blacklist
+ * lookup. App-authored, stable across 1.7.14 → 1.8.1, and unique in the APK.
+ */
+private const val TAMPER_SALT = "ddf3401cac0d92a767306e43ec35eaeb"
 
 /**
  * Document-start shim. The application of `__cgForceUpdateNeeded` is swallowed
