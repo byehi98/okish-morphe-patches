@@ -1,3 +1,9 @@
+## [1.58.0-dev.1](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0...v1.58.0-dev.1) (2026-12-20)
+
+### ✨ New Features
+
+* **magic-tiles-3:** Add initial Magic Tiles 3 patches for version ([30a8bae](https://github.com/byehi98/okish-morphe-patches/commit/30a8bae9947fc0f486075e47d14fba767b7d957f))
+
 ## [1.57.0](https://github.com/byehi98/okish-morphe-patches/compare/v1.56.0...v1.57.0) (2026-12-19)
 
 ### 🐛 Bug Fixes
