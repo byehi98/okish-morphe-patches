@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-24T11:24:24",
-  "description": "## [1.58.0-dev.5](https://github.com/byehi98/okish-morphe-patches/compare/v1.58.0-dev.4...v1.58.0-dev.5) (2026-12-24)\n\n### 🚀 Updated App Support\n\n* **progressbar95:** Update target app version to 1.1200 ([a2db60f](https://github.com/byehi98/okish-morphe-patches/commit/a2db60f4604dbaf99b8922a06da9e5de1c7624cf))",
-  "download_url": "https://github.com/byehi98/okish-morphe-patches/releases/download/v1.58.0-dev.5/patches-1.58.0-dev.5.mpp",
+  "created_at": "2026-12-24T12:33:11",
+  "description": "## [1.58.0-dev.6](https://github.com/byehi98/okish-morphe-patches/compare/v1.58.0-dev.5...v1.58.0-dev.6) (2026-12-24)\n\n### 🐛 Bug Fixes\n\n* **crazygames:** Skip probe messages in RemoveAdsPatch ([3090968](https://github.com/byehi98/okish-morphe-patches/commit/30909689cd171cb2f6fff18d6bdcb4001ef9507b))",
+  "download_url": "https://github.com/byehi98/okish-morphe-patches/releases/download/v1.58.0-dev.6/patches-1.58.0-dev.6.mpp",
   "signature_download_url": "",
-  "version": "1.58.0-dev.5"
+  "version": "1.58.0-dev.6"
 }

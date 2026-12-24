@@ -1,3 +1,9 @@
+## [1.58.0-dev.6](https://github.com/byehi98/okish-morphe-patches/compare/v1.58.0-dev.5...v1.58.0-dev.6) (2026-12-24)
+
+### 🐛 Bug Fixes
+
+* **crazygames:** Skip probe messages in RemoveAdsPatch ([3090968](https://github.com/byehi98/okish-morphe-patches/commit/30909689cd171cb2f6fff18d6bdcb4001ef9507b))
+
 ## [1.58.0-dev.5](https://github.com/byehi98/okish-morphe-patches/compare/v1.58.0-dev.4...v1.58.0-dev.5) (2026-12-24)
 
 ### 🚀 Updated App Support
