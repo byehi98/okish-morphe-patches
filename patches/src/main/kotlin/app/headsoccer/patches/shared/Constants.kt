@@ -8,7 +8,7 @@ object Constants {
     val COMPATIBILITY_HEAD_SOCCER = Compatibility(
         name = "Head Soccer",
         packageName = "com.dnddream.headsoccer.android",
-        // 8.0.3 ships as a split bundle (APKS): base APK plus UnityDataAssetPack,
+        // 8.0.4 ships as a split bundle (APKS): base APK plus UnityDataAssetPack,
         // split_config.arm64_v8a and split_config.armeabi_v7a. morphe-cli is fed the
         // .apks directly and merges the splits itself.
         apkFileType = ApkFileType.APKS,
@@ -17,7 +17,7 @@ object Constants {
         // distinctive brand accent, so it drives the chip colour.
         appIconColor = 0x0496EC,
         targets = listOf(
-            AppTarget(version = "8.0.3")
+            AppTarget(version = "8.0.4")
         ),
     )
 }

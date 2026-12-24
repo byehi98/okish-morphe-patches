@@ -7,11 +7,11 @@ import app.headsoccer.patches.shared.applyNativeEdits
 import app.morphe.patcher.patch.rawResourcePatch
 
 /**
- * Head Soccer 8.0.3 · **Unlock Collab Characters** — the characters that normally require another
+ * Head Soccer 8.0.4 · **Unlock Collab Characters** — the characters that normally require another
  * D&D Dream game to be installed are unlocked from the start, with no Play Store round-trip and
  * nothing installed.
  *
- * Unity **6000.6.7f1 / IL2CPP** (`com.dnddream.headsoccer.android`, versionCode 412).
+ * Unity **6000.6.7f1 / IL2CPP** (`com.dnddream.headsoccer.android`, versionCode 414).
  *
  * ============================================================================
  * WHAT CHANGED IN 8.0 — and why the old `return true` patch is now WRONG
@@ -43,7 +43,7 @@ import app.morphe.patcher.patch.rawResourcePatch
  * Each of the three probes is replaced by the game's own grant routine and a `true` return:
  *
  * ```
- * OtherApps.UnlockCharacter(idx)   // 8.0.3: 0x23C34B0 (arm64) / 0x14BEE68 (armv7)
+ * OtherApps.UnlockCharacter(idx)   // 8.0.4: 0x23CAEB8 (arm64) / 0x14C6298 (armv7)
  *   ├─ bounds/profile guards (no-op if already unlocked)
  *   ├─ SaveFile.unlock[idx] = true
  *   └─ OtherApps.Save()            // 8.0.2: 0x2396790 — persists the profile
@@ -80,7 +80,7 @@ import app.morphe.patcher.patch.rawResourcePatch
  * collide with each other (3 hits). Every window below was measured to occur exactly once in its
  * whole `.so`; see `../shared/NativeByteEditor.kt` for the offset derivation and safety model.
  *
- * 8.0.3 (versionCode 412) RVAs: arm64 CheckHeadBasketball 0x23C2E94 / CheckHeadBoxing 0x23C2FC0 /
+ * 8.0.4 (versionCode 414) RVAs: arm64 CheckHeadBasketball 0x23C2E94 / CheckHeadBoxing 0x23C2FC0 /
  * CheckBoomTank 0x23C3068 (file offset = RVA − 0x4000); armv7 0x14BE74C / 0x14BE8A0 / 0x14BE968
  * (file offset = RVA).
  *
@@ -113,24 +113,24 @@ val headSoccerUnlockCollabCharactersPatch = rawResourcePatch(
 private val ARM64_ANCHORS = listOf(
     NativeAnchor(
         label = "OtherApps.CheckHeadBasketball -> UnlockCharacter(66); return true (arm64)",
-        rva = 0x23C2E94,
-        fileOffset = 0x23BEE94,
-        verifyHex = "fe0f1ef8f44f01a9b487019053690190889a6839732e45f9e801003740690190",
-        replacementHex = "fe0f1ff8400880528501009420008052fe0741f8c0035fd6",
+        rva = 0x23CAE24,
+        fileOffset = 0x23C6E24,
+        verifyHex = "fe0f1ef8f44f01a9b48701d0536901b08856593973ee46f9e8010037406901b0",
+        replacementHex = "fe0f1ff8400880522300009420008052fe0741f8c0035fd6",
     ),
     NativeAnchor(
         label = "OtherApps.CheckHeadBoxing -> UnlockCharacter(73); return true (arm64)",
-        rva = 0x23C2FC0,
-        fileOffset = 0x23BEFC0,
-        verifyHex = "fe0f1ef8f44f01a9b487019053690190889e6839732e45f9e801003740690190",
-        replacementHex = "fe0f1ff8200980523a01009420008052fe0741f8c0035fd6",
+        rva = 0x23CAF50,
+        fileOffset = 0x23C6F50,
+        verifyHex = "fe0f1ef8f44f01a9b48701d0536901b0885a593973ee46f9e8010037406901b0",
+        replacementHex = "fe0f1ff820098052d8ffff9720008052fe0741f8c0035fd6",
     ),
     NativeAnchor(
         label = "OtherApps.CheckBoomTank -> UnlockCharacter(83); return true (arm64)",
-        rva = 0x23C3068,
-        fileOffset = 0x23BF068,
-        verifyHex = "fe0f1ef8f44f01a9948701f0336901f088a26839732e45f9e8010037206901f0",
-        replacementHex = "fe0f1ff8600a80521001009420008052fe0741f8c0035fd6",
+        rva = 0x23CAFF8,
+        fileOffset = 0x23C6FF8,
+        verifyHex = "fe0f1ef8f44f01a9b48701b053690190885e593973ee46f9e801003740690190",
+        replacementHex = "fe0f1ff8600a8052aeffff9720008052fe0741f8c0035fd6",
     ),
 )
 
@@ -140,26 +140,26 @@ private val ARM64_ANCHORS = listOf(
 private val ARMV7_ANCHORS = listOf(
     NativeAnchor(
         label = "OtherApps.CheckHeadBasketball -> UnlockCharacter(66); return true (armv7)",
-        rva = 0x14BE74C,
-        fileOffset = 0x14BE74C,
+        rva = 0x14C61E8,
+        fileOffset = 0x14C61E8,
         // 40 B: the 24 B prologue alone is unique, but the extra bytes pin the exact function.
-        verifyHex = "10402de988409fe504408fe00000d4e5000050e30d00001a78009fe500009fe7b44cdaeb70009fe5",
-        replacementHex = "10402de94200a0e3c30100eb0100a0e31080bde8",
+        verifyHex = "10402de988409fe504408fe00000d4e5000050e30d00001a78009fe500009fe78931daeb70009fe5",
+        replacementHex = "10402de94200a0e3280000eb0100a0e31080bde8",
     ),
     NativeAnchor(
         label = "OtherApps.CheckHeadBoxing -> UnlockCharacter(73); return true (armv7)",
-        rva = 0x14BE8A0,
-        fileOffset = 0x14BE8A0,
+        rva = 0x14C633C,
+        fileOffset = 0x14C633C,
         // 40 B: 32 B is 3-way ambiguous (identical prologue + pc-relative slot as CheckBoomTank).
-        verifyHex = "10402de9a0409fe504408fe00000d4e5000050e30d00001a90009fe500009fe75f4cdaeb88009fe5",
-        replacementHex = "10402de94900a0e36e0100eb0100a0e31080bde8",
+        verifyHex = "10402de9a0409fe504408fe00000d4e5000050e30d00001a90009fe500009fe73431daeb88009fe5",
+        replacementHex = "10402de94900a0e3d3ffffeb0100a0e31080bde8",
     ),
     NativeAnchor(
         label = "OtherApps.CheckBoomTank -> UnlockCharacter(83); return true (armv7)",
-        rva = 0x14BE968,
-        fileOffset = 0x14BE968,
+        rva = 0x14C6404,
+        fileOffset = 0x14C6404,
         // 40 B: 32 B is 3-way ambiguous; 36 B is the first unique size, 40 B adds margin.
-        verifyHex = "10402de9a0409fe504408fe00000d4e5000050e30d00001a90009fe500009fe72d4cdaeb88009fe5",
-        replacementHex = "10402de95300a0e33c0100eb0100a0e31080bde8",
+        verifyHex = "10402de9a0409fe504408fe00000d4e5000050e30d00001a90009fe500009fe70231daeb88009fe5",
+        replacementHex = "10402de95300a0e3a1ffffeb0100a0e31080bde8",
     ),
 )

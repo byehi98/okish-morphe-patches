@@ -7,10 +7,10 @@ import app.headsoccer.patches.shared.applyNativeEdits
 import app.morphe.patcher.patch.rawResourcePatch
 
 /**
- * Head Soccer 8.0.3 · **Free Store** — every shop row is granted instantly: points, characters and
+ * Head Soccer 8.0.4 · **Free Store** — every shop row is granted instantly: points, characters and
  * presents, with no Google Play payment screen and nothing charged.
  *
- * Unity **6000.6.7f1 / IL2CPP** (`com.dnddream.headsoccer.android`, versionCode 412).
+ * Unity **6000.6.7f1 / IL2CPP** (`com.dnddream.headsoccer.android`, versionCode 414).
  *
  * ============================================================================
  * WHAT CHANGED IN 8.0 — the whole 7.x approach is gone
@@ -28,7 +28,7 @@ import app.morphe.patcher.patch.rawResourcePatch
  * ============================================================================
  * WHAT IS FORCED
  * ============================================================================
- * `InApp.BuyPack(int index)` (8.0.3: arm64 0x1D2CBD0 / armv7 0xC64DE8, `private static`) is the single
+ * `InApp.BuyPack(int index)` (8.0.4: arm64 0x1D30B40 / armv7 0xC678DC, `private static`) is the single
  * funnel every row reaches:
  *
  * ```
@@ -92,8 +92,8 @@ import app.morphe.patcher.patch.rawResourcePatch
  * ============================================================================
  * MEASURED ANCHORS
  * ============================================================================
- * arm64: RVA 0x1D2CD38, file offset 0x1D28D38 (RVA − 0x4000), 32-byte window verified unique.
- * armv7: RVA 0xC64F78, file offset 0xC64F78 (delta 0), 32-byte window verified unique.
+ * arm64: RVA 0x1D30CA8, file offset 0x1D2CCA8 (RVA − 0x4000), 32-byte window verified unique.
+ * armv7: RVA 0xC67A6C, file offset 0xC67A6C (delta 0), 32-byte window verified unique.
  * Replacement is 16 B on both ABIs, so it fits inside the verified window; the write is
  * resolve-then-write and refuses to run if the window is not found exactly once. See
  * `../shared/NativeByteEditor.kt` for the offset derivation and safety model.
@@ -106,7 +106,7 @@ import app.morphe.patcher.patch.rawResourcePatch
  * ============================================================================
  * DO NOT — packaging rules
  * ============================================================================
- * * **Never bump `versionCode` (412)** — the 8.0.3 split names and install state are tied to it.
+ * * **Never bump `versionCode` (414)** — the 8.0.4 split names and install state are tied to it.
  * * Never touch `assets/bin/Data/Managed/Metadata/global-metadata.dat` (16,669,222 B, magic
  *   `0xFAB11BAF`, version 108); every RVA here depends on it surviving byte-identical.
  * * The three 8.0 patches touch disjoint offsets of the same `libil2cpp.so`, so they compose.
@@ -136,9 +136,9 @@ val headSoccerFreeStorePatch = rawResourcePatch(
 private val ARM64_ANCHORS = listOf(
     NativeAnchor(
         label = "InApp.BuyPack Android dispatch -> InApp.OnPurchased(index) (arm64)",
-        rva = 0x1D2CD38,
-        fileOffset = 0x1D28D38,
-        verifyHex = "33f9ff97c00300b4ca9d01b0080040f9f40300aa4a9545f9094d4279410140f9",
+        rva = 0x1D30CA8,
+        fileOffset = 0x1D2CCA8,
+        verifyHex = "33f9ff97c00300b4ea9d01d0080040f9f40300aa4a9147f9094d4279410140f9",
         replacementHex = "e003132af44f41a9fe57c2a89f020014",
     ),
 )
@@ -148,9 +148,9 @@ private val ARM64_ANCHORS = listOf(
 private val ARMV7_ANCHORS = listOf(
     NativeAnchor(
         label = "InApp.BuyPack Android dispatch -> InApp.OnPurchased(index) (armv7)",
-        rva = 0xC64F78,
-        fileOffset = 0xC64F78,
-        verifyHex = "d7f7ffeb0050a0e1000050e30000001aabb2fbeb000095e5a0109fe501109fe7",
+        rva = 0xC67A6C,
+        fileOffset = 0xC67A6C,
+        verifyHex = "d7f7ffeb0050a0e1000050e30000001a6aabfbeb000095e5a0109fe501109fe7",
         replacementHex = "0400a0e110d08de2f048bde8110300ea",
     ),
 )
