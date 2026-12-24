@@ -67,7 +67,7 @@ object UnityBridgeShowBannerFingerprint : Fingerprint(
     name = "showBanner",
     filters = listOf(
         methodCall(definingClass = "Lcom/metica/unity_bridge/UnityBridge;", name = "getBannerManager"),
-        methodCall(definingClass = "Lcom/metica/unity_bridge/internal/UnityBanners;", name = "show"),
+        methodCall(definingClass = "Lcom/metica/unity_bridge/internal/UnityBanners;", name = "onUiThread"),
     ),
 )
 
@@ -85,7 +85,7 @@ object UnityBridgeShowMrecFingerprint : Fingerprint(
     name = "showMrec",
     filters = listOf(
         methodCall(definingClass = "Lcom/metica/unity_bridge/UnityBridge;", name = "getMrecManager"),
-        methodCall(definingClass = "Lcom/metica/unity_bridge/internal/UnityBanners;", name = "show"),
+        methodCall(definingClass = "Lcom/metica/unity_bridge/internal/UnityBanners;", name = "onUiThread"),
     ),
 )
 
@@ -105,7 +105,7 @@ object UnityBridgeLoadBannerFingerprint : Fingerprint(
     name = "loadBanner",
     filters = listOf(
         methodCall(definingClass = "Lcom/metica/unity_bridge/UnityBridge;", name = "getBannerManager"),
-        methodCall(definingClass = "Lcom/metica/unity_bridge/internal/UnityBanners;", name = "load"),
+        methodCall(definingClass = "Lcom/metica/unity_bridge/internal/UnityBanners;", name = "onUiThread"),
     ),
 )
 
@@ -123,7 +123,7 @@ object UnityBridgeLoadMrecFingerprint : Fingerprint(
     name = "loadMrec",
     filters = listOf(
         methodCall(definingClass = "Lcom/metica/unity_bridge/UnityBridge;", name = "getMrecManager"),
-        methodCall(definingClass = "Lcom/metica/unity_bridge/internal/UnityBanners;", name = "load"),
+        methodCall(definingClass = "Lcom/metica/unity_bridge/internal/UnityBanners;", name = "onUiThread"),
     ),
 )
 
@@ -152,7 +152,7 @@ object UnityBridgeCreateBannerWithPositionFingerprint : Fingerprint(
             name = "fromString",
         ),
         methodCall(definingClass = "Lcom/metica/unity_bridge/UnityBridge;", name = "getBannerManager"),
-        methodCall(definingClass = "Lcom/metica/unity_bridge/internal/UnityBanners;", name = "createAdView"),
+        methodCall(definingClass = "Lcom/metica/unity_bridge/internal/UnityBanners;", name = "onUiThread"),
     ),
 )
 
@@ -176,7 +176,7 @@ object UnityBridgeCreateBannerWithCoordsFingerprint : Fingerprint(
     name = "createBannerWithCoords",
     filters = listOf(
         methodCall(definingClass = "Lcom/metica/unity_bridge/UnityBridge;", name = "getBannerManager"),
-        methodCall(definingClass = "Lcom/metica/unity_bridge/internal/UnityBanners;", name = "createAdView"),
+        methodCall(definingClass = "Lcom/metica/unity_bridge/internal/UnityBanners;", name = "onUiThread"),
     ),
 )
 
@@ -203,7 +203,7 @@ object UnityBridgeCreateMrecWithPositionFingerprint : Fingerprint(
             name = "fromString",
         ),
         methodCall(definingClass = "Lcom/metica/unity_bridge/UnityBridge;", name = "getMrecManager"),
-        methodCall(definingClass = "Lcom/metica/unity_bridge/internal/UnityBanners;", name = "createAdView"),
+        methodCall(definingClass = "Lcom/metica/unity_bridge/internal/UnityBanners;", name = "onUiThread"),
     ),
 )
 
@@ -226,6 +226,6 @@ object UnityBridgeCreateMrecWithCoordsFingerprint : Fingerprint(
     name = "createMrecWithCoords",
     filters = listOf(
         methodCall(definingClass = "Lcom/metica/unity_bridge/UnityBridge;", name = "getMrecManager"),
-        methodCall(definingClass = "Lcom/metica/unity_bridge/internal/UnityBanners;", name = "createAdView"),
+        methodCall(definingClass = "Lcom/metica/unity_bridge/internal/UnityBanners;", name = "onUiThread"),
     ),
 )
