@@ -1,3 +1,21 @@
+## [1.58.0](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0...v1.58.0) (2026-12-24)
+
+### 🐛 Bug Fixes
+
+* **crazygames:** Skip probe messages in RemoveAdsPatch ([3090968](https://github.com/byehi98/okish-morphe-patches/commit/30909689cd171cb2f6fff18d6bdcb4001ef9507b))
+
+### ✨ New Features
+
+* **magic-tiles-3:** Add initial Magic Tiles 3 patches for version ([30a8bae](https://github.com/byehi98/okish-morphe-patches/commit/30a8bae9947fc0f486075e47d14fba767b7d957f))
+
+### 🚀 Updated App Support
+
+* **brotato:** Update patches for version 1.3.967 ([db93d67](https://github.com/byehi98/okish-morphe-patches/commit/db93d67d9d3f60ada5d94a239ecd3bd90eb3579b))
+* **headsoccer:** Update patches for version 8.0.4 ([cf1ca55](https://github.com/byehi98/okish-morphe-patches/commit/cf1ca555b5db371af8e372b6ff314469d20d292d))
+* **progressbar95:** Update target app version to 1.1200 ([a2db60f](https://github.com/byehi98/okish-morphe-patches/commit/a2db60f4604dbaf99b8922a06da9e5de1c7624cf))
+* **swampattack2:** Update patches for version 1.5.4 ([a0cbbb8](https://github.com/byehi98/okish-morphe-patches/commit/a0cbbb8d6a18ccc965e752d29c9e92c40a75ed2b))
+* **vector:** Update patches for version 3.2.0 ([276fe84](https://github.com/byehi98/okish-morphe-patches/commit/276fe84e85da3c7d13545816f1b3ca7b104f24d7))
+
 ## [1.58.0-dev.6](https://github.com/byehi98/okish-morphe-patches/compare/v1.58.0-dev.5...v1.58.0-dev.6) (2026-12-24)
 
 ### 🐛 Bug Fixes
