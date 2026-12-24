@@ -1,3 +1,9 @@
+## [1.58.0-dev.5](https://github.com/byehi98/okish-morphe-patches/compare/v1.58.0-dev.4...v1.58.0-dev.5) (2026-12-24)
+
+### 🚀 Updated App Support
+
+* **progressbar95:** Update target app version to 1.1200 ([a2db60f](https://github.com/byehi98/okish-morphe-patches/commit/a2db60f4604dbaf99b8922a06da9e5de1c7624cf))
+
 ## [1.58.0-dev.4](https://github.com/byehi98/okish-morphe-patches/compare/v1.58.0-dev.3...v1.58.0-dev.4) (2026-12-24)
 
 ### 🚀 Updated App Support
