@@ -1,3 +1,10 @@
+## [1.58.0-dev.2](https://github.com/byehi98/okish-morphe-patches/compare/v1.58.0-dev.1...v1.58.0-dev.2) (2026-12-24)
+
+### 🚀 Updated App Support
+
+* **brotato:** Update patches for version 1.3.967 ([db93d67](https://github.com/byehi98/okish-morphe-patches/commit/db93d67d9d3f60ada5d94a239ecd3bd90eb3579b))
+* **headsoccer:** Update patches for version 8.0.4 ([cf1ca55](https://github.com/byehi98/okish-morphe-patches/commit/cf1ca555b5db371af8e372b6ff314469d20d292d))
+
 ## [1.58.0-dev.1](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0...v1.58.0-dev.1) (2026-12-20)
 
 ### ✨ New Features
