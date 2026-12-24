@@ -1,3 +1,9 @@
+## [1.58.0-dev.4](https://github.com/byehi98/okish-morphe-patches/compare/v1.58.0-dev.3...v1.58.0-dev.4) (2026-12-24)
+
+### 🚀 Updated App Support
+
+* **vector:** Update patches for version 3.2.0 ([276fe84](https://github.com/byehi98/okish-morphe-patches/commit/276fe84e85da3c7d13545816f1b3ca7b104f24d7))
+
 ## [1.58.0-dev.3](https://github.com/byehi98/okish-morphe-patches/compare/v1.58.0-dev.2...v1.58.0-dev.3) (2026-12-24)
 
 ### 🚀 Updated App Support

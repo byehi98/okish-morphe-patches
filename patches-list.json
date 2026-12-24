@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.58.0-dev.3",
+  "version": "1.58.0-dev.4",
   "patches": [
     {
       "name": "AD Instant Rewards",
@@ -903,12 +903,12 @@
           "packageName": "com.nekki.vector",
           "name": "Vector",
           "description": null,
-          "apkFileType": "APKS",
+          "apkFileType": "APKM",
           "appIconColor": "#00E676",
           "signatures": null,
           "targets": [
             {
-              "version": "3.1.0",
+              "version": "3.2.0",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -929,12 +929,12 @@
           "packageName": "com.nekki.vector",
           "name": "Vector",
           "description": null,
-          "apkFileType": "APKS",
+          "apkFileType": "APKM",
           "appIconColor": "#00E676",
           "signatures": null,
           "targets": [
             {
-              "version": "3.1.0",
+              "version": "3.2.0",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -4007,12 +4007,12 @@
           "packageName": "com.nekki.vector",
           "name": "Vector",
           "description": null,
-          "apkFileType": "APKS",
+          "apkFileType": "APKM",
           "appIconColor": "#00E676",
           "signatures": null,
           "targets": [
             {
-              "version": "3.1.0",
+              "version": "3.2.0",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -5396,12 +5396,12 @@
           "packageName": "com.nekki.vector",
           "name": "Vector",
           "description": null,
-          "apkFileType": "APKS",
+          "apkFileType": "APKM",
           "appIconColor": "#00E676",
           "signatures": null,
           "targets": [
             {
-              "version": "3.1.0",
+              "version": "3.2.0",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -5453,12 +5453,12 @@
           "packageName": "com.nekki.vector",
           "name": "Vector",
           "description": null,
-          "apkFileType": "APKS",
+          "apkFileType": "APKM",
           "appIconColor": "#00E676",
           "signatures": null,
           "targets": [
             {
-              "version": "3.1.0",
+              "version": "3.2.0",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,

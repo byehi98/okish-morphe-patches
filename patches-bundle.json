@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-24T09:58:39",
-  "description": "## [1.58.0-dev.3](https://github.com/byehi98/okish-morphe-patches/compare/v1.58.0-dev.2...v1.58.0-dev.3) (2026-12-24)\n\n### 🚀 Updated App Support\n\n* **swampattack2:** Update patches for version 1.5.4 ([a0cbbb8](https://github.com/byehi98/okish-morphe-patches/commit/a0cbbb8d6a18ccc965e752d29c9e92c40a75ed2b))",
-  "download_url": "https://github.com/byehi98/okish-morphe-patches/releases/download/v1.58.0-dev.3/patches-1.58.0-dev.3.mpp",
+  "created_at": "2026-12-24T10:39:29",
+  "description": "## [1.58.0-dev.4](https://github.com/byehi98/okish-morphe-patches/compare/v1.58.0-dev.3...v1.58.0-dev.4) (2026-12-24)\n\n### 🚀 Updated App Support\n\n* **vector:** Update patches for version 3.2.0 ([276fe84](https://github.com/byehi98/okish-morphe-patches/commit/276fe84e85da3c7d13545816f1b3ca7b104f24d7))",
+  "download_url": "https://github.com/byehi98/okish-morphe-patches/releases/download/v1.58.0-dev.4/patches-1.58.0-dev.4.mpp",
   "signature_download_url": "",
-  "version": "1.58.0-dev.3"
+  "version": "1.58.0-dev.4"
 }
