@@ -1,3 +1,9 @@
+## [1.58.0-dev.3](https://github.com/byehi98/okish-morphe-patches/compare/v1.58.0-dev.2...v1.58.0-dev.3) (2026-12-24)
+
+### 🚀 Updated App Support
+
+* **swampattack2:** Update patches for version 1.5.4 ([a0cbbb8](https://github.com/byehi98/okish-morphe-patches/commit/a0cbbb8d6a18ccc965e752d29c9e92c40a75ed2b))
+
 ## [1.58.0-dev.2](https://github.com/byehi98/okish-morphe-patches/compare/v1.58.0-dev.1...v1.58.0-dev.2) (2026-12-24)
 
 ### 🚀 Updated App Support
