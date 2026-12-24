@@ -34,17 +34,27 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 'lts/*'
+          node-version: '26'
           cache: 'npm'
 
       - name: Install dependencies
         run: npm install
 
       - name: Release
-        uses: cycjimmy/semantic-release-action@v6
         id: release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git tag --list | sort > /tmp/tags-before
+          ./node_modules/.bin/semantic-release
+          git tag --list | sort > /tmp/tags-after
+          NEW_TAG=$(comm -13 /tmp/tags-before /tmp/tags-after | tail -n 1)
+          if [ -n "$NEW_TAG" ]; then
+            echo "new_release_published=true" >> "$GITHUB_OUTPUT"
+            echo "new_release_git_tag=$NEW_TAG" >> "$GITHUB_OUTPUT"
+          else
+            echo "new_release_published=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Attest
         if: steps.release.outputs.new_release_published == 'true'

@@ -35,7 +35,7 @@ Direct URL:
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.57.0](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.57.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;202 patches total
+> **[v1.58.0-dev.6](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.58.0-dev.6)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;207 patches total
 <details>
 <summary>📦 Into the Dead 2&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
 <br>
@@ -200,7 +200,7 @@ Direct URL:
 
 **🎯 Supported versions:**
 
-| 1.3.956 |
+| 1.3.967 |
 | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
@@ -240,6 +240,25 @@ Direct URL:
 | [Bypass PairIP signature, license & VM gate](#bypass-pairip-signature-license-vm-gate) | Neutralises the PairIP signature and license gates, restores the virtualised lifecycle methods with real Unity delegating bodies, and skips the startup VM program. Required for every other 20 Minutes Till Dawn patch. Credits: fynnaly. |  |
 | [Free in-app purchases](#free-in-app-purchases) | Every shop purchase is granted instantly — no Google Play payment sheet, no real charge. Covers coins, packs, the one-year battle pass and the First Purchase / Ad-Free Forever bundles, which are claimed by tapping Buy once like any other product. |  |
 | [Remove ads & grant ad rewards](#remove-ads-grant-ad-rewards) | Removes every ad (rewarded, interstitial, app-open, banner, MREC) and grants rewarded-ad rewards instantly — no video ever plays, and no ad can appear anywhere in the game. |  |
+
+</details>
+
+<details>
+<summary>📦 Magic Tiles 3&nbsp;&nbsp;•&nbsp;&nbsp;5 patches</summary>
+<br>
+
+**🎯 Supported versions:**
+
+| 13.124.006 |
+| :---: |
+
+| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
+|----------|----------------|-----------|
+| [Bypass signature check](#bypass-signature-check) | Neutralises Amanotes' native signature check (CheckSignature.Check returns immediately) so a re-signed Magic Tiles 3 build does not log cheat detection or call Application.Quit(). Required for every other Magic Tiles 3 patch. |  |
+| [Free Ad Rewards](#free-ad-rewards) | Rewarded-video rewards are granted instantly when you tap a "watch ad" reward action — the game's own AdHelper.RewardFinishVideoAd(false) dispatcher runs directly, with no ad playback, loading UI or timeout wait. |  |
+| [Free In-App Purchases](#free-in-app-purchases) | Redirects IAPManager.BuyProductID straight to the game's local grant path (OnPurchaseSuccess), so diamond packs, VIP, remove-ads and song packs are granted instantly without Play billing. Client-side only. |  |
+| [Free VIP Pass](#free-vip-pass) | Forces Magic Tiles 3's VIP pass / subscription state on (get_IsVip, GetVipPass, GetVipPassNoLimmit, IsVipSubcriptionPurchase) and unlocks VIP-gated songs and album features. |  |
+| [Remove Ads](#remove-ads) | Forces Magic Tiles 3's remove-ads and VIP ad gates on (GetRemoveAds, get_Remove_ads, IsRemoveAdsPackage, AdHelper.IsVip) and its ad-show predicates off (CheckIfCanShowAds, IsEnoughMeStartForAds), so interstitials never show. |  |
 
 </details>
 
@@ -348,7 +367,7 @@ Direct URL:
 
 **🎯 Supported versions:**
 
-| 3.1.0 |
+| 3.2.0 |
 | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
@@ -630,7 +649,7 @@ Direct URL:
 
 **🎯 Supported versions:**
 
-| 8.0.3 |
+| 8.0.4 |
 | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
@@ -647,7 +666,7 @@ Direct URL:
 
 **🎯 Supported versions:**
 
-| 1.1111 |
+| 1.1200 |
 | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
@@ -1048,7 +1067,7 @@ Direct URL:
 
 **🎯 Supported versions:**
 
-| 1.5.3 |
+| 1.5.4 |
 | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |

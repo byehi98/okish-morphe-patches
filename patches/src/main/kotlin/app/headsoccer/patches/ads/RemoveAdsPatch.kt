@@ -7,9 +7,9 @@ import app.headsoccer.patches.shared.applyNativeEdits
 import app.morphe.patcher.patch.rawResourcePatch
 
 /**
- * Head Soccer 8.0.3 · **Remove Ads** — tapping an ad button never loads or plays a video.
+ * Head Soccer 8.0.4 · **Remove Ads** — tapping an ad button never loads or plays a video.
  *
- * Unity **6000.6.7f1 / IL2CPP** (`com.dnddream.headsoccer.android`, versionCode 412).
+ * Unity **6000.6.7f1 / IL2CPP** (`com.dnddream.headsoccer.android`, versionCode 414).
  *
  * ============================================================================
  * HOW THE ADS WORK — and why this patch is a stub, not a "blocker"
@@ -47,7 +47,7 @@ import app.morphe.patcher.patch.rawResourcePatch
  * Anchors: arm64 40 B window / 8 B write (`mov w0,#1 ; ret`); armv7 40 B window / 8 B write
  * (`mov r0,#1 ; bx lr`). Both windows were measured to occur exactly once in their `.so`.
  *
- * 8.0.3 (versionCode 412): `ShowAds` bytes are identical to 8.0.2 but the function moved —
+ * 8.0.4 (versionCode 414): `ShowAds` bytes are identical to 8.0.2 but the function moved —
  * arm64 RVA 0x1DC0EE8 (file 0x1DBCEE8), armv7 RVA 0xD199C8 (file 0xD199C8).
  */
 @Suppress("unused")
@@ -75,8 +75,8 @@ val headSoccerRemoveAdsPatch = rawResourcePatch(
 private val ARM64_ANCHORS = listOf(
     NativeAnchor(
         label = "AdsButton.ShowAds -> return true without loading an ad (arm64)",
-        rva = 0x1DC0EE8,
-        fileOffset = 0x1DBCEE8,
+        rva = 0x1DC410C,
+        fileOffset = 0x1DC010C,
         verifyHex = "fe4fbfa9083440b9f30300aae8000035683240f9a80000b4090d40f9002140f9011540f920013fd6",
         replacementHex = "20008052c0035fd6",
     ),
@@ -86,8 +86,8 @@ private val ARM64_ANCHORS = listOf(
 private val ARMV7_ANCHORS = listOf(
     NativeAnchor(
         label = "AdsButton.ShowAds -> return true without loading an ad (armv7)",
-        rva = 0xD199C8,
-        fileOffset = 0xD199C8,
+        rva = 0xD1B574,
+        fileOffset = 0xD1B574,
         verifyHex = "10402de90040a0e11c0090e5000050e30600001a440094e5000050e30300000a0c2090e5141090e5",
         replacementHex = "0100a0e31eff2fe1",
     ),

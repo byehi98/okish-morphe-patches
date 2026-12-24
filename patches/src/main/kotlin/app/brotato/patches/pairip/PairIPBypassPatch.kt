@@ -5,6 +5,33 @@ import app.morphe.patcher.patch.bytecodePatch
 import app.brotato.patches.shared.Constants.COMPATIBILITY_BROTATO
 
 /**
+ * Encodes a Java string as a smali `const-string` literal (including the surrounding quotes).
+ * Backslash, quote and ASCII controls are escaped; non-ASCII code units use `\uXXXX` so the
+ * emitted smali is plain ASCII regardless of the recovered vault value.
+ */
+private fun smaliStringLiteral(value: String): String = buildString {
+    append('"')
+    value.forEach { ch ->
+        when (ch) {
+            '\\' -> append("\\\\")
+            '"' -> append("\\\"")
+            '\n' -> append("\\n")
+            '\r' -> append("\\r")
+            '\t' -> append("\\t")
+            else -> {
+                val code = ch.code
+                if (code < 0x20 || code == 0x7f || code > 0x7e) {
+                    append("\\u%04x".format(code))
+                } else {
+                    append(ch)
+                }
+            }
+        }
+    }
+    append('"')
+}
+
+/**
  * **Brotato — PairIP bypass (L1).** Required for every other Brotato patch: without it a
  * re-signed build dies inside `AndroidManifest`'s `com.pairip.application.Application`
  * before Unity starts.
@@ -43,7 +70,7 @@ import app.brotato.patches.shared.Constants.COMPATIBILITY_BROTATO
  * ## Why the startup program is skipped
  *
  * `StartupLauncher.launch()` runs the VM program `assets/sVoVxhNPOfNVBcHC` (443,052 bytes,
- * magic `\x00IAP`, high entropy). That program is what **restores the 1,468 static strings**
+ * magic `\x00IAP`, high entropy). That program is what **restores the 1,521 static strings**
  * of the 32 obfuscated vault classes — the field declarations exist in DEX but nothing in Java
  * writes them. It is also the point where `libpairipcore.so` dies: the program is keyed to the
  * original signing certificate, so on a re-signed build the VM faults **on every ABI** —
@@ -81,7 +108,7 @@ val pairipBypassPatch = bytecodePatch(
     execute {
         // T0 — `StartupLauncher.launch()` runs the startup VM program
         // (`assets/sVoVxhNPOfNVBcHC`), which is the only thing that ever assigns the 32
-        // obfuscated static string-vault classes (1,468 fields, see VaultStrings.kt).
+        // obfuscated static string-vault classes (1,521 fields, see VaultStrings.kt).
         //
         // That program is **keyed to the original signing certificate**, so it cannot run on a
         // re-signed build on *any* ABI: verified on genuine arm64 hardware (Redmi K40,
@@ -91,28 +118,24 @@ val pairipBypassPatch = bytecodePatch(
         // already known for x86_64 (FNV-1a opcode handler) and houdini. There is therefore no
         // environment where letting the VM run is an option.
         //
-        // So the program is skipped and the vault is materialised here instead. The values
-        // must be **non-null and distinct**: several SDKs register every vault string as a
-        // settings key (e.g. `AppLovinSdkSettings` in `Lcom/applovin/impl/c5;`, whose
-        // `a(String, Object)` throws `IllegalArgumentException("Setting has already been
-        // used")`), so a shared `""` breaks their `<clinit>` with `ExceptionInInitializerError`.
-        // The field's own reference is unique and inert. Consumers that *require* a real value
-        // (reflection, `Charset.forName`) are gated individually — see T13/T14 and T16.
+        // So the program is skipped and the vault is materialised here with the real 1.3.967
+        // string values (recovered by aligning each vault reference against 1.3.956, where
+        // the same code sites still carried `const-string` literals). Functional values must
+        // be exact: several are used as Room/WorkManager column names, protobuf field names,
+        // Charset names, settings keys and `SharedPreferences` names — a synthetic field-ref
+        // placeholder crashes the SDKs rather than just disabling them. The two write-only
+        // fields keep a unique inert placeholder.
         PairipStartupLauncherFingerprint.method.addInstructions(
             0,
             buildString {
-                VAULT_FIELD_REFS.forEach { ref ->
-                    // `/` must not survive: SDKs use vault strings as `SharedPreferences`
-                    // names (`FirebaseAppCheck`'s `StorageHelper` formats
-                    // `"com.google.firebase.appcheck.store.%s"`), and
-                    // `ContextImpl.makeFilename` throws `IllegalArgumentException("...contains a
-                    // path separator")` for it — an uncaught exception on a Firebase worker
-                    // thread, which kills the process seconds into startup. Replacing the
-                    // separator (and only that) keeps every value unique and path-safe.
-                    appendLine("const-string v1, \"${ref.replace('/', '_')}\"")
-                    appendLine("sput-object v1, $ref:Ljava/lang/String;")
+                VAULT_FIELD_ENTRIES.forEach { entry ->
+                    val separator = entry.indexOf('\u0000')
+                    val ref = entry.substring(0, separator)
+                    val value = entry.substring(separator + 1)
+                    append("const-string v1, ${smaliStringLiteral(value)}\n")
+                    append("sput-object v1, $ref:Ljava/lang/String;\n")
                 }
-                appendLine("return-void")
+                append("return-void\n")
             },
         )
 

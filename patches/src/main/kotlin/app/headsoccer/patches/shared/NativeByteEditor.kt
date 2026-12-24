@@ -58,14 +58,14 @@ private const val SCAN_CHUNK = 1 shl 20
  * ============================================================================
  * WHAT THIS EDITS, AND WHY A `rawResourcePatch` IS THE ONLY WAY
  * ============================================================================
- * Head Soccer 8.0.3 (versionCode 412) is a **complete engine rewrite**: 7.x was
+ * Head Soccer 8.0.4 (versionCode 414) is a **complete engine rewrite**: 7.x was
  * cocos2d-x with the game logic split between `classes*.dex` and `libgame.so`;
  * 8.0 is Unity **6000.6.7f1 / IL2CPP** (`6000.6.7f1;IL2CPP;Release`), so there is
  * no gameplay Java left to fingerprint at all. The DEX of 8.0 carries only three
  * app-owned classes (`com.dnddream.hs.HSGpgsCloud`, `HSQuitGuard` and `share.R`);
  * every shop, ad and collab routine is C# compiled to native ARM inside
- * `lib/<abi>/libil2cpp.so` (8.0.3 arm64-v8a **88,772,040 B**, armeabi-v7a
- * **79,668,044 B**; the metadata is v108, `0xFAB11BAF`).
+ * `lib/<abi>/libil2cpp.so` (8.0.4 arm64-v8a **88,811,968 B**, armeabi-v7a
+ * **79,706,484 B**; the metadata is v108, `0xFAB11BAF`).
  *
  * A `bytecodePatch` cannot touch that: its context is `BytecodePatchContext`, and
  * the file API (`get(path, uncompress)`) exists only on `ResourcePatchContext`.
@@ -179,7 +179,7 @@ private const val SCAN_CHUNK = 1 shl 20
  * ============================================================================
  * DO NOT — packaging rules this patch set must never violate
  * ============================================================================
- * 1. **NEVER bump `versionCode` (412).** The 8.0.3 bundle's split names and the
+ * 1. **NEVER bump `versionCode` (414).** The 8.0.4 bundle's split names and the
  *    off-store install state are tied to it; there is no OBB to rename and the
  *    patches do not need a new code.
  * 2. **NEVER touch `assets/bin/Data/Managed/Metadata/global-metadata.dat`**

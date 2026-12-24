@@ -123,14 +123,14 @@ private const val REWARD_STUB_ARM32 = "0100A0E31EFF2FE1"
 private val ARM64_REWARD_SITES = listOf(
     RewardGate(
         label = "player.AreInterstitialsDisabled -> true (no forced interstitials)",
-        rva = 0x22C8F08,
-        fileOffset = 0x22C4F08,
+        rva = 0x235949C,
+        fileOffset = 0x235549C,
         expectWords = arrayOf("F81F0FFE", "F9400C08", "B4000128", "F9406500"),
     ),
     RewardGate(
         label = "player.AreVideoAdsDisabled -> true (instant rewarded)",
-        rva = 0x22C8F38,
-        fileOffset = 0x22C4F38,
+        rva = 0x23594CC,
+        fileOffset = 0x23554CC,
         expectWords = arrayOf("F81F0FFE", "F9400C08", "B4000128", "F9406500"),
     ),
 )
@@ -138,14 +138,14 @@ private val ARM64_REWARD_SITES = listOf(
 private val ARM32_REWARD_SITES = listOf(
     RewardGate(
         label = "player.AreInterstitialsDisabled -> true (no forced interstitials)",
-        rva = 0x11AC034,
-        fileOffset = 0x11AC034,
+        rva = 0x1230DBC,
+        fileOffset = 0x1230DBC,
         expectWords = arrayOf("E92D4010", "E590400C", "E3540000", "1A000000"),
     ),
     RewardGate(
         label = "player.AreVideoAdsDisabled -> true (instant rewarded)",
-        rva = 0x11AC06C,
-        fileOffset = 0x11AC06C,
+        rva = 0x1230DF4,
+        fileOffset = 0x1230DF4,
         expectWords = arrayOf("E92D4010", "E590400C", "E3540000", "1A000000"),
     ),
 )

@@ -145,6 +145,15 @@ private const val AD_SHIM = """
     if (!data || typeof data !== "object") return;
     if (data.messageTarget === "sdk") return;
 
+    // The portal's FakeAdsGate mounts on Android and posts a synthetic
+    // `requestAd` to this same window with a `probeId`, followed immediately by
+    // `adRequestProbeEnd`. It expects its own window listener to see both; if
+    // the `requestAd` is stopped, it treats that as an ad blocker and renders
+    // the "Time to update" ForceUpdateScreen inside FakeAdsGate (this is what
+    // appeared on the second launch). Real game ad requests come from an
+    // iframe, so leave same-window probe messages untouched.
+    if (event.source === window || typeof data.probeId === "string") return;
+
     var adType = null;
     if (data.type === "requestAd" && data.data && typeof data.data.adType === "string") {
       adType = data.data.adType;
