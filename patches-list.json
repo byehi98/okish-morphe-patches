@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.58.0",
+  "version": "1.58.1-dev.1",
   "patches": [
     {
       "name": "AD Instant Rewards",
@@ -121,7 +121,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "4.189.0",
+              "version": "4.189.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -1491,7 +1491,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "0.0.3702",
+              "version": "0.0.3741",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -1960,10 +1960,10 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.13.8",
+              "version": "1.13.9",
               "versionCodes": {
-                "ARM64_V8A": 481,
-                "ARMEABI_V7A": 481
+                "ARM64_V8A": 482,
+                "ARMEABI_V7A": 482
               },
               "isExperimental": false,
               "minSdk": null,
@@ -2019,10 +2019,10 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.13.8",
+              "version": "1.13.9",
               "versionCodes": {
-                "ARM64_V8A": 481,
-                "ARMEABI_V7A": 481
+                "ARM64_V8A": 482,
+                "ARMEABI_V7A": 482
               },
               "isExperimental": false,
               "minSdk": null,
@@ -2102,10 +2102,10 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.13.8",
+              "version": "1.13.9",
               "versionCodes": {
-                "ARM64_V8A": 481,
-                "ARMEABI_V7A": 481
+                "ARM64_V8A": 482,
+                "ARMEABI_V7A": 482
               },
               "isExperimental": false,
               "minSdk": null,
@@ -2526,7 +2526,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "0.0.3702",
+              "version": "0.0.3741",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -2578,7 +2578,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "4.189.0",
+              "version": "4.189.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -3683,7 +3683,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "0.0.3702",
+              "version": "0.0.3741",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -3983,10 +3983,10 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.13.8",
+              "version": "1.13.9",
               "versionCodes": {
-                "ARM64_V8A": 481,
-                "ARMEABI_V7A": 481
+                "ARM64_V8A": 482,
+                "ARMEABI_V7A": 482
               },
               "isExperimental": false,
               "minSdk": null,
@@ -5242,7 +5242,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "4.189.0",
+              "version": "4.189.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -5429,10 +5429,10 @@
           "signatures": null,
           "targets": [
             {
-              "version": "1.13.8",
+              "version": "1.13.9",
               "versionCodes": {
-                "ARM64_V8A": 481,
-                "ARMEABI_V7A": 481
+                "ARM64_V8A": 482,
+                "ARMEABI_V7A": 482
               },
               "isExperimental": false,
               "minSdk": null,

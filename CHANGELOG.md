@@ -1,3 +1,11 @@
+## [1.58.1-dev.1](https://github.com/byehi98/okish-morphe-patches/compare/v1.58.0...v1.58.1-dev.1) (2026-12-25)
+
+### 🚀 Updated App Support
+
+* **deadtarget:** Update patches for version 4.189.1 ([b250290](https://github.com/byehi98/okish-morphe-patches/commit/b25029023b7d546adb1443f2d1830614ba75281e))
+* **magicsort:** Update patches for version 0.0.3741 ([8c3bf74](https://github.com/byehi98/okish-morphe-patches/commit/8c3bf74431a29f8f3a80ee051f858be5ce859e76))
+* **pianotiles2:** Update target app version to 1.13.9 ([5defeeb](https://github.com/byehi98/okish-morphe-patches/commit/5defeeb6030f548121784a50317f42b97110f482))
+
 ## [1.58.0](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0...v1.58.0) (2026-12-24)
 
 ### 🐛 Bug Fixes
