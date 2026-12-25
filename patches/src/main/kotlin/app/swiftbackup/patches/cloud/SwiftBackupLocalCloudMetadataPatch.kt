@@ -19,6 +19,12 @@ import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 
 private const val LOCAL_DB = "Lapp/morphe/extension/swiftbackup/LocalDb;"
 private const val INIT_METHOD = "morpheLocalDbInit"
+private const val MEGA_CREDENTIALS =
+    "Lorg/swiftapps/swiftbackup/cloud/clients/MegaClient${'$'}Credentials;"
+private const val MEGA_LOGIN_RESULT =
+    "Lorg/swiftapps/swiftbackup/cloud/protocols/mega/MegaLoginResult;"
+private const val MEGA_LOGIN_SUCCESS =
+    "Lorg/swiftapps/swiftbackup/cloud/protocols/mega/MegaLoginResult${'$'}Success;"
 
 // Looked up by name from LocalDb; keep in sync with the extension.
 private const val SEED_METHOD = "morpheLocalDbSeed"
@@ -32,7 +38,9 @@ private const val CLOUD_FILE_NAME = "morphe_local_db.json"
  * This keeps the database client permanently offline and backs it with a JSON file instead:
  * the tree is seeded as server data on Repo init and every outgoing write is stored locally,
  * echoed back as a server overwrite and acked. The extension also syncs the file to the root folder
- * of the connected cloud (SMB, WebDAV, ...), so other devices and reinstalls see the same backups.
+ * of the connected cloud, so other devices and reinstalls see the same backups. Generic file-based
+ * clouds (b92: SMB, WebDAV, Filen, ...) go through their hj1 client; Mega still uses a legacy
+ * client (ah5, not a b92), so it gets its own branch over the Mega protocol layer (zi5/k48).
  */
 @Suppress("unused")
 val swiftBackupLocalCloudMetadataPatch = bytecodePatch(
@@ -138,7 +146,8 @@ val swiftBackupLocalCloudMetadataPatch = bytecodePatch(
         """)
 
         // Active cloud client (hj1) if a cloud is connected and it is a generic file-based one
-        // (b92: SMB, WebDAV, ...); null otherwise.
+        // (b92: SMB, WebDAV, Filen, ...); null otherwise. Mega's legacy client (ah5) is not a
+        // b92 and is handled by the Mega helpers below.
         addStaticHelper("morpheCloudClient", listOf(), "Lhj1;", 2, """
             invoke-static {}, Ltd1;->m()Laf1;
             move-result-object v0
@@ -167,11 +176,159 @@ val swiftBackupLocalCloudMetadataPatch = bytecodePatch(
             return-object v0
         """)
 
+        // Mega path: legacy client, so the folder name keeps the "Swift Backup (<hash>)" form.
+        addStaticHelper("morpheMegaPath", listOf(), "Ljava/lang/String;", 3, """
+            invoke-static {}, Ltd1;->g()Laf1;
+            move-result-object v0
+            invoke-virtual {v0}, Laf1;->getMainCloudFolderName()Ljava/lang/String;
+            move-result-object v0
+            const-string v1, "/$CLOUD_FILE_NAME"
+            invoke-virtual {v0, v1}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+            move-result-object v0
+            return-object v0
+        """)
+
+        // Mirrors the login half of ah5.n() (MegaClient.startCheckAccess): load stored
+        // credentials into the protocol layer and log in. False when not usable.
+        addStaticHelper("morpheMegaReady", listOf(), "Z", 4, """
+            invoke-static {}, Lah5;->p()$MEGA_CREDENTIALS
+            move-result-object v0
+            invoke-virtual {v0}, $MEGA_CREDENTIALS->isValid()Z
+            move-result v1
+            if-nez v1, :valid
+            const/4 v0, 0x0
+            return v0
+            :valid
+            invoke-static {v0}, Lzi5;->d($MEGA_CREDENTIALS)V
+            sget-object v0, Lk48;->a:Lk48;
+            const/4 v1, 0x0
+            invoke-virtual {v0, v1}, Lk48;->i(Ljava/lang/String;)$MEGA_LOGIN_RESULT
+            move-result-object v0
+            instance-of v0, v0, $MEGA_LOGIN_SUCCESS
+            return v0
+        """)
+
+        // null: Mega not usable. Empty array: connected, but nothing stored yet.
+        // The download itself is zi5.b (what the Mega download session ch5 runs); the
+        // ds2/ch5/p92 objects only carry the sink file and progress/cancel state, and the
+        // session is never started, so its progress callback stays a no-op.
+        addStaticHelper("morpheMegaDownload", listOf(), "[B", 12, """
+            invoke-static {}, $helper->morpheMegaReady()Z
+            move-result v0
+            if-nez v0, :ready
+            const/4 v0, 0x0
+            return-object v0
+            :ready
+            invoke-static {}, $helper->morpheMegaPath()Ljava/lang/String;
+            move-result-object v0
+            sget-object v1, Lk48;->a:Lk48;
+            invoke-virtual {v1, v0}, Lk48;->d(Ljava/lang/String;)Z
+            move-result v1
+            if-nez v1, :exists
+            const/4 v0, 0x0
+            new-array v0, v0, [B
+            return-object v0
+            :exists
+            invoke-static {}, $LOCAL_DB->syncTempFile()Ljava/io/File;
+            move-result-object v1
+            new-instance v2, Lfc3;
+            const/4 v7, 0x3
+            invoke-direct {v2, v1, v7}, Lfc3;-><init>(Ljava/io/File;I)V
+            new-instance v3, Lds2;
+            move-object v4, v0
+            const/4 v5, 0x0
+            const-wide/16 v6, 0x0
+            move-object v8, v2
+            invoke-direct/range {v3 .. v8}, Lds2;-><init>(Ljava/lang/String;IJLfc3;)V
+            new-instance v4, Lch5;
+            sget-object v7, Lzi5;->a:Lzi5;
+            invoke-direct {v4, v7, v3}, Lch5;-><init>(Lzi5;Lds2;)V
+            new-instance v5, Lp92;
+            invoke-direct {v5, v4}, Lp92;-><init>(Lch5;)V
+            new-instance v6, La29;
+            const/16 v7, 0xa
+            invoke-direct {v6, v7}, La29;-><init>(I)V
+            invoke-static {v0, v2, v6, v5}, Lzi5;->b(Ljava/lang/String;Lfc3;La29;Lp92;)V
+            new-instance v3, Ljava/io/FileInputStream;
+            invoke-direct {v3, v1}, Ljava/io/FileInputStream;-><init>(Ljava/io/File;)V
+            invoke-static {v3}, Lg01;->D(Ljava/io/InputStream;)[B
+            move-result-object v0
+            invoke-virtual {v3}, Ljava/io/FileInputStream;->close()V
+            invoke-virtual {v1}, Ljava/io/File;->delete()Z
+            return-object v0
+        """)
+
+        // Upload is at8.B (what the Mega upload session jj5 runs). Mega allows duplicate
+        // names in a folder, so an existing copy is deleted first. The uq8/jj5/ij5 objects
+        // only carry the source file and progress state; the session is never started.
+        addStaticHelper("morpheMegaUpload", listOf("[B"), "Z", 12, """
+            invoke-static {}, $helper->morpheMegaReady()Z
+            move-result v0
+            if-nez v0, :ready
+            const/4 v0, 0x0
+            return v0
+            :ready
+            invoke-static {}, Ltd1;->g()Laf1;
+            move-result-object v0
+            invoke-virtual {v0}, Laf1;->getMainCloudFolderName()Ljava/lang/String;
+            move-result-object v0
+            sget-object v1, Lk48;->a:Lk48;
+            invoke-virtual {v1, v0}, Lk48;->c(Ljava/lang/String;)Z
+            invoke-static {}, $helper->morpheMegaPath()Ljava/lang/String;
+            move-result-object v0
+            sget-object v1, Lk48;->a:Lk48;
+            invoke-virtual {v1, v0}, Lk48;->d(Ljava/lang/String;)Z
+            move-result v1
+            if-eqz v1, :fresh
+            invoke-static {v0}, Lzi5;->a(Ljava/lang/String;)V
+            :fresh
+            invoke-static {}, $LOCAL_DB->syncTempFile()Ljava/io/File;
+            move-result-object v1
+            new-instance v2, Ljava/io/FileOutputStream;
+            invoke-direct {v2, v1}, Ljava/io/FileOutputStream;-><init>(Ljava/io/File;)V
+            invoke-virtual {v2, v11}, Ljava/io/FileOutputStream;->write([B)V
+            invoke-virtual {v2}, Ljava/io/FileOutputStream;->close()V
+            new-instance v2, Lfc3;
+            const/4 v3, 0x3
+            invoke-direct {v2, v1, v3}, Lfc3;-><init>(Ljava/io/File;I)V
+            move-object v4, v2
+            new-instance v3, Luq8;
+            const/4 v5, 0x0
+            const/4 v6, 0x0
+            const/4 v7, 0x0
+            const/4 v8, 0x0
+            invoke-direct/range {v3 .. v8}, Luq8;-><init>(Lfc3;IZLjava/lang/String;Z)V
+            new-instance v4, Ljj5;
+            sget-object v5, Lzi5;->a:Lzi5;
+            invoke-direct {v4, v5, v3}, Ljj5;-><init>(Lzi5;Luq8;)V
+            new-instance v5, Lij5;
+            invoke-direct {v5, v4}, Lij5;-><init>(Ljj5;)V
+            new-instance v6, La29;
+            const/16 v7, 0xa
+            invoke-direct {v6, v7}, La29;-><init>(I)V
+            invoke-static {v2, v0, v6, v5}, Lat8;->B(Lfc3;Ljava/lang/String;La29;Lij5;)V
+            invoke-virtual {v1}, Ljava/io/File;->delete()Z
+            const/4 v0, 0x1
+            return v0
+        """)
+
         // null: no usable client. Empty array: connected, but nothing stored yet.
+        // Mega (ah5) is not a b92, so it branches to the Mega helpers above.
         addStaticHelper(DOWNLOAD_METHOD, listOf(), "[B", 3, """
             invoke-static {}, $helper->morpheCloudClient()Lhj1;
             move-result-object v0
             if-nez v0, :client
+            invoke-static {}, Ltd1;->m()Laf1;
+            move-result-object v0
+            if-eqz v0, :none
+            invoke-static {}, Ltd1;->d()Lwd1;
+            move-result-object v0
+            instance-of v1, v0, Lah5;
+            if-eqz v1, :none
+            invoke-static {}, $helper->morpheMegaDownload()[B
+            move-result-object v0
+            return-object v0
+            :none
             const/4 v0, 0x0
             return-object v0
             :client
@@ -200,6 +357,17 @@ val swiftBackupLocalCloudMetadataPatch = bytecodePatch(
             invoke-static {}, $helper->morpheCloudClient()Lhj1;
             move-result-object v0
             if-nez v0, :client
+            invoke-static {}, Ltd1;->m()Laf1;
+            move-result-object v0
+            if-eqz v0, :none
+            invoke-static {}, Ltd1;->d()Lwd1;
+            move-result-object v0
+            instance-of v1, v0, Lah5;
+            if-eqz v1, :none
+            invoke-static {v7}, $helper->morpheMegaUpload([B)Z
+            move-result v0
+            return v0
+            :none
             const/4 v0, 0x0
             return v0
             :client
