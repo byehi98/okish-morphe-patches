@@ -35,7 +35,7 @@ Direct URL:
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.58.1-dev.1](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.58.1-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;207 patches total
+> **[v1.59.0-dev.1](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.59.0-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;207 patches total
 <details>
 <summary>📦 Into the Dead 2&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
 <br>
@@ -150,7 +150,7 @@ Direct URL:
 |----------|----------------|-----------|
 | [Bypass PairIP license check](#bypass-pairip-license-check) | Disables PairIP (com.pairip.licensecheck) verification: no install-source check, no Play licensing bind, no paywall and no delayed process exit. Required for sideloaded or re-signed APKs, which PairIP would otherwise close after 30 seconds with LicenseActivity plus System.exit(0). |  |
 | [Bypass installer tamper check](#bypass-installer-tamper-check) | Disables the installer-package blacklist in CrazyGamesApplication.onCreate and in the portal's document-start bundle. Without it, an APK installed by Morphe Manager (installer app.morphe.manager) is killed during startup and, if it survives, shows the "Time to update" wall. adb-installed builds are unaffected. No gameplay impact. |  |
-| [Google login via MicroG-RE](#google-login-via-microg-re) | Redirects Google Play Services to MicroG-RE (app.revanced.android.gms), spoofs the original package + signing certificate for Google's OAuth check, and forces the legacy Google Sign-In flow, so "Continue with Google" works on a re-signed build. Requires MicroG-RE installed and signed in; the patched app must replace the Play install. Does not help with stock GMS; the email login needs no patch. |  |
+| [Google login via Morphe MicroG](#google-login-via-morphe-microg) | Redirects Google Play Services to Morphe MicroG (app.morphe.android.gms), spoofs the original package + signing certificate for Google's OAuth check, and forces the legacy Google Sign-In flow, so "Continue with Google" works on a re-signed build. Requires Morphe MicroG installed and signed in; the patched app must replace the Play install. Does not help with stock GMS; the email login needs no patch. |  |
 | [Remove ads and unlock ad rewards](#remove-ads-and-unlock-ad-rewards) | Suppresses every midroll and rewarded ad (native AdMob and Web ad providers) and answers the game's ad request locally, so rewards are granted without watching a video. No ad request ever reaches the portal or AdMob. |  |
 
 </details>
@@ -450,7 +450,7 @@ Direct URL:
 | [Unlimited Energy](#unlimited-energy) | Keeps energy full: the native clamp in libil2cpp.so always stores the maximum value through the game's real setter, so spending never drains energy (arm64-v8a + armeabi-v7a). |  |
 | [Unlimited Gems](#unlimited-gems) | Shows 1,000,000,000 gems and makes every gem purchase pass its affordability check (native libil2cpp.so, arm64-v8a + armeabi-v7a). The real stored balance is not modified. |  |
 | [Unlimited Shadow Orbs (Display)](#unlimited-shadow-orbs-display) | Shows 9999 for every wallet currency read through the descriptor getter — all three Shadow Orbs, forge materials and raid currency. Cosmetic only: it does not create or grant orbs and does not change craft outcomes (use Force Enchant Button for that), and the inflated values can be written back into the save; the server re-syncs on login (native libil2cpp.so, arm64-v8a + armeabi-v7a). On by default — turn it off if a shop price or a cheat detector complains about the 9999. |  |
-| [[Experimental] Play Games via MicroG-RE](#experimental-play-games-via-microg-re) | [EXPERIMENTAL / BAN RISK] Routes only the Play Games sign-in and Games API clients to MicroG-RE (app.revanced.android.gms) and spoofs the original Nekki signing certificate, so a re-signed build can authenticate to the game's online backend. The game's servers will see a valid Google identity for a modified app, which breaks the game's terms of service and can get the account banned — use a throwaway account only. Requires MicroG-RE installed and signed in. Ads and Firebase stay on real Google Play Services. Not needed for offline play. |  |
+| [[Experimental] Play Games via Morphe MicroG](#experimental-play-games-via-morphe-microg) | [EXPERIMENTAL / BAN RISK] Routes only the Play Games sign-in and Games API clients to Morphe MicroG (app.morphe.android.gms) and spoofs the original Nekki signing certificate, so a re-signed build can authenticate to the game's online backend. The game's servers will see a valid Google identity for a modified app, which breaks the game's terms of service and can get the account banned — use a throwaway account only. Requires Morphe MicroG installed and signed in. Ads and Firebase stay on real Google Play Services. Not needed for offline play. |  |
 
 </details>
 

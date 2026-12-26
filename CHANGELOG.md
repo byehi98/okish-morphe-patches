@@ -1,3 +1,9 @@
+## [1.59.0-dev.1](https://github.com/byehi98/okish-morphe-patches/compare/v1.58.1-dev.1...v1.59.0-dev.1) (2026-12-26)
+
+### ✨ New Features
+
+* **microg:** Update MicroG-RE references to Morphe MicroG 8.0+ ([5a50b35](https://github.com/byehi98/okish-morphe-patches/commit/5a50b35e0930e381e9d8e91cd9ff003441b88a07))
+
 ## [1.58.1-dev.1](https://github.com/byehi98/okish-morphe-patches/compare/v1.58.0...v1.58.1-dev.1) (2026-12-25)
 
 ### 🚀 Updated App Support
