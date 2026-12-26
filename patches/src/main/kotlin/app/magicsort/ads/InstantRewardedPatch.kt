@@ -139,10 +139,10 @@ val instantRewardedPatch = rawResourcePatch(
  */
 private val SHOW_REWARDED_SUCCESS_TAIL_ARM64 = NativeAnchor(
     label = "AdService.ShowRewarded -> branch to success tail (task completes true, no provider deref)",
-    rva = 0x147DAA8,
-    fileOffset = 0x147DAA8,
-    verifyHex = "e8020034f40f00b4950e40f9150a00b42a1a02d0a80240f9",
-    replacementHex = "6e000014",
+    rva = 0x1491D9C,
+    fileOffset = 0x1491D9C,
+    verifyHex = "e8020034171b00b4f40e40f9941800b4ea1a02d0880240f9",
+    replacementHex = "c6000014",
 )
 
 /**
@@ -165,10 +165,10 @@ private val SHOW_REWARDED_SUCCESS_TAIL_ARM64 = NativeAnchor(
  */
 private val SHOW_REWARDED_SUCCESS_TAIL_V7A = NativeAnchor(
     label = "AdService.ShowRewarded -> completion block with result true (no provider deref)",
-    rva = 0xC08F38,
-    fileOffset = 0xC08F38,
-    verifyHex = "000051e31900000a000057e30000001a6e09f8eb0c5097e5",
-    replacementHex = "0180a0e3960000ea",
+    rva = 0xC240C8,
+    fileOffset = 0xC240C8,
+    verifyHex = "000051e31900000a000054e30000001a66acf7eb0c5094e5",
+    replacementHex = "0150a0e30c0100ea",
 )
 
 /**
@@ -184,9 +184,9 @@ private val SHOW_REWARDED_SUCCESS_TAIL_V7A = NativeAnchor(
  */
 private val IS_REWARDED_READY_ARM64 = NativeAnchor(
     label = "AdService.IsRewardedReady -> true (no endless loading bar on watch-ad offers)",
-    rva = 0x147BB88,
-    fileOffset = 0x147BB88,
-    verifyHex = "f40f1ef8f37b01a9743d02d0886a6739f30300aac8000037",
+    rva = 0x148FDB0,
+    fileOffset = 0x148FDB0,
+    verifyHex = "f40f1ef8f37b01a9543e029088ea6239f30300aac8000037",
     replacementHex = "20008052c0035fd6",
 )
 
@@ -205,8 +205,8 @@ private val IS_REWARDED_READY_ARM64 = NativeAnchor(
  */
 private val IS_REWARDED_READY_V7A = NativeAnchor(
     label = "AdService.IsRewardedReady -> true (no endless loading bar on watch-ad offers)",
-    rva = 0xC06588,
-    fileOffset = 0xC06588,
-    verifyHex = "30482de9a4509fe50040a0e105508fe00000d5e5000050e30400001a90009fe500009fe78e13f8eb0100a0e30000c5e5",
+    rva = 0xC218FC,
+    fileOffset = 0xC218FC,
+    verifyHex = "30482de9a4509fe50040a0e105508fe00000d5e5000050e30400001a90009fe500009fe70db6f7eb0100a0e30000c5e5",
     replacementHex = "0100a0e31eff2fe1",
 )

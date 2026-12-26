@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-24T16:30:50",
-  "description": "## [1.58.0](https://github.com/byehi98/okish-morphe-patches/compare/v1.57.0...v1.58.0) (2026-12-24)\n\n### 🐛 Bug Fixes\n\n* **crazygames:** Skip probe messages in RemoveAdsPatch ([3090968](https://github.com/byehi98/okish-morphe-patches/commit/30909689cd171cb2f6fff18d6bdcb4001ef9507b))\n\n### ✨ New Features\n\n* **magic-tiles-3:** Add initial Magic Tiles 3 patches for version ([30a8bae](https://github.com/byehi98/okish-morphe-patches/commit/30a8bae9947fc0f486075e47d14fba767b7d957f))\n\n### 🚀 Updated App Support\n\n* **brotato:** Update patches for version 1.3.967 ([db93d67](https://github.com/byehi98/okish-morphe-patches/commit/db93d67d9d3f60ada5d94a239ecd3bd90eb3579b))\n* **headsoccer:** Update patches for version 8.0.4 ([cf1ca55](https://github.com/byehi98/okish-morphe-patches/commit/cf1ca555b5db371af8e372b6ff314469d20d292d))\n* **progressbar95:** Update target app version to 1.1200 ([a2db60f](https://github.com/byehi98/okish-morphe-patches/commit/a2db60f4604dbaf99b8922a06da9e5de1c7624cf))\n* **swampattack2:** Update patches for version 1.5.4 ([a0cbbb8](https://github.com/byehi98/okish-morphe-patches/commit/a0cbbb8d6a18ccc965e752d29c9e92c40a75ed2b))\n* **vector:** Update patches for version 3.2.0 ([276fe84](https://github.com/byehi98/okish-morphe-patches/commit/276fe84e85da3c7d13545816f1b3ca7b104f24d7))",
-  "download_url": "https://github.com/byehi98/okish-morphe-patches/releases/download/v1.58.0/patches-1.58.0.mpp",
+  "created_at": "2026-12-26T04:56:40",
+  "description": "## [1.59.0-dev.1](https://github.com/byehi98/okish-morphe-patches/compare/v1.58.1-dev.1...v1.59.0-dev.1) (2026-12-26)\n\n### ✨ New Features\n\n* **microg:** Update MicroG-RE references to Morphe MicroG 8.0+ ([5a50b35](https://github.com/byehi98/okish-morphe-patches/commit/5a50b35e0930e381e9d8e91cd9ff003441b88a07))",
+  "download_url": "https://github.com/byehi98/okish-morphe-patches/releases/download/v1.59.0-dev.1/patches-1.59.0-dev.1.mpp",
   "signature_download_url": "",
-  "version": "1.58.0"
+  "version": "1.59.0-dev.1"
 }
