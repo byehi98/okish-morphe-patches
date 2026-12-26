@@ -22,12 +22,15 @@ import org.w3c.dom.Element
 
 private const val GMS_PACKAGE = "com.google.android.gms"
 
-/** MicroG-RE ships under the ReVanced-era vendor id (kept for compatibility). */
-private const val MICROG_PACKAGE = "app.revanced.android.gms"
+/**
+ * Morphe MicroG 8.0+ ships under the `app.morphe.android.gms` application id (MicroG 7 and
+ * older used `app.revanced.android.gms`).
+ */
+private const val MICROG_PACKAGE = "app.morphe.android.gms"
 
 /**
  * Shadow Fight 2's original Play signing certificate SHA-1, lowercase hex as returned by
- * `apksigner verify --print-certs base.apk` on the untouched APK. MicroG-RE reads it from the
+ * `apksigner verify --print-certs base.apk` on the untouched APK. Morphe MicroG reads it from the
  * `SPOOFED_PACKAGE_SIGNATURE` meta-data, hex-decodes it in `spoofBytesSignature`, and sends it to
  * Google as `client_sig` — that is what makes Nekki's OAuth client (package + original cert) match
  * again on a re-signed build.
@@ -54,12 +57,12 @@ private const val SIGNIN_CLIENT_ACTION = "$GMS_PACKAGE.auth.api.signin.service.S
 private const val SIGNIN_HUB_ACTIVITY = "Lcom/google/android/gms/auth/api/signin/internal/SignInHubActivity;"
 private const val SIGNIN_HUB_ACTION = "$GMS_PACKAGE.auth.GOOGLE_SIGN_IN"
 
-private const val ERROR_PREFIX = "Shadow Fight 2 Play Games via MicroG-RE"
+private const val ERROR_PREFIX = "Shadow Fight 2 Play Games via Morphe MicroG"
 
 /**
- * Shadow Fight 2 2.46.0 — **Play Games via MicroG-RE** (opt-in, disabled by default).
+ * Shadow Fight 2 2.46.0 — **Play Games via Morphe MicroG** (opt-in, disabled by default).
  *
- * > **BAN RISK:** routing a *modified* client through MicroG-RE makes Nekki's servers see a valid
+ * > **BAN RISK:** routing a *modified* client through Morphe MicroG makes Nekki's servers see a valid
  * > Google identity attached to an app whose signature/behaviour no longer matches the Play build.
  * > That breaks the game's terms of service and **can get the Google/game account banned**. Only
  * > use this experiment with a throwaway account, and only if you accept that risk. The patch is
@@ -70,8 +73,8 @@ private const val ERROR_PREFIX = "Shadow Fight 2 Play Games via MicroG-RE"
  * SmartFox backend. GPGS is bundled as `play-services-games-v2@@21.0.0` plus
  * `play-services-auth@@20.7.0`, and `com.google.games.bridge.*` drives games-v2 `PlayGames`.
  * On a re-signed build Google rejects the OAuth request because the package + signing certificate
- * no longer match Nekki's client (`Auth ... not registered to use OAuth2.0` on device). MicroG-RE
- * (`app.revanced.android.gms`) implements the exact API SF2 calls — including
+ * no longer match Nekki's client (`Auth ... not registered to use OAuth2.0` on device). Morphe MicroG
+ * (`app.morphe.android.gms`) implements the exact API SF2 calls — including
  * `IGamesService.requestServerSideAccess` — and, given the spoofed original certificate, presents
  * Nekki's client identity to Google again.
  *
@@ -84,21 +87,21 @@ private const val ERROR_PREFIX = "Shadow Fight 2 Play Games via MicroG-RE"
  * also rewrite AdMob/Firebase/measurement):
  *
  *  1. `Lcom/google/android/gms/internal/games_v2/zzp;` — games-v2 connect/sign-in client.
- *     `getStartServiceAction()` → `app.revanced.android.gms.games.internal.connect.service.START`,
- *     and a `getStartServicePackage()` override returning `app.revanced.android.gms`.
+ *     `getStartServiceAction()` → `app.morphe.android.gms.games.internal.connect.service.START`,
+ *     and a `getStartServicePackage()` override returning `app.morphe.android.gms`.
  *  2. `Lcom/google/android/gms/games/internal/zzah;` — `IGamesService` client used by
- *     `requestServerSideAccess`. Action → `app.revanced.android.gms.games.service.START`, plus the
+ *     `requestServerSideAccess`. Action → `app.morphe.android.gms.games.service.START`, plus the
  *     same package override.
  *  3. `Lcom/google/android/gms/auth/api/signin/internal/zbe;` — legacy interactive Sign-In client.
- *     Action → `app.revanced.android.gms.auth.api.signin.service.START`, plus the package override.
+ *     Action → `app.morphe.android.gms.auth.api.signin.service.START`, plus the package override.
  *  4. `Lcom/google/android/gms/auth/api/signin/internal/SignInHubActivity;` — the private
  *     `zbe(String)` fallback receives the *inbound* action (the original
  *     `com.google.android.gms.auth.GOOGLE_SIGN_IN` that `onCreate` already validated), overwrites
  *     its `p1` parameter with the microG action so the outbound `new Intent(p1)` targets
- *     `app.revanced.android.gms.auth.GOOGLE_SIGN_IN`, and rewrites the `setPackage` literal
- *     `com.google.android.gms` → `app.revanced.android.gms`. microG's `AuthSignInActivity` /
- *     `AuthSignInService` only declare the `app.revanced...` actions. `onCreate`'s inbound check
- *     is left untouched.
+ *     `app.morphe.android.gms.auth.GOOGLE_SIGN_IN`, and rewrites the `setPackage` literal
+ *     `com.google.android.gms` → `app.morphe.android.gms`. Morphe MicroG's `AuthSignInActivity` /
+ *     `AuthSignInService` only declare the `app.morphe...` actions (verified against the 8.0.0
+ *     manifest). `onCreate`'s inbound check is left untouched.
  *
  * WHY THE PACKAGE OVERRIDE (AND NOT `BaseGmsClient`): `BaseGmsClient` builds
  * `new Intent(action).setPackage(getStartServicePackage())`, with `getStartServicePackage()`
@@ -113,25 +116,25 @@ private const val ERROR_PREFIX = "Shadow Fight 2 Play Games via MicroG-RE"
  * (`com.google.android.gms.games.key.*`, `.games.APP_ID`, `.games.version`), and any
  * ads/measurement/cloudmessaging literal are never touched.
  *
- * MANIFEST: declares `app.revanced.android.gms` in the existing `<queries>` block (targetSdk 35
+ * MANIFEST: declares `app.morphe.android.gms` in the existing `<queries>` block (targetSdk 35
  * hides it otherwise) and adds
- * `app.revanced.android.gms.SPOOFED_PACKAGE_SIGNATURE` = [ORIGINAL_SIGNER_SHA1] under
+ * `app.morphe.android.gms.SPOOFED_PACKAGE_SIGNATURE` = [ORIGINAL_SIGNER_SHA1] under
  * `<application>`. `SPOOFED_PACKAGE_NAME` is intentionally omitted — the app keeps its own
  * package name.
  *
- * REQUIREMENTS: MicroG-RE installed and signed in with the Google account; the patched app must
+ * REQUIREMENTS: Morphe MicroG 8.0+ installed and signed in with the Google account; the patched app must
  * **replace** the Play install (Google validates the package name). This is an experiment — the
  * microG <-> Nekki SmartFox backend exchange is not proven and needs a device test.
  */
 @Suppress("unused")
 val shadowFight2GmsCoreGamesPatch = bytecodePatch(
-    name = "[Experimental] Play Games via MicroG-RE",
+    name = "[Experimental] Play Games via Morphe MicroG",
     description = "[EXPERIMENTAL / BAN RISK] Routes only the Play Games sign-in and Games API " +
-        "clients to MicroG-RE (app.revanced.android.gms) and spoofs the original Nekki signing " +
+        "clients to Morphe MicroG (app.morphe.android.gms) and spoofs the original Nekki signing " +
         "certificate, so a re-signed build can authenticate to the game's online backend. The " +
         "game's servers will see a valid Google identity for a modified app, which breaks the " +
         "game's terms of service and can get the account banned — use a throwaway account only. " +
-        "Requires MicroG-RE installed and signed in. Ads and Firebase stay on real Google Play " +
+        "Requires Morphe MicroG installed and signed in. Ads and Firebase stay on real Google Play " +
         "Services. Not needed for offline play.",
     default = false,
 ) {
@@ -143,9 +146,9 @@ val shadowFight2GmsCoreGamesPatch = bytecodePatch(
     // default = false so PatchLoader never lists it as a second entry.
     dependsOn(
         resourcePatch(
-            name = "[Experimental] Play Games via MicroG-RE (manifest)",
-            description = "Declares app.revanced.android.gms in <queries> and adds the " +
-                "SPOOFED_PACKAGE_SIGNATURE meta-data MicroG-RE reads.",
+            name = "[Experimental] Play Games via Morphe MicroG (manifest)",
+            description = "Declares app.morphe.android.gms in <queries> and adds the " +
+                "SPOOFED_PACKAGE_SIGNATURE meta-data Morphe MicroG reads.",
             default = false,
         ) {
             compatibleWith(COMPATIBILITY_SHADOW_FIGHT_2)
@@ -177,8 +180,8 @@ val shadowFight2GmsCoreGamesPatch = bytecodePatch(
                         )
                     }
 
-                    // The spoofing contract. MicroG-RE reads these from the *calling* app's
-                    // manifest, so the key prefix is MicroG-RE's package name, not Google's.
+                    // The spoofing contract. Morphe MicroG reads these from the *calling* app's
+                    // manifest, so the key prefix is Morphe MicroG's package name, not Google's.
                     val metaDataName = "$MICROG_PACKAGE.SPOOFED_PACKAGE_SIGNATURE"
                     val existing = (0 until application.childNodes.length)
                         .mapNotNull { application.childNodes.item(it) as? Element }
@@ -263,7 +266,7 @@ val shadowFight2GmsCoreGamesPatch = bytecodePatch(
             // `com.google.android.gms.auth.GOOGLE_SIGN_IN` that onCreate has already validated and
             // which `zbm.zbc` put on the intent that started this activity. zbe then builds
             // `new Intent(p1)` for the outbound hop to GMS, so overwrite the p1 parameter with the
-            // microG action first: microG's AuthSignInActivity only declares the `app.revanced...`
+            // microG action first: Morphe MicroG's AuthSignInActivity only declares the `app.morphe...`
             // action. Overwriting the parameter is legal and intentional; onCreate keeps its own
             // original inbound-action check untouched (rewriting that would make it finish early).
             method.addInstructions(

@@ -19,8 +19,11 @@ import org.w3c.dom.Element
 
 private const val GMS_PACKAGE = "com.google.android.gms"
 
-/** MicroG-RE ships under the ReVanced-era vendor id (kept for compatibility). */
-private const val MICROG_PACKAGE = "app.revanced.android.gms"
+/**
+ * Morphe MicroG 8.0+ ships under the `app.morphe.android.gms` application id (MicroG 7 and
+ * older used `app.revanced.android.gms`).
+ */
+private const val MICROG_PACKAGE = "app.morphe.android.gms"
 
 /** The package Google has the OAuth client registered against — must not change. */
 private const val ORIGINAL_PACKAGE = "com.crazygames.crazygamesapp"
@@ -42,16 +45,15 @@ private const val MOVE_RESULT_LOOKAHEAD = 8
 /**
  * Auth action strings the app sends to Google Play Services.
  *
- * The manifest of MicroG-RE 7.3.1 registers the generic service actions under
- * both the original and the `app.revanced` name, but the sign-in entry points
- * exist **only** under the new name (verified with
- * `baksmali` + `aapt dump xmltree` on microg-7.3.1-noicon.apk):
+ * The manifest of Morphe MicroG 8.0.0 registers its components under the
+ * `app.morphe` vendor namespace; the sign-in entry points exist **only** under
+ * that name (verified with `baksmali` + `aapt dump xmltree` on microg-8.0.0.apk):
  *
- *   AuthSignInActivity  ← action "app.revanced.android.gms.auth.GOOGLE_SIGN_IN"
- *   AuthSignInService   ← action "app.revanced.android.gms.auth.api.signin.service.START"
+ *   AuthSignInActivity  ← action "app.morphe.android.gms.auth.GOOGLE_SIGN_IN"
+ *   AuthSignInService   ← action "app.morphe.android.gms.auth.api.signin.service.START"
  *
  * Without rewriting these, `SignInHubActivity` resolves the intent against
- * `app.revanced.android.gms` and finds no matching activity/service.
+ * `app.morphe.android.gms` and finds no matching activity/service.
  */
 private val GMS_AUTH_ACTIONS = setOf(
     "com.google.android.gms.auth.GOOGLE_SIGN_IN",
@@ -67,7 +69,7 @@ private val GMS_AUTH_ACTIONS = setOf(
 )
 
 /**
- * CrazyGames 1.7.13 — Google login on a re-signed build via MicroG-RE.
+ * CrazyGames 1.7.13 — Google login on a re-signed build via Morphe MicroG.
  *
  * WHY A PATCH IS NEEDED AT ALL: the portal signs in with Firebase Auth and
  * `@capacitor-firebase/authentication`'s native `signInWithGoogle()` (see the
@@ -82,16 +84,17 @@ private val GMS_AUTH_ACTIONS = setOf(
  * Play-Store-signed-in account as
  * `Auth.Api.Credentials ... [16] Account reauth failed`). There is no app-side
  * check to bypass — the rejection is server-side — so the app has to hand
- * Google the *original* package + certificate, which is what MicroG-RE's
+ * Google the *original* package + certificate, which is what Morphe MicroG's
  * `SPOOFED_PACKAGE_*` support does (see below). No ROM signature spoofing is
- * involved: MicroG-RE reads the two meta-data values straight from the patched
+ * involved: Morphe MicroG reads the two meta-data values straight from the patched
  * app's manifest (`org.microg.gms.common.PackageSpoofUtils`, verified in
- * microg-7.3.1).
+ * microg-8.0.0; it reads the `app.morphe` keys first and keeps the legacy
+ * `app.revanced` keys as a fallback).
  *
  * WHAT THIS PATCH DOES:
  *  1. Disables the **client-side** Play Services gate. The bundled
  *     `play-services-base` resolves `com.google.android.gms`, then runs the
- *     Google signature verifier against the installed package. MicroG-RE is not
+ *     Google signature verifier against the installed package. Morphe MicroG is not
  *     Google-signed, so the check returned `SERVICE_INVALID` and the legacy
  *     sign-in client bailed out with `NO_IMPL` → JS error 12500. Two methods are
  *     neutered, matching upstream Morphe/ReVanced GmsCore support:
@@ -100,19 +103,19 @@ private val GMS_AUTH_ACTIONS = setOf(
  *     → `returnEarly()`. The *server-side* package/certificate check is not
  *     affected by this and is handled by (4).
  *  2. Repoints `"com.google.android.gms"` **package-name** constants and the
- *     sign-in action strings at MicroG-RE's package
- *     (`app.revanced.android.gms`). Type descriptors
+ *     sign-in action strings at Morphe MicroG's package
+ *     (`app.morphe.android.gms`). Type descriptors
  *     (`Lcom/google/android/gms/...;`, AIDL interface names) and `"com.google"`
- *     account-type strings are untouched — MicroG-RE implements the same class
+ *     account-type strings are untouched — Morphe MicroG implements the same class
  *     names and registers its accounts under the standard `com.google` type.
- *  3. Declares MicroG-RE in `<queries>` so Android 11+ package visibility does
- *     not filter it out. Without this, `getPackageInfo("app.revanced.
+ *  3. Declares Morphe MicroG in `<queries>` so Android 11+ package visibility does
+ *     not filter it out. Without this, `getPackageInfo("app.morphe.
  *     android.gms", …)` throws `NameNotFoundException` (observed in logcat) and
  *     Firebase/`GoogleApiAvailability` fall back to "not installed".
- *  4. Adds the spoofing contract to `<application>` so MicroG-RE impersonates
+ *  4. Adds the spoofing contract to `<application>` so Morphe MicroG impersonates
  *     the original install when it talks to Google:
- *       `app.revanced.android.gms.SPOOFED_PACKAGE_NAME`      = ORIGINAL_PACKAGE
- *       `app.revanced.android.gms.SPOOFED_PACKAGE_SIGNATURE` = SHA-1 of the
+ *       `app.morphe.android.gms.SPOOFED_PACKAGE_NAME`      = ORIGINAL_PACKAGE
+ *       `app.morphe.android.gms.SPOOFED_PACKAGE_SIGNATURE` = SHA-1 of the
  *                                                             original cert
  *     This is the same mechanism upstream GmsCore-support patches use
  *     (`$GMS_CORE_VENDOR_GROUP_ID.android.gms.SPOOFED_PACKAGE_*`), and it is
@@ -121,10 +124,10 @@ private val GMS_AUTH_ACTIONS = setOf(
  *     `@capacitor-firebase/authentication` Google provider by replacing the
  *     `useCredentialManager` read with `Boolean.FALSE` (see
  *     [UseCredentialManagerFingerprint]). Journey: Credential Manager →
- *     androidx.credentials. Base `MicroG-RE`'s credential provider is broken on
+ *     androidx.credentials. Base `Morphe MicroG`'s credential provider is broken on
  *     Android 14+ (MorpheApp/MicroG-RE#346; the documented workaround is
  *     "forcing the client onto the legacy BeginSignIn path"), and the legacy
- *     path is the one MicroG-RE implements completely
+ *     path is the one Morphe MicroG implements completely
  *     (`AuthSignInActivity` / `AuthSignInService`).
  *
  * WHAT THIS PATCH DOES **NOT** DO: it cannot make Google login work with stock
@@ -133,24 +136,24 @@ private val GMS_AUTH_ACTIONS = setOf(
  * Google credentials are stale.
  *
  * REQUIREMENTS:
- *  - MicroG-RE (`app.revanced.android.gms`) installed **and signed in** with the
+ *  - Morphe MicroG (`app.morphe.android.gms`) installed **and signed in** with the
  *    Google account. The patch only routes the app to it and tells it which
  *    package/certificate to present.
  *  - The patched app must **replace** the Play install: Google checks the
  *    package name, so do not combine this patch with any package-rename/clone
  *    patch.
- *  - Android 7+ (the app's minSdk). Tested against MicroG-RE 7.3.1.
+ *  - Android 7+ (the app's minSdk). Tested against Morphe MicroG 8.0.0 (app.morphe.android.gms).
  *
  * The in-app email field on the same login screen is untouched and keeps
  * working without MicroG.
  */
 @Suppress("unused")
 val crazyGamesGmsCorePatch = bytecodePatch(
-    name = "Google login via MicroG-RE",
-    description = "Redirects Google Play Services to MicroG-RE (app.revanced.android.gms), " +
+    name = "Google login via Morphe MicroG",
+    description = "Redirects Google Play Services to Morphe MicroG (app.morphe.android.gms), " +
         "spoofs the original package + signing certificate for Google's OAuth check, and " +
         "forces the legacy Google Sign-In flow, so \"Continue with Google\" works on a " +
-        "re-signed build. Requires MicroG-RE installed and signed in; the patched app must " +
+        "re-signed build. Requires Morphe MicroG installed and signed in; the patched app must " +
         "replace the Play install. Does not help with stock GMS; the email login needs no patch.",
     default = true,
 ) {
@@ -163,9 +166,9 @@ val crazyGamesGmsCorePatch = bytecodePatch(
     // Defined inline so PatchLoader never exposes it as a second listing entry.
     dependsOn(
         resourcePatch(
-            name = "Google login via MicroG-RE (manifest)",
-            description = "Declares app.revanced.android.gms in <queries> and adds the " +
-                "SPOOFED_PACKAGE_NAME / SPOOFED_PACKAGE_SIGNATURE meta-data MicroG-RE reads.",
+            name = "Google login via Morphe MicroG (manifest)",
+            description = "Declares app.morphe.android.gms in <queries> and adds the " +
+                "SPOOFED_PACKAGE_NAME / SPOOFED_PACKAGE_SIGNATURE meta-data Morphe MicroG reads.",
             default = false,
         ) {
             compatibleWith(COMPATIBILITY_CRAZYGAMES)
@@ -196,9 +199,9 @@ val crazyGamesGmsCorePatch = bytecodePatch(
                         )
                     }
 
-                    // <application> meta-data: the spoofing contract. MicroG-RE
+                    // <application> meta-data: the spoofing contract. Morphe MicroG
                     // reads these from the *calling* app's manifest, so the key
-                    // prefix is MicroG-RE's package name, not Google's.
+                    // prefix is Morphe MicroG's package name, not Google's.
                     fun upsertMetaData(name: String, value: String) {
                         val existing = (0 until application.childNodes.length)
                             .mapNotNull { application.childNodes.item(it) as? Element }
@@ -237,7 +240,7 @@ val crazyGamesGmsCorePatch = bytecodePatch(
         GooglePlayUtilityFingerprint.method.returnEarly(0)
         ServiceCheckFingerprint.method.returnEarly()
 
-        // ── 2. Repoint GMS package/action strings at MicroG-RE ───────────────
+        // ── 2. Repoint GMS package/action strings at Morphe MicroG ───────────────
         // classDefByStrings(CONTAINS) narrows the work to the classes that
         // actually carry the package name, so we do not recompile the whole app.
         // Only exact-string literals are replaced. The same address prefix also
@@ -248,7 +251,7 @@ val crazyGamesGmsCorePatch = bytecodePatch(
         // Those live in AndroidManifest.xml, which this patch only appends to —
         // renaming them in code just breaks the lookup (observed before this was
         // restricted: "A required meta-data tag in your app's
-        // AndroidManifest.xml does not exist ... app.revanced.android.gms.
+        // AndroidManifest.xml does not exist ... app.morphe.android.gms.
         // version").
         val rewritableStrings = buildSet {
             add(GMS_PACKAGE)
@@ -301,7 +304,7 @@ val crazyGamesGmsCorePatch = bytecodePatch(
         }
 
         check(rewrittenStrings > 0) {
-            "CrazyGames Google login (MicroG-RE): no \"$GMS_PACKAGE\" string constants found — " +
+            "CrazyGames Google login (Morphe MicroG): no \"$GMS_PACKAGE\" string constants found — " +
                 "unexpected build?"
         }
 
@@ -317,7 +320,7 @@ val crazyGamesGmsCorePatch = bytecodePatch(
                     Opcode.MOVE_RESULT_OBJECT
             }
             ?: error(
-                "CrazyGames Google login (MicroG-RE): no move-result-object after " +
+                "CrazyGames Google login (Morphe MicroG): no move-result-object after " +
                     "\"useCredentialManager\" — @capacitor-firebase/authentication layout changed?",
             )
 
