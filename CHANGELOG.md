@@ -1,3 +1,9 @@
+## [1.59.0-dev.3](https://github.com/byehi98/okish-morphe-patches/compare/v1.59.0-dev.2...v1.59.0-dev.3) (2026-12-27)
+
+### 🚀 Updated App Support
+
+* **SwampAttack:** Update target version to 5.0.2.0 ([19df2f6](https://github.com/byehi98/okish-morphe-patches/commit/19df2f67993397f738424d53d3343f56d28066ec))
+
 ## [1.59.0-dev.2](https://github.com/byehi98/okish-morphe-patches/compare/v1.59.0-dev.1...v1.59.0-dev.2) (2026-12-27)
 
 ### 🚀 Updated App Support
