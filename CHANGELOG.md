@@ -1,3 +1,9 @@
+## [1.59.0-dev.2](https://github.com/byehi98/okish-morphe-patches/compare/v1.59.0-dev.1...v1.59.0-dev.2) (2026-12-27)
+
+### 🚀 Updated App Support
+
+* **Vector:** Update Vector app target to version 3.2.2 ([e7e42a9](https://github.com/byehi98/okish-morphe-patches/commit/e7e42a97963b3385b18c7e7322485e1e19a36fe2))
+
 ## [1.59.0-dev.1](https://github.com/byehi98/okish-morphe-patches/compare/v1.58.1-dev.1...v1.59.0-dev.1) (2026-12-26)
 
 ### ✨ New Features
