@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-27T12:57:55",
-  "description": "## [1.59.0-dev.3](https://github.com/byehi98/okish-morphe-patches/compare/v1.59.0-dev.2...v1.59.0-dev.3) (2026-12-27)\n\n### 🚀 Updated App Support\n\n* **SwampAttack:** Update target version to 5.0.2.0 ([19df2f6](https://github.com/byehi98/okish-morphe-patches/commit/19df2f67993397f738424d53d3343f56d28066ec))",
-  "download_url": "https://github.com/byehi98/okish-morphe-patches/releases/download/v1.59.0-dev.3/patches-1.59.0-dev.3.mpp",
+  "created_at": "2026-12-28T05:24:53",
+  "description": "## [1.59.0-dev.4](https://github.com/byehi98/okish-morphe-patches/compare/v1.59.0-dev.3...v1.59.0-dev.4) (2026-12-28)\n\n### ✨ New Features\n\n* **TheBonfire:** Add full game unlock native patch ([93cefe6](https://github.com/byehi98/okish-morphe-patches/commit/93cefe69f4b2963ccdac51add78f2f5381d6274f))",
+  "download_url": "https://github.com/byehi98/okish-morphe-patches/releases/download/v1.59.0-dev.4/patches-1.59.0-dev.4.mpp",
   "signature_download_url": "",
-  "version": "1.59.0-dev.3"
+  "version": "1.59.0-dev.4"
 }

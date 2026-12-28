@@ -1,3 +1,9 @@
+## [1.59.0-dev.4](https://github.com/byehi98/okish-morphe-patches/compare/v1.59.0-dev.3...v1.59.0-dev.4) (2026-12-28)
+
+### ✨ New Features
+
+* **TheBonfire:** Add full game unlock native patch ([93cefe6](https://github.com/byehi98/okish-morphe-patches/commit/93cefe69f4b2963ccdac51add78f2f5381d6274f))
+
 ## [1.59.0-dev.3](https://github.com/byehi98/okish-morphe-patches/compare/v1.59.0-dev.2...v1.59.0-dev.3) (2026-12-27)
 
 ### 🚀 Updated App Support
