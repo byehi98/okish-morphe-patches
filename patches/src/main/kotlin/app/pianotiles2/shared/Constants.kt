@@ -7,11 +7,12 @@ import app.morphe.patcher.patch.SupportedAbi
 
 object Constants {
     /**
-     * Piano Tiles 2 1.13.8 (versionCode 481) — axmol (Cocos2d-x fork) engine.
+     * Piano Tiles 2 1.13.9 (versionCode 482) — axmol (Cocos2d-x fork) engine.
      *
-     * Published as a **single universal APK** (no `.apkm`/`.xapk`, no split configs), shipping
-     * `lib/arm64-v8a/libpiano.so` (33,519,936 B) and `lib/armeabi-v7a/libpiano.so`
-     * (28,792,788 B). Game logic, entitlements (VIP, purchases) and the ad state machine live
+     * Distributed by APKCube as an `.apks` bundle whose `base.apk` is a **single universal
+     * APK** (the seven `split_config.*.apk` files are optional density overlays, not
+     * required splits), shipping `lib/arm64-v8a/libpiano.so` (33,658,160 B) and
+     * `lib/armeabi-v7a/libpiano.so` (28,901,916 B). Game logic, entitlements (VIP, purchases) and the ad state machine live
      * in those libraries; the nine DEX files only contain SDK glue (Play Billing wrapper, ad
      * mediators, Firebase, Play Games), so every patch here is either a byte-anchored native
      * edit per ABI or a small hook on the Java/native bridge.
@@ -30,10 +31,10 @@ object Constants {
         appIconColor = 0x1B6FE0,
         targets = listOf(
             AppTarget(
-                version = "1.13.8",
+                version = "1.13.9",
                 versionCodes = mapOf(
-                    SupportedAbi.ARM64_V8A to 481,
-                    SupportedAbi.ARMEABI_V7A to 481,
+                    SupportedAbi.ARM64_V8A to 482,
+                    SupportedAbi.ARMEABI_V7A to 482,
                 ),
             )
         ),

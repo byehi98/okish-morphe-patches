@@ -29,8 +29,8 @@ object Constants {
         // Bright green (#00E676) sampled from the Vector launcher icon.
         appIconColor = 0x00E676,
         targets = listOf(
-            // versionCode 5000305
-            AppTarget(version = "3.2.0")
+            // versionCode 5000308
+            AppTarget(version = "3.2.2")
         )
     )
 }

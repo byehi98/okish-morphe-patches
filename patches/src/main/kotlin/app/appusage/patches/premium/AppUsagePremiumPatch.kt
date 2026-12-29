@@ -9,33 +9,33 @@ import app.morphe.util.indexOfFirstInstructionOrThrow
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 /**
- * Unlock the PRO features of App Usage 6.20 without buying anything.
+ * Unlock the PRO features of App Usage 6.21 without buying anything.
  *
  * Purchase verification is not worth emulating: the Play purchase token is
  * checked with two hardcoded MD5 digests plus an RSA check, and a replay of a
  * real token is the only thing that would pass. The entitlement is also not
- * stored — it is four in-memory AtomicBoolean flags in `Lbgc` that are
+ * stored — it is four in-memory AtomicBoolean flags in `Lbzt` that are
  * recomputed from the licensing service on every launch. So this patch forces
  * the *outcome* instead of the *cause*:
  *
- *   1. Lbgc->驔(Context)Z  →  return true      (isPro, 6.19 `Lgln;->驄`)
- *   2. Lbgc->孌(Context)Z  →  return false     (paywall gate, 6.19 `Lgln;->鷛`)
- *   3. Ldfw->臡(Activity)V →  return-void      (the "Upgrade to PRO" dialog,
- *                                               6.19 `Lisc;->躤`)
- *   4. Lgs->onCreate()V    →  drop the unconditional `魒.set(true)` so the
+ *   1. Lbzt->饟(Context)Z  →  return true      (isPro, 6.20 `Lbgc;->驔`)
+ *   2. Lbzt->魒(Context)Z  →  return false     (paywall gate, 6.20 `Lbgc;->孌`)
+ *   3. Lvj->齺(Activity)V  →  return-void      (the "Upgrade to PRO" dialog,
+ *                                               6.20 `Ldfw;->臡`)
+ *   4. Lffl->onCreate()V   →  drop the unconditional `ؤ.set(true)` so the
  *                             "free version" master lock stays false
  *
- * Why (4) is needed even though (1) already answers `true`: `魒` is not only read
- * through `驔`. ~30 UI sites read the field directly (`if (Lbgc.魒.get())` →
+ * Why (4) is needed even though (1) already answers `true`: `ؤ` is not only read
+ * through `饟`. ~30 UI sites read the field directly (`if (Lbzt.ؤ.get())` →
  * show the PRO-only placeholder / paywall), e.g. all four widget configuration
- * windows, `AboutWnd`, `AdFreeRewardedVideoWnd` and `FindAppsWnd`. `Lgs.onCreate`
+ * windows, `AboutWnd`, `AdFreeRewardedVideoWnd` and `FindAppsWnd`. `Lffl.onCreate`
  * (the Application) flips it to true on every process start; the only other
- * writers (`LicWnd.ఓ` ×2, `ixm.<init>`, `AppOpts2Wnd.onDestroy`) sit behind the
+ * writers (`LicWnd.コ` ×2, `ixm.<init>`, `AppOpts2Wnd.onDestroy`) sit behind the
  * certificate hash check and are already dead once "Spoof original signature" is
  * applied.
  *
- * The `轛` (purchased) and `驔`/`孌` (trial / sync) flags are deliberately left
- * alone: `驔 == true` short-circuits every `驔(...) || 轛.get() || 驔.get()`
+ * The `譺` (purchased) and `魒`/`饟` (trial / sync) flags are deliberately left
+ * alone: `饟 == true` short-circuits every `饟(...) || 譺.get() || 魒.get()`
  * chain, so faking a purchase would only add state that the licensing service
  * can contradict later.
  *
@@ -57,7 +57,7 @@ val appUsagePremiumPatch = bytecodePatch(
     compatibleWith(COMPATIBILITY_APP_USAGE)
 
     execute {
-        // 1. `Lbgc;->驔(Context)Z` (isPro) → true.
+        // 1. `Lbzt;->饟(Context)Z` (isPro) → true.
         IsProFingerprint.method.addInstructions(
             0,
             """
@@ -66,9 +66,9 @@ val appUsagePremiumPatch = bytecodePatch(
             """,
         )
 
-        // 2. `Lbgc;->孌(Context)Z` (free build / paywall gate) → false.
+        // 2. `Lbzt;->魒(Context)Z` (free build / paywall gate) → false.
         //    Also makes the field copy of the same check agree: the first branch
-        //    of this method returns `魒.get()`, which is false after edit 4.
+        //    of this method returns `ؤ.get()`, which is false after edit 4.
         IsFreeBuildFingerprint.method.addInstructions(
             0,
             """
@@ -77,13 +77,13 @@ val appUsagePremiumPatch = bytecodePatch(
             """,
         )
 
-        // 3. `Ldfw;->臡(Activity)V` ("Upgrade to PRO" dialog) → no-op.
+        // 3. `Lvj;->齺(Activity)V` ("Upgrade to PRO" dialog) → no-op.
         ShowPurchaseDialogFingerprint.method.addInstructions(0, "return-void")
 
-        // 4. Remove the unconditional `魒.set(true)` from Application.onCreate.
+        // 4. Remove the unconditional `ؤ.set(true)` from Application.onCreate.
         //    It is the only AtomicBoolean.write in the method:
-        //      sget-object v7, Lbgc;->瓘:Lbgc;
-        //      iget-object v7, v7, Lbgc;->魒:Ljava/util/concurrent/atomic/AtomicBoolean;
+        //      sget-object v7, Lbzt;->躎:Lbzt;
+        //      iget-object v7, v7, Lbzt;->ؤ:Ljava/util/concurrent/atomic/AtomicBoolean;
         //      invoke-virtual {v7, v6}, Ljava/util/concurrent/atomic/AtomicBoolean;->set(Z)V
         val onCreate = ApplicationOnCreateFingerprint.method
         val setIndex = onCreate.indexOfFirstInstructionOrThrow {

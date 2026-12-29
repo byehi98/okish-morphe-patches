@@ -158,8 +158,8 @@ private const val STUB_INT32 = "FF090CE39A0B43E31EFF2FE1"
 private val ARM32_ANCHORS = listOf(
     Anchor(
         label = "DSystem.get_gameMoney -> 999,999,999 (cash, int64)",
-        va = 0x0134BE94,
-        fileOffset = 0x0134BE94,
+        va = 0x0134be84,
+        fileOffset = 0x0134be84,
         anchorHex =
             "F04F2DE91CD04DE214439FE50060A0E1" +
                 "04408FE00000D4E5000050E30400001A" +
@@ -168,8 +168,8 @@ private val ARM32_ANCHORS = listOf(
     ),
     Anchor(
         label = "DSystem.get_payMoney -> 999,999,999 (gold, int64)",
-        va = 0x013552FC,
-        fileOffset = 0x013552FC,
+        va = 0x013552ec,
+        fileOffset = 0x013552ec,
         // 48 bytes: the 36-byte prologue alone is shared with get_Diamond, which has a
         // byte-identical entry sequence.
         anchorHex =
@@ -180,8 +180,8 @@ private val ARM32_ANCHORS = listOf(
     ),
     Anchor(
         label = "DSystem.get_Diamond -> 999,999,999 (diamonds, int64)",
-        va = 0x013561F8,
-        fileOffset = 0x013561F8,
+        va = 0x013561e8,
+        fileOffset = 0x013561e8,
         // 48 bytes for the same reason as gold — these two prologues differ only in the
         // adrp/adr displacement and the class-init call displacement that follow.
         anchorHex =
@@ -192,8 +192,8 @@ private val ARM32_ANCHORS = listOf(
     ),
     Anchor(
         label = "DSystem.get_tapjoyMoney -> 999,999,999 (tapjoy points, int32)",
-        va = 0x01355180,
-        fileOffset = 0x01355180,
+        va = 0x01355170,
+        fileOffset = 0x01355170,
         // 36 bytes = 9 instructions: `push {r4,lr}` … `ldr r0,[r4,#0x48]` / `pop {r4,pc}`,
         // then the first instruction of the adjacent setter. Only the first 12 bytes are
         // written, so the setter is untouched.
@@ -205,8 +205,8 @@ private val ARM32_ANCHORS = listOf(
     ),
     Anchor(
         label = "DSystem.get_mascotCoin -> 999,999,999 (mascot coin, int32)",
-        va = 0x01357CE8,
-        fileOffset = 0x01357CE8,
+        va = 0x01357cd8,
+        fileOffset = 0x01357cd8,
         anchorHex =
             "30482DE9F85090E5000055E30100001A" +
                 "0040A0E1AB15F1EBD40095E53088BDE8" +
@@ -229,38 +229,38 @@ private const val STUB_ARM64 = "E03F99524073A772C0035FD6"
 private val ARM64_ANCHORS = listOf(
     Anchor(
         label = "DSystem.get_gameMoney -> 999,999,999 (cash, int64)",
-        va = 0x021C995C,
-        fileOffset = 0x021C595C,
+        va = 0x021c9964,
+        fileOffset = 0x021c5964,
         anchorHex = "FF8301D1FE1300F9F85F03A9F65704A9F44F05A9B47C0190",
         replacementHex = STUB_ARM64,
     ),
     Anchor(
         label = "DSystem.get_payMoney -> 999,999,999 (gold, int64)",
-        va = 0x021D0340,
-        fileOffset = 0x021CC340,
+        va = 0x021d0348,
+        fileOffset = 0x021cc348,
         // 28 bytes — the shared 24-byte prologue also occurs at get_Diamond.
-        anchorHex = "FF4301D1FE0B00F9F85F02A9F65703A9F44F04A9747C01B0886A7039",
+        anchorHex = "FF4301D1FE0B00F9F85F02A9F65703A9F44F04A9747C01B088AA7639",
         replacementHex = STUB_ARM64,
     ),
     Anchor(
         label = "DSystem.get_Diamond -> 999,999,999 (diamonds, int64)",
-        va = 0x021D0F98,
-        fileOffset = 0x021CCF98,
+        va = 0x021d0fa0,
+        fileOffset = 0x021ccfa0,
         // 28 bytes for the same reason as gold.
-        anchorHex = "FF4301D1FE0B00F9F85F02A9F65703A9F44F04A9747C01B088827039",
+        anchorHex = "FF4301D1FE0B00F9F85F02A9F65703A9F44F04A9747C01B088C27639",
         replacementHex = STUB_ARM64,
     ),
     Anchor(
         label = "DSystem.get_tapjoyMoney -> 999,999,999 (tapjoy points, int32)",
-        va = 0x021D01C8,
-        fileOffset = 0x021CC1C8,
+        va = 0x021d01d0,
+        fileOffset = 0x021cc1d0,
         anchorHex = "FE0F1FF808D840F9880000B4008140B9FE0741F8C0035FD6",
         replacementHex = STUB_ARM64,
     ),
     Anchor(
         label = "DSystem.get_mascotCoin -> 999,999,999 (mascot coin, int32)",
-        va = 0x021D2790,
-        fileOffset = 0x021CE790,
+        va = 0x021d2798,
+        fileOffset = 0x021ce798,
         anchorHex = "FE0F1EF8F44F01A908D840F9A80000B4005141B9F44F41A9",
         replacementHex = STUB_ARM64,
     ),

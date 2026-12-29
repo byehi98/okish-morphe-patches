@@ -45,10 +45,10 @@ import kotlin.io.readBytes
  *   `file offset = VA - 0x4000`. The anchors below are matched by content, so the delta is
  *   only provenance.
  *
- * All fourteen sites were re-derived from Il2CppDumper runs against both shipped libraries.
+ * All fifteen sites were re-derived from Il2CppDumper runs against both shipped libraries.
  *
  * ============================================================================
- * THE FOURTEEN SITES AND WHAT EACH ONE FIXES
+ * THE FIFTEEN SITES AND WHAT EACH ONE FIXES
  * ============================================================================
  * Ownership in the 32-bit build is still "id present in a collection":
  *   * `Dictionary<int,int>.ContainsKey` — one shared generic implementation at 0x02D4E0A0,
@@ -73,9 +73,10 @@ import kotlin.io.readBytes
  *  | 12 | ControlGloveSkin.RefreshButtons inline call | 0x01699280 | `bl`→`mov r0,#1` | gloves in-battle Equip button |
  *  | 13 | DroneShopView.SetupButtonEquip inline call | 0x0113F5FC | `bl`→`mov r0,#1` | drone Equip button appears |
  *  | 14 | DroneShopView.SetupButtonUnlock inline call | 0x0113F7BC | `bl`→`mov r0,#1` | drone caption/price label (cosmetic; drop this one freely) |
+ *  | 15 | GlovesView.RefreshButtons inline List.Contains | 0x01143764 | `bl`→`mov r0,#1` | gloves menu Equip button instead of Get |
  *
  * Notes that matter when re-targeting a future build:
- *  * Sites 4, 5, 11–14 are **mid-function** edits. The 4-byte `bl` is replaced by a
+ *  * Sites 4, 5, 11–15 are **mid-function** edits. The 4-byte `bl` is replaced by a
  *    complete 4-byte `mov r0,#1` (no `nop` filler needed on ARM32), so the enclosing method
  *    runs on with `r0 = 1` and takes its "owned" path.
  *  * Site 7 replaces `bne` (`1A 00 00 11`) with the unconditional `b` of the same
@@ -91,6 +92,10 @@ import kotlin.io.readBytes
  *  * 4.189.0 wraps the GlovesView check in `ProgressRoadHelper.HasGlove(HandSkinRecord)` at
  *    0x0114393C (arm32) / 0x02041A14 (arm64); site 11 stubs that call instead of the older
  *    inline `List<int>.Contains`.
+ *  * Site 11 only forces the later HasGlove check, which toggles Btn_Get's interactable
+ *    flag. GlovesView.RefreshButtons chooses between Btn_Use (Equip) and Btn_Get (Get)
+ *    earlier via `listHandSkin.Contains(curGloveIndex)`, so site 15 forces that call to
+ *    true as well; otherwise the menu stays on the "Get" button.
  *
  * ============================================================================
  * ANCHOR UNIQUENESS
@@ -109,7 +114,7 @@ import kotlin.io.readBytes
  * `PatchEngine` merges the XAPK splits into one APK first, then a `rawResourcePatch`
  * anywhere in the set forces `ResourceMode.RAW_ONLY`, so `get("lib/armeabi-v7a/
  * libil2cpp.so", true)` resolves the raw-extracted library. Every write is same-length in
- * place (8-over-8 at the five entry sites, 4-over-4 at the nine inline sites — 76 bytes
+ * place (8-over-8 at the five entry sites, 4-over-4 at the ten inline sites — 80 bytes
  * total), so `detectFileChanges()` picks each up via `lastModified` and
  * `ApkUtils.applyTo` overlays them into the rebuilt, re-signed APK.
  *
@@ -258,7 +263,7 @@ private const val BRANCH_KEEP_SLOT_64 = "0A000014"
 private const val NOP_FALLTHROUGH_64 = "1F2003D5"
 
 /**
- * The fourteen arm64-v8a sites (AArch64). Addresses are the Il2CppDumper VAs;
+ * The fifteen arm64-v8a sites (AArch64). Addresses are the Il2CppDumper VAs;
  * `fileOffset = VA - 0x4000`. Every window was verified to occur exactly once in the
  * 85,267,240-byte library.
  */
@@ -266,65 +271,65 @@ private val ARM64_ITEM_ANCHORS = listOf(
     // Site 1: gun tile icon. 0x02215824.
     ItemAnchor(
         label = "DSystem.IsGunUnlock -> true (gun tile icon)",
-        va = 0x02215824,
-        fileOffset = 0x02211824,
-        anchorHex = "FE57BEA9F44F01A9557A0190A86A7739F303012A",
+        va = 0x0221582c,
+        fileOffset = 0x0221182c,
+        anchorHex = "FE57BEA9F44F01A9557A0190A8AA7D39F303012A",
         replacementHex = BOOL_TRUE_64,
     ),
     // Site 2: gloves by picName. 0x02203428.
     ItemAnchor(
         label = "DSystem.IsOwnGlove(string) -> true (gloves: hand-skin picName check)",
-        va = 0x02203428,
-        fileOffset = 0x021FF428,
-        anchorHex = "FE0F1DF8F65701A9F44F02A9D67A01D0555F0190C8567739",
+        va = 0x02203430,
+        fileOffset = 0x021ff430,
+        anchorHex = "FE0F1DF8F65701A9F44F02A9D67A01D0555F0190C8967D39",
         replacementHex = BOOL_TRUE_64,
     ),
     // Site 3: gun skins. 0x0220FF84.
     ItemAnchor(
         label = "DSystem.CheckHaveGun -> true (gun skins)",
-        va = 0x0220FF84,
-        fileOffset = 0x0220BF84,
-        anchorHex = "FE57BEA9F44F01A9757A01D0A88A7739F303012A",
+        va = 0x0220ff8c,
+        fileOffset = 0x0220bf8c,
+        anchorHex = "FE57BEA9F44F01A9757A01D0A8CA7D39F303012A",
         replacementHex = BOOL_TRUE_64,
     ),
     // Site 4: DroneItemCtrl.Refresh, `bl Dictionary<int,int>.ContainsKey` @0x02677158.
     ItemAnchor(
         label = "DroneItemCtrl.Refresh inline droneInventory.ContainsKey -> true (drone tile)",
-        va = 0x02677158,
-        fileOffset = 0x02673158,
-        anchorHex = "B3EF4194682240F9080800B401000012E00308AA",
+        va = 0x02677160,
+        fileOffset = 0x02673160,
+        anchorHex = "F1EF4194682240F9080800B401000012E00308AA",
         replacementHex = BOOL_TRUE_W_64,
     ),
     // Site 5: GloveItemCtrl.Refresh, `bl List<int>.Contains` @0x026933E8.
     ItemAnchor(
         label = "GloveItemCtrl.Refresh inline listHandSkin.Contains -> true (glove tile icon)",
-        va = 0x026933E8,
-        fileOffset = 0x0268F3E8,
-        anchorHex = "EB0756940200001420008052682640F9680300B4",
+        va = 0x026933f0,
+        fileOffset = 0x0268f3f0,
+        anchorHex = "290856940200001420008052682640F9680300B4",
         replacementHex = BOOL_TRUE_W_64,
     ),
     // Site 6: WeaponShopView.IsOwnedItem entry. 0x020E0D90.
     ItemAnchor(
         label = "WeaponShopView.IsOwnedItem -> true (gun shop button: Equip/Upgrade not Buy)",
-        va = 0x020E0D90,
-        fileOffset = 0x020DCD90,
-        anchorHex = "FE57BEA9F44F01A9F58301B0A88E5539F303012A",
+        va = 0x020e0d98,
+        fileOffset = 0x020dcd98,
+        anchorHex = "FE57BEA9F44F01A9F58301B0A8CE5B39F303012A",
         replacementHex = BOOL_TRUE_64,
     ),
     // Site 7: FixedWrongEquipWeapon, `tbnz w0,#0` @0x0220CCDC.
     ItemAnchor(
         label = "DSystem.FixedWrongEquipWeapon -> always keep the equipped gun slot",
-        va = 0x0220CCDC,
-        fileOffset = 0x02208CDC,
+        va = 0x0220cce4,
+        fileOffset = 0x02208ce4,
         anchorHex = "4001003768DA40F9880900B4008940F9200900B4",
         replacementHex = BRANCH_KEEP_SLOT_64,
     ),
     // Site 8: GetOwnedGunConfigById, `tbz w0,#0` @0x0220D180.
     ItemAnchor(
         label = "DSystem.GetOwnedGunConfigById -> do not return null for an un-owned gun",
-        va = 0x0220D180,
-        fileOffset = 0x02209180,
-        anchorHex = "C0060036E85E01B0081147F9000140F908E040B9",
+        va = 0x0220d188,
+        fileOffset = 0x02209188,
+        anchorHex = "C0060036E85E01B008D147F9000140F908E040B9",
         replacementHex = NOP_FALLTHROUGH_64,
     ),
     // Site 9: GetCurEquipedGunBattle, inventory `tbz w0,#0` @0x0220D4B4.
@@ -332,56 +337,68 @@ private val ARM64_ITEM_ANCHORS = listOf(
     // userData.equipedItems (#0x110) and must NOT be touched (that migration block ends in Add()).
     ItemAnchor(
         label = "DSystem.GetCurEquipedGunBattle -> do not return null for an un-owned gun",
-        va = 0x0220D4B4,
-        fileOffset = 0x022094B4,
-        anchorHex = "A0060036E85E01B0081147F9931240B9000140F9",
+        va = 0x0220d4bc,
+        fileOffset = 0x022094bc,
+        anchorHex = "A0060036E85E01B008D147F9931240B9000140F9",
         replacementHex = NOP_FALLTHROUGH_64,
     ),
     // Site 10: RaidbossSelectionView.CheckItemLocked entry — predicate is inverted.
     ItemAnchor(
         label = "RaidbossSelectionView.CheckItemLocked -> false (raid-boss items never locked)",
-        va = 0x020A3DF4,
-        fileOffset = 0x0209FDF4,
-        anchorHex = "FE57BEA9F44F01A9D48501D0356A01F088464C39",
+        va = 0x020a3dfc,
+        fileOffset = 0x0209fdfc,
+        anchorHex = "FE57BEA9F44F01A9D48501D0356A01F088865239",
         replacementHex = BOOL_FALSE_64,
     ),
     // Site 11: GlovesView.RefreshButtons, `bl HasGlove` @0x02041A14.
     ItemAnchor(
         label = "GlovesView.RefreshButtons inline HasGlove -> true (gloves shop equip)",
-        va = 0x02041A14,
-        fileOffset = 0x0203DA14,
+        va = 0x02041a1c,
+        fileOffset = 0x0203da1c,
         anchorHex = "B52C0194A0000036603640F9600D00B421008052",
         replacementHex = BOOL_TRUE_W_64,
     ),
     // Site 12: ControlGloveSkin.RefreshButtons, `bl List<int>.Contains` @0x0244F048.
     ItemAnchor(
         label = "ControlGloveSkin.RefreshButtons inline listHandSkin.Contains -> true (battle gloves equip)",
-        va = 0x0244F048,
-        fileOffset = 0x0244B048,
-        anchorHex = "D3185F94A0070036951240B902000014F5031F2A",
+        va = 0x0244f050,
+        fileOffset = 0x0244b050,
+        anchorHex = "11195F94A0070036951240B902000014F5031F2A",
         replacementHex = BOOL_TRUE_W_64,
     ),
     // Site 13: DroneShopView.SetupButtonEquip, `bl ContainsKey` @0x0203E788.
     ItemAnchor(
         label = "DroneShopView.SetupButtonEquip inline droneInventory.ContainsKey -> true (drone equip button)",
-        va = 0x0203E788,
-        fileOffset = 0x0203A788,
-        anchorHex = "27D25A94A80240F9F503002AE00308AAC7864B94",
+        va = 0x0203e790,
+        fileOffset = 0x0203a790,
+        anchorHex = "65D25A94A80240F9F503002AE00308AA05874B94",
         replacementHex = BOOL_TRUE_W_64,
     ),
     // Site 14: DroneShopView.SetupButtonUnlock, `bl ContainsKey` @0x0203E8C8 (cosmetic).
     ItemAnchor(
         label = "DroneShopView.SetupButtonUnlock inline droneInventory.ContainsKey -> true (drone caption, label only)",
-        va = 0x0203E8C8,
-        fileOffset = 0x0203A8C8,
-        anchorHex = "D7D15A94685240F9281700B4A0000036746D01F0",
+        va = 0x0203e8d0,
+        fileOffset = 0x0203a8d0,
+        anchorHex = "15D25A94685240F9281700B4A0000036746D01F0",
+        replacementHex = BOOL_TRUE_W_64,
+    ),
+    // Site 15: GlovesView.RefreshButtons, `bl List<int>.Contains` @0x020418F4.
+    // This is the gate that selects between Btn_Use (Equip) and Btn_Get (Get) for the
+    // selected glove; the HasGlove call patched by site 11 only toggles Btn_Get's
+    // interactable flag. Forcing Contains -> true binds the glove as owned so the Equip
+    // button is shown instead of Get.
+    ItemAnchor(
+        label = "GlovesView.RefreshButtons inline listHandSkin.Contains -> true (gloves menu Equip button instead of Get)",
+        va = 0x020418f4,
+        fileOffset = 0x0203d8f4,
+        anchorHex = "E84E6F94C0070036951240B902000014F5031F2A",
         replacementHex = BOOL_TRUE_W_64,
     ),
 )
 
 /**
- * The fourteen sites. Every anchor window was verified to occur exactly once in the shipped
- * `libil2cpp.so`; the single hit is the documented file offset in all fourteen cases.
+ * The fifteen sites. Every anchor window was verified to occur exactly once in the shipped
+ * `libil2cpp.so`; the single hit is the documented file offset in all fifteen cases.
  */
 private val ARM32_ITEM_ANCHORS = listOf(
     // ---- Site 1: GUN TILE ICON. Function entry: 0xE92D4070 `push {r4,r5,r6,lr}`, body
@@ -389,8 +406,8 @@ private val ARM32_ITEM_ANCHORS = listOf(
     // equip/use gates are sites 6–10. 8-byte entry write.
     ItemAnchor(
         label = "DSystem.IsGunUnlock -> true (gun tile icon)",
-        va = 0x013ADA0C,
-        fileOffset = 0x013ADA0C,
+        va = 0x013ad9fc,
+        fileOffset = 0x013ad9fc,
         anchorHex =
             "70402DE964609FE50050A0E10140A0E1" +
                 "06608FE00000D6E5000050E30400001A" +
@@ -401,8 +418,8 @@ private val ARM32_ITEM_ANCHORS = listOf(
     // `IsOwnGlove(string glovename)` — a 36-byte window is already unique here.
     ItemAnchor(
         label = "DSystem.IsOwnGlove(string) -> true (gloves: hand-skin picName check)",
-        va = 0x0139594C,
-        fileOffset = 0x0139594C,
+        va = 0x0139593c,
+        fileOffset = 0x0139593c,
         anchorHex =
             "70402DE980619FE50040A0E10150A0E1" +
                 "06608FE00000D6E5000050E30A00001A" +
@@ -414,8 +431,8 @@ private val ARM32_ITEM_ANCHORS = listOf(
     // so the 48-byte window is required.
     ItemAnchor(
         label = "DSystem.CheckHaveGun -> true (gun skins)",
-        va = 0x013A647C,
-        fileOffset = 0x013A647C,
+        va = 0x013a646c,
+        fileOffset = 0x013a646c,
         anchorHex =
             "70402DE964609FE50050A0E10140A0E1" +
                 "06608FE00000D6E5000050E30400001A" +
@@ -428,10 +445,10 @@ private val ARM32_ITEM_ANCHORS = listOf(
     // DroneConfig.id. The result is moved to r5 and fed to `SetActive`. 4-byte write.
     ItemAnchor(
         label = "DroneItemCtrl.Refresh inline droneInventory.ContainsKey -> true (drone tile)",
-        va = 0x0197C2A0,
-        fileOffset = 0x0197C2A0,
+        va = 0x0197c290,
+        fileOffset = 0x0197c290,
         anchorHex =
-            "7E474FEB206094E50050A0E1000056E3" +
+            "C6474FEB206094E50050A0E1000056E3" +
                 "0000001A3D84D8EB0600A0E10510A0E1" +
                 "0020A0E3",
         replacementHex = BOOL_TRUE_W,
@@ -443,10 +460,10 @@ private val ARM32_ITEM_ANCHORS = listOf(
     // gloveId==0 "always owned" shortcut, not something this patch writes. 4-byte write.
     ItemAnchor(
         label = "GloveItemCtrl.Refresh inline listHandSkin.Contains -> true (glove tile icon)",
-        va = 0x019A1400,
-        fileOffset = 0x019A1400,
+        va = 0x019a13f0,
+        fileOffset = 0x019a13f0,
         anchorHex =
-            "291D66EB0060A0E1000000EA0160A0E3" +
+            "711D66EB0060A0E1000000EA0160A0E3" +
                 "247094E5000057E30000001AE3EFD7EB" +
                 "0700A0E1",
         replacementHex = BOOL_TRUE_W,
@@ -458,8 +475,8 @@ private val ARM32_ITEM_ANCHORS = listOf(
     // first 36 bytes are shared with sites 1/3. 8-byte write.
     ItemAnchor(
         label = "WeaponShopView.IsOwnedItem -> true (gun shop button: Equip/Upgrade not Buy)",
-        va = 0x01215E50,
-        fileOffset = 0x01215E50,
+        va = 0x01215e40,
+        fileOffset = 0x01215e40,
         anchorHex =
             "70402DE954609FE50050A0E10140A0E1" +
                 "06608FE00000D6E5000050E30400001A" +
@@ -473,8 +490,8 @@ private val ARM32_ITEM_ANCHORS = listOf(
     // SetupEquipment(). 4-byte write, no `ret`.
     ItemAnchor(
         label = "DSystem.FixedWrongEquipWeapon -> always keep the equipped gun slot",
-        va = 0x013A23B8,
-        fileOffset = 0x013A23B8,
+        va = 0x013a23a8,
+        fileOffset = 0x013a23a8,
         anchorHex =
             "1100001AF85099E5000055E30000001A" +
                 "F8EBEFEBB05095E5000054E30170A0E3" +
@@ -487,12 +504,12 @@ private val ARM32_ITEM_ANCHORS = listOf(
     // happy path. 4-byte write, no `ret`.
     ItemAnchor(
         label = "DSystem.GetOwnedGunConfigById -> do not return null for an un-owned gun",
-        va = 0x013A2A28,
-        fileOffset = 0x013A2A28,
+        va = 0x013a2a18,
+        fileOffset = 0x013a2a18,
         anchorHex =
             "4000000A1C019FE500009FE7000090E5" +
                 "741090E5000051E30000001A0AEAEFEB" +
-                "0400A0E10010A0E3539325EB0050A0E1",
+                "0400A0E10010A0E39B9325EB0050A0E1",
         replacementHex = NOP_FALLTHROUGH,
     ),
     // ---- Site 9: GUN BATTLE-PREP RECORD RESOLVER. *** MID-FUNCTION BRANCH EDIT *** `beq
@@ -512,12 +529,12 @@ private val ARM32_ITEM_ANCHORS = listOf(
     // The ownership gate is the inventory (#0x9C) `ContainsKey` at 0x013A2EBC / branch 0x013A2EC4.
     ItemAnchor(
         label = "DSystem.GetCurEquipedGunBattle -> do not return null for an un-owned gun",
-        va = 0x013A2EC4,
-        fileOffset = 0x013A2EC4,
+        va = 0x013a2eb4,
+        fileOffset = 0x013a2eb4,
         anchorHex =
             "3E00000A40019FE500009FE7084095E5" +
                 "000090E5741090E5000051E30000001A" +
-                "E2E8EFEB0400A0E10010A0E32B9225EB",
+                "E2E8EFEB0400A0E10010A0E3739225EB",
         replacementHex = NOP_FALLTHROUGH,
     ),
     // ---- Site 10: RAID-BOSS MODE ITEM LOCK. Function entry: 0xE92D4830
@@ -526,8 +543,8 @@ private val ARM32_ITEM_ANCHORS = listOf(
     // 48-byte window (the entry is shared with other 4-arg helpers). 8-byte write.
     ItemAnchor(
         label = "RaidbossSelectionView.CheckItemLocked -> false (raid-boss items never locked)",
-        va = 0x011C633C,
-        fileOffset = 0x011C633C,
+        va = 0x011c632c,
+        fileOffset = 0x011c632c,
         anchorHex =
             "30482DE990509FE50140A0E105508FE0" +
                 "0000D5E5000050E30700001A7C009FE5" +
@@ -540,8 +557,8 @@ private val ARM32_ITEM_ANCHORS = listOf(
     // `beq 0x01143954` is the not-owned path. 4-byte write, no `ret`.
     ItemAnchor(
         label = "GlovesView.RefreshButtons inline HasGlove -> true (gloves shop equip)",
-        va = 0x0114393C,
-        fileOffset = 0x0114393C,
+        va = 0x0114392c,
+        fileOffset = 0x0114392c,
         anchorHex =
             "029001EB000050E30200000A347094E5" +
                 "0160A0E34D0000EA74529FE505509FE7" +
@@ -554,11 +571,11 @@ private val ARM32_ITEM_ANCHORS = listOf(
     // battle screen never runs GlovesView.RefreshButtons.
     ItemAnchor(
         label = "ControlGloveSkin.RefreshButtons inline listHandSkin.Contains -> true (battle gloves equip)",
-        va = 0x01699280,
-        fileOffset = 0x01699280,
+        va = 0x01699270,
+        fileOffset = 0x01699270,
         anchorHex =
-            "893D72EB000050E36300000A085098E5" +
-                "08049FE500009FE7000090E5252449EB" +
+            "D13D72EB000050E36300000A085098E5" +
+                "08049FE500009FE7000090E56D2449EB" +
                 "0060A0E1",
         replacementHex = BOOL_TRUE_W,
     ),
@@ -568,10 +585,10 @@ private val ARM32_ITEM_ANCHORS = listOf(
     // `SetActive`. 4-byte write.
     ItemAnchor(
         label = "DroneShopView.SetupButtonEquip inline droneInventory.ContainsKey -> true (drone equip button)",
-        va = 0x0113F5FC,
-        fileOffset = 0x0113F5FC,
+        va = 0x0113f5ec,
+        fileOffset = 0x0113f5ec,
         anchorHex =
-            "A73A70EB0040A0E1000099E54A8B5EEB" +
+            "EF3A70EB0040A0E1000099E5928B5EEB" +
                 "0070A0E1000050E30000001A6477F9EB" +
                 "F86097E5",
         replacementHex = BOOL_TRUE_W,
@@ -582,12 +599,26 @@ private val ARM32_ITEM_ANCHORS = listOf(
     // price label — nothing else. Delete this single entry to revert it.
     ItemAnchor(
         label = "DroneShopView.SetupButtonUnlock inline droneInventory.ContainsKey -> true (drone caption, label only)",
-        va = 0x0113F7BC,
-        fileOffset = 0x0113F7BC,
+        va = 0x0113f7ac,
+        fileOffset = 0x0113f7ac,
         anchorHex =
-            "373A70EB50509AE50060A0E1000055E3" +
+            "7F3A70EB50509AE50060A0E1000055E3" +
                 "0000001AF676F9EB000056E30300000A" +
                 "000095E5",
+        replacementHex = BOOL_TRUE_W,
+    ),
+    // ---- Site 15: GLOVES MENU EQUIP BUTTON. *** MID-FUNCTION INLINE EDIT ***
+    // `bl 0x201AFDC` (List<int>.Contains) at the start of GlovesView.RefreshButtons; the
+    // result decides whether Btn_Use (Equip) or Btn_Get (Get) is shown. Site 11 only patched
+    // the later HasGlove call (Btn_Get interactable), leaving the button stuck on "Get".
+    // Replacing the BL with `mov r0,#1` forces the owned path. 4-byte write.
+    ItemAnchor(
+        label = "GlovesView.RefreshButtons inline listHandSkin.Contains -> true (gloves menu Equip button instead of Get)",
+        va = 0x01143764,
+        fileOffset = 0x01143764,
+        anchorHex =
+            "1C5E3BEB000050E36200000A088099E5" +
+                "2C049FE5",
         replacementHex = BOOL_TRUE_W,
     ),
 )

@@ -3,7 +3,7 @@ package app.appusage.patches.signature
 import app.morphe.patcher.Fingerprint
 import com.android.tools.smali.dexlib2.AccessFlags
 
-// ── Signing-certificate accessors (App Usage 6.20) ───────────────────────────
+// ── Signing-certificate accessors (App Usage 6.21) ───────────────────────────
 // The app never compares certificate *names*: it compares two derived integers
 // against constants baked into the DEX.
 //
@@ -23,47 +23,46 @@ import com.android.tools.smali.dexlib2.AccessFlags
 //     flag (魒) back on.
 //   * widget providers / workers, export, history queries → degraded paths.
 //
-// 6.20 re-mapped every DexGuard identifier (6.19: `Lgi0;->鷛` Signature accessor,
-// `Lv31;->襭` byte accessor, `Lp31` wrapper). The 6.20 chain is:
+// 6.21 re-mapped every DexGuard identifier (6.20: `Lrf0;->孌` Signature accessor,
+// `Lj11;->灒` byte accessor). The 6.21 chain is:
 //
-//   Lrf0;->孌(Context)Signature        ← the only direct PackageManager accessor
+//   Lp41;->戃(Context)Signature        ← new Signature(u41.躎(ctx))
+//   Lp41;->驔(Context)[B               ← SHA-1 helper → Lyp2.ؤ([B)String
 //     ↑
-//     Lj11;->灒(Context)[B             ← cert DER, cached in j11.齶
+//     Lu41;->躎(Context)[B             ← cert DER, cached in u41.鱳
 //       ↑
-//       Le11;->ڡ(Context)[B            (raw bytes)   → Lyf2;->驔([B)String (SHA-1)
-//       Le11;->鶱(Context)Signature    (new Signature(bytes))
-//       Le11;->鱮()Z                   (cache non-null)
+//       Lgi0;->魒(Context)Signature    ← the only direct PackageManager accessor
 //
-// Every one of the 21 hash-constant sites resolves through `Lrf0;->孌` (directly
-// or via `Lj11;->灒`), so returning the original DER at these two points satisfies
-// all of them at the source.
+// Every one of the hash-constant sites resolves through `Lgi0;->魒` (directly) or
+// `Lu41;->躎` (via `Lp41;->戃` / `Lp41;->驔`), so returning the original DER at
+// these two points satisfies all of them at the source.
 //
-// Target A — smali classes/rf0.smali:7
-//     .method public static 孌(Landroid/content/Context;)Landroid/content/pm/Signature;
-//   Callers: kb2, ezg, bsz, tx0, LicWnd, and `Lj11;->灒` itself.
+// Target A — smali classes/gi0.smali:137
+//     .method public static 魒(Landroid/content/Context;)Landroid/content/pm/Signature;
+//   Callers: sl2, LicWnd, ize, iht, u41.躎, b11.
 //
-// Target B — smali classes/j11.smali:3899
-//     .method public final 灒(Landroid/content/Context;)[B
-//   Callers: e11.ڡ, e11.鶱, djy. `j11` is a DexGuard-merged class (it implements
-//   ~11 unrelated interfaces), but 灒 is the only cert-bytes accessor in it.
+// Target B — smali classes/u41.smali:3710
+//     .method public final 躎(Landroid/content/Context;)[B
+//   Callers: p41.戃, p41.驔, goc (lambda Runnable). `u41` is a DexGuard-merged
+//   singleton class, but 躎 is the only cert-bytes accessor in it.
 //
 // Class/parameter names are DexGuard output, so the fingerprints intentionally
-// pin the 6.20 mapping (the patch is declared compatible with 6.20 only);
+// pin the 6.21 mapping (the patch is declared compatible with 6.21 only);
 // return type + parameter list keep them unambiguous inside their classes.
 
-/** `Lrf0;->孌(Landroid/content/Context;)Landroid/content/pm/Signature;` */
+/** `Lgi0;->魒(Landroid/content/Context;)Landroid/content/pm/Signature;` */
 object GetSignatureFingerprint : Fingerprint(
-    definingClass = "Lrf0;",
-    name = "孌",
+    definingClass = "Lgi0;",
+    name = "魒",
     returnType = "Landroid/content/pm/Signature;",
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
     parameters = listOf("Landroid/content/Context;"),
 )
 
-/** `Lj11;->灒(Landroid/content/Context;)[B` — cert DER, cached in `j11.齶`. */
+/** `Lu41;->躎(Landroid/content/Context;)[B` — cert DER, cached in `u41.鱳`. */
 object GetSignatureBytesFingerprint : Fingerprint(
-    definingClass = "Lj11;",
-    name = "灒",
+    definingClass = "Lu41;",
+    name = "躎",
     returnType = "[B",
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
     parameters = listOf("Landroid/content/Context;"),

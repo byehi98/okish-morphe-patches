@@ -155,8 +155,8 @@ private const val TAIL_REWARD_64 = "014800B90100805204010014"
 private val ARM32_ANCHORS = listOf(
     Anchor(
         label = "AdsController.ShowRewardedVideoAds -> set _crtSegmentID, branch to OnCompleteShow",
-        va = 0x01C3700C,
-        fileOffset = 0x01C3700C,
+        va = 0x01c36ffc,
+        fileOffset = 0x01c36ffc,
         anchorHex =
             "F0412DE910D04DE270619FE50050A0E1" +
                 "0140A0E106608FE00000D6E5000050E3" +
@@ -172,8 +172,8 @@ private val ARM32_ANCHORS = listOf(
 private val ARM64_ANCHORS = listOf(
     Anchor(
         label = "AdsController.ShowRewardedVideoAds -> set _crtSegmentID, branch to OnCompleteShow",
-        va = 0x02890298,
-        fileOffset = 0x0288C298,
+        va = 0x028902a0,
+        fileOffset = 0x0288c2a0,
         anchorHex = "FF4301D1FE1300F9F65703A9F44F04A9954601B0",
         replacementHex = TAIL_REWARD_64,
     ),

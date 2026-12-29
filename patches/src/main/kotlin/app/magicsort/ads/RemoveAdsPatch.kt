@@ -109,9 +109,9 @@ val removeAdsPatch = rawResourcePatch(
  */
 private val HAS_NO_ADS_ARM64 = NativeAnchor(
     label = "InAppPurchaseHistoryService.HasNoAds -> true (banners + interstitials + no-ads offer)",
-    rva = 0x239DEAC,
-    fileOffset = 0x239DEAC,
-    verifyHex = "fe0f1ff8080c40f9880000b400614039fe0741f8c0035fd6737fb997",
+    rva = 0x23CB3D4,
+    fileOffset = 0x23CB3D4,
+    verifyHex = "fe0f1ff8080c40f9880000b400614039fe0741f8c0035fd6bff2b897",
     replacementHex = "20008052c0035fd6",
 )
 
@@ -128,8 +128,8 @@ private val HAS_NO_ADS_ARM64 = NativeAnchor(
  */
 private val HAS_NO_ADS_V7A = NativeAnchor(
     label = "InAppPurchaseHistoryService.HasNoAds -> true (banners + interstitials + no-ads offer)",
-    rva = 0x1F63490,
-    fileOffset = 0x1F63490,
-    verifyHex = "10402de90c4090e5000054e30100000a1000d4e51080bde816a0aaeb",
+    rva = 0x1F90FDC,
+    fileOffset = 0x1F90FDC,
+    verifyHex = "10402de90c4090e5000054e30100000a1000d4e51080bde89ff8a9eb",
     replacementHex = "0100a0e31eff2fe1",
 )

@@ -522,8 +522,8 @@ val freeIapPatch = bytecodePatch(
  */
 private val SKIP_LEGACY_VERIFICATION_ARM64 = NativeAnchor(
     label = "IAPManager.ProcessPurchase -> always ProcessPurchaseWithoutVerification (batch-verification branch)",
-    rva = 0x1BC8218,
-    fileOffset = 0x1BC8218,
+    rva = 0x1889C4C,
+    fileOffset = 0x1889C4C,
     verifyHex = "c0010037881e40f9680200b4080d40f9280200b4080940f9",
     replacementHex = "0e000014",
 )
@@ -538,9 +538,9 @@ private val SKIP_LEGACY_VERIFICATION_ARM64 = NativeAnchor(
  */
 private val FORCE_LOCAL_GRANT_ARM64 = NativeAnchor(
     label = "IAPManager.ProcessPurchase -> always ProcessPurchaseWithoutVerification (legacy-config branch)",
-    rva = 0x1BC8238,
-    fileOffset = 0x1BC8238,
-    verifyHex = "c8000034e00314aae10313aa350000942000805205000014",
+    rva = 0x1889C6C,
+    fileOffset = 0x1889C6C,
+    verifyHex = "c8000034e00314aae10313aade0000942000805205000014",
     replacementHex = "06000014",
 )
 
@@ -558,10 +558,10 @@ private val FORCE_LOCAL_GRANT_ARM64 = NativeAnchor(
  */
 private val SKIP_LEGACY_VERIFICATION_V7A = NativeAnchor(
     label = "IAPManager.ProcessPurchase -> always ProcessPurchaseWithoutVerification (batch-verification branch)",
-    rva = 0x157CFE4,
-    fileOffset = 0x157CFE4,
-    verifyHex = "0400000a0500a0e10410a0e11c0000eb0600a0e1f088bde8",
-    replacementHex = "190000ea",
+    rva = 0x11519D0,
+    fileOffset = 0x11519D0,
+    verifyHex = "1d00000a206095e5000056e30000001a24f6e2eb0600a0e1",
+    replacementHex = "310000ea",
 )
 
 /**
@@ -576,10 +576,10 @@ private val SKIP_LEGACY_VERIFICATION_V7A = NativeAnchor(
  */
 private val FORCE_LOCAL_GRANT_V7A = NativeAnchor(
     label = "IAPManager.ProcessPurchase -> always ProcessPurchaseWithoutVerification (legacy-config branch)",
-    rva = 0x157D034,
-    fileOffset = 0x157D034,
-    verifyHex = "0500000a0500a0e10410a0e1430000eb0160a0e30600a0e1",
-    replacementHex = "050000ea",
+    rva = 0x1151A84,
+    fileOffset = 0x1151A84,
+    verifyHex = "0400000a0500a0e10410a0e1430100eb0100a0e3f088bde8",
+    replacementHex = "040000ea",
 )
 
 /**
