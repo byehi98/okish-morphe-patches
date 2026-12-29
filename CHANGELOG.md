@@ -1,3 +1,21 @@
+## [1.59.0](https://github.com/byehi98/okish-morphe-patches/compare/v1.58.0...v1.59.0) (2026-12-29)
+
+### ✨ New Features
+
+* **microg:** Update MicroG-RE references to Morphe MicroG 8.0+ ([5a50b35](https://github.com/byehi98/okish-morphe-patches/commit/5a50b35e0930e381e9d8e91cd9ff003441b88a07))
+* **TheBonfire:** Add full game unlock native patch ([93cefe6](https://github.com/byehi98/okish-morphe-patches/commit/93cefe69f4b2963ccdac51add78f2f5381d6274f))
+
+### 🚀 Updated App Support
+
+* **AppUsage:** Update patches for 6.21 and new obfuscation ([a6ee1b3](https://github.com/byehi98/okish-morphe-patches/commit/a6ee1b3e08641d76b9c3f470dcb0d9f17f2003b6))
+* **CrazyGames:** Update patches for 1.9.0 and ad probe bypass ([70e25c2](https://github.com/byehi98/okish-morphe-patches/commit/70e25c2afc58a1f0a2a1c1f2638d249eb0d959d0))
+* **deadtarget:** Update patches for version 4.189.1 ([b250290](https://github.com/byehi98/okish-morphe-patches/commit/b25029023b7d546adb1443f2d1830614ba75281e))
+* **Fancade:** Update patches for 1.15.29 ([23ea089](https://github.com/byehi98/okish-morphe-patches/commit/23ea0890b8d585c1544b1cc78396bc8cf3278bf0))
+* **magicsort:** Update patches for version 0.0.3741 ([8c3bf74](https://github.com/byehi98/okish-morphe-patches/commit/8c3bf74431a29f8f3a80ee051f858be5ce859e76))
+* **pianotiles2:** Update target app version to 1.13.9 ([5defeeb](https://github.com/byehi98/okish-morphe-patches/commit/5defeeb6030f548121784a50317f42b97110f482))
+* **SwampAttack:** Update target version to 5.0.2.0 ([19df2f6](https://github.com/byehi98/okish-morphe-patches/commit/19df2f67993397f738424d53d3343f56d28066ec))
+* **Vector:** Update Vector app target to version 3.2.2 ([e7e42a9](https://github.com/byehi98/okish-morphe-patches/commit/e7e42a97963b3385b18c7e7322485e1e19a36fe2))
+
 ## [1.59.0-dev.6](https://github.com/byehi98/okish-morphe-patches/compare/v1.59.0-dev.5...v1.59.0-dev.6) (2026-12-29)
 
 ### 🚀 Updated App Support
