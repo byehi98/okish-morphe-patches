@@ -1,3 +1,10 @@
+## [1.59.0-dev.6](https://github.com/byehi98/okish-morphe-patches/compare/v1.59.0-dev.5...v1.59.0-dev.6) (2026-12-29)
+
+### 🚀 Updated App Support
+
+* **CrazyGames:** Update patches for 1.9.0 and ad probe bypass ([70e25c2](https://github.com/byehi98/okish-morphe-patches/commit/70e25c2afc58a1f0a2a1c1f2638d249eb0d959d0))
+* **Fancade:** Update patches for 1.15.29 ([23ea089](https://github.com/byehi98/okish-morphe-patches/commit/23ea0890b8d585c1544b1cc78396bc8cf3278bf0))
+
 ## [1.59.0-dev.5](https://github.com/byehi98/okish-morphe-patches/compare/v1.59.0-dev.4...v1.59.0-dev.5) (2026-12-29)
 
 ### 🚀 Updated App Support
