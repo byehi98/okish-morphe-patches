@@ -6,7 +6,7 @@ import app.morphe.patches.all.misc.hex.HexPatchBuilder
 import app.morphe.patches.all.misc.hex.hexPatch
 
 /**
- * Fancade 1.15.28 (versionCode 198) — Free IAP, native in-place hex patch.
+ * Fancade 1.15.29 (versionCode 199) — Free IAP, native in-place hex patch.
  *
  * WHY NATIVE: purchases are driven entirely by the custom C++ engine
  * (`libfancade.so`). The Java side (`com.martinmagni.fancade.Fancade`) only forwards
@@ -32,18 +32,18 @@ import app.morphe.patches.all.misc.hex.hexPatch
  * Neither binary is stripped, so all sites are re-derivable by name:
  *   nm -D libfancade.so | rg 'menu_iap_can_buy|iap_is_ready|iap_purchase|iap_purchased'
  *
- * 1.15.28 sites (file offset == vaddr in both binaries; the executable LOAD
- * segment starts at offset 0). Symbols moved vs 1.15.27 (+0x7c4 arm64 / +0x3f8
- * v7a for menu_iap_can_buy, +0x580 / +0x270 for the iap block) and the
+ * 1.15.29 sites (file offset == vaddr in both binaries; the executable LOAD
+ * segment starts at offset 0). Symbols moved vs 1.15.28 (+0x30c arm64 / +0x2c0
+ * v7a for menu_iap_can_buy, +0x120 / +0x110 for the iap block) and the
  * PC-relative references changed, so the anchors below were re-derived
- * byte-for-byte against 1.15.28:
+ * byte-for-byte against 1.15.29:
  *
  *   | symbol                  | arm64-v8a  | armeabi-v7a (Thumb) |
  *   |-------------------------|------------|---------------------|
- *   | menu_iap_can_buy        | 0x3a3bf0   | 0x29facc            |
- *   | iap_is_ready            | 0x2d76e0   | 0x1f189c            |
- *   | iap_purchase            | 0x2d759c   | 0x1f17dc            |
- *   | iap_purchased           | 0x2d75cc   | 0x1f1804            |
+ *   | menu_iap_can_buy        | 0x3a3efc   | 0x29fd8c            |
+ *   | iap_is_ready            | 0x2d7800   | 0x1f19ac            |
+ *   | iap_purchase            | 0x2d76bc   | 0x1f18ec            |
+ *   | iap_purchased           | 0x2d76ec   | 0x1f1914            |
  *
  * (armeabi-v7a values are the even function addresses; `nm -D` sets bit 0 because
  * the functions are Thumb.)
@@ -62,9 +62,9 @@ import app.morphe.patches.all.misc.hex.hexPatch
  *  3. `iap_purchase(int idx)` — the wrapper the menu calls with the product index
  *     already in `w0`/`r0`. Replace its entry with an unconditional branch to
  *     `iap_purchased`, the real grant routine.
- *       - arm64: `b 0x2d75cc` → `imm26 = (0x2d75cc - 0x2d759c) >> 2 = 0xC`,
+ *       - arm64: `b 0x2d76ec` → `imm26 = (0x2d76ec - 0x2d76bc) >> 2 = 0xC`,
  *         word `0x1400000C` → LE `0C 00 00 14`.
- *       - v7a (Thumb-2 B.W, PC = addr + 4): `offset = 0x1f1804 - 0x1f17e0 = 0x24`,
+ *       - v7a (Thumb-2 B.W, PC = addr + 4): `offset = 0x1f1914 - 0x1f18f0 = 0x24`,
  *         `S=0, I1=0, I2=0, imm10=0, imm11=0x12` →
  *         halfwords `0xF000`, `0x9000 | (J1<<13) | (J2<<11) | 0x12 = 0xB812`
  *         → LE bytes `00 F0 12 B8`.
@@ -87,28 +87,28 @@ private const val LIB_ARM32 = "lib/armeabi-v7a/libfancade.so"
 
 private val freeIapSites: HexPatchBuilder.() -> Unit = {
     // ── arm64-v8a ────────────────────────────────────────────────────────────
-    // menu_iap_can_buy @0x3a3bf0 -> mov w0, #1 ; ret
-    "88 14 00 90 08 A9 46 F9 08 01 40 B9 1F 09 00 71 8B 02 00 54" asPatternTo
+    // menu_iap_can_buy @0x3a3efc -> mov w0, #1 ; ret
+    "88 14 00 B0 08 21 40 F9 08 01 40 B9 1F 09 00 71 8B 02 00 54" asPatternTo
         "20 00 80 52 C0 03 5F D6 08 01 40 B9 1F 09 00 71 8B 02 00 54" inFile LIB_ARM64
 
-    // iap_is_ready @0x2d76e0 -> mov w0, #1 ; ret
-    "E8 1A 00 90 08 D9 42 F9 08 01 40 B9 1F 05 00 71 0B 01 00 54" asPatternTo
+    // iap_is_ready @0x2d7800 -> mov w0, #1 ; ret
+    "E8 1A 00 90 08 51 44 F9 08 01 40 B9 1F 05 00 71 0B 01 00 54" asPatternTo
         "20 00 80 52 C0 03 5F D6 08 01 40 B9 1F 05 00 71 0B 01 00 54" inFile LIB_ARM64
 
-    // iap_purchase @0x2d759c -> b iap_purchased (@0x2d75cc); w0 still holds the index
-    "E8 1A 00 90 E9 1A 00 90 0A 17 80 52 08 DD 42 F9 29 85 44 F9" asPatternTo
-        "0C 00 00 14 E9 1A 00 90 0A 17 80 52 08 DD 42 F9 29 85 44 F9" inFile LIB_ARM64
+    // iap_purchase @0x2d76bc -> b iap_purchased (@0x2d76ec); w0 still holds the index
+    "E8 1A 00 90 E9 1A 00 90 0A 17 80 52 08 55 44 F9 29 FD 45 F9" asPatternTo
+        "0C 00 00 14 E9 1A 00 90 0A 17 80 52 08 55 44 F9 29 FD 45 F9" inFile LIB_ARM64
 
     // ── armeabi-v7a (Thumb) ──────────────────────────────────────────────────
-    // menu_iap_can_buy @0x29facc -> movs r0, #1 ; bx lr
+    // menu_iap_can_buy @0x29fd8c -> movs r0, #1 ; bx lr
     "80 B5 6F 46 11 48 78 44 00 68 00 68 02 28 BC BF" asPatternTo
         "01 20 70 47 11 48 78 44 00 68 00 68 02 28 BC BF" inFile LIB_ARM32
 
-    // iap_is_ready @0x1f189c -> movs r0, #1 ; bx lr
+    // iap_is_ready @0x1f19ac -> movs r0, #1 ; bx lr
     "08 48 78 44 00 68 00 68 01 28 BC BF" asPatternTo
         "01 20 70 47 00 68 00 68 01 28 BC BF" inFile LIB_ARM32
 
-    // iap_purchase @0x1f17dc -> b.w iap_purchased (@0x1f1804); r0 still holds the index
+    // iap_purchase @0x1f18ec -> b.w iap_purchased (@0x1f1914); r0 still holds the index
     "07 49 A8 23 07 4A 79 44 7A 44 09 68 12 68 09 68" asPatternTo
         "00 F0 12 B8 07 4A 79 44 7A 44 09 68 12 68 09 68" inFile LIB_ARM32
 }

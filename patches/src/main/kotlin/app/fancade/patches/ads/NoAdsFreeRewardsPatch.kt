@@ -10,7 +10,7 @@ import app.morphe.patches.all.misc.hex.HexPatchBuilder
 import app.morphe.patches.all.misc.hex.hexPatch
 
 /**
- * Fancade 1.15.28 (versionCode 198) — Remove ads & free rewards.
+ * Fancade 1.15.29 (versionCode 199) — Remove ads & free rewards.
  *
  * ============================================================
  * SHAPE OF THE FEATURE
@@ -104,16 +104,16 @@ import app.morphe.patches.all.misc.hex.hexPatch
  * throws a `PatchException` when an anchor is missing — so a stale anchor fails
  * the build instead of shipping an APK whose native half silently does nothing.
  *
- * 1.15.28 sites (file offset == vaddr in both binaries; executable LOAD segment
- * starts at offset 0). Symbols moved vs 1.15.27 (+0x73c arm64 / +0x3c0 v7a for
+ * 1.15.29 sites (file offset == vaddr in both binaries; executable LOAD segment
+ * starts at offset 0). Symbols moved vs 1.15.28 (+0x120 arm64 / +0x110 v7a for
  * the ad block); PC-relative references in the prologues changed too, so the
- * anchors below were re-derived byte-for-byte against 1.15.28:
+ * anchors below were re-derived byte-for-byte against 1.15.29:
  *
  *   | symbol                      | arm64-v8a              | armeabi-v7a (Thumb)  |
  *   |-----------------------------|------------------------|----------------------|
- *   | ad_rewarded_is_loaded       | 0x33610c               | 0x23a448             |
- *   | app_gems_for_ad_available   | 0x33e9ac               | 0x241f38             |
- *   | ad_rewarded_show            | 0x33613c (b.hi 0x33617c → 0x33619c) | 0x23a46c (bhi 0x23a492 → 0x23a4a6) |
+ *   | ad_rewarded_is_loaded       | 0x33622c               | 0x23a558             |
+ *   | app_gems_for_ad_available   | 0x33eaf4               | 0x242090             |
+ *   | ad_rewarded_show            | 0x33625c (b.hi 0x33629c → 0x3362bc) | 0x23a57c (bhi 0x23a5a2 → 0x23a5b6) |
  *
  * Replacements are the same length as the anchor, so every surrounding
  * instruction stays byte-identical, and each anchor occurs exactly once per
@@ -131,10 +131,10 @@ import app.morphe.patches.all.misc.hex.hexPatch
  *  3. `ad_rewarded_show` → retarget the guard branch into an unconditional
  *     branch to the "state := 7 + call `ad_rewarded_show_os`" arm, instead of
  *     bailing out when the current state is not the expected one.
- *       - arm64: `b.hi 0x335b2c` → `b 0x335a60`,
- *         `imm26 = (0x335a60 - 0x335a40) >> 2 = 8` → `0x14000008` → `08 00 00 14`.
- *       - v7a: `bhi 0x23a12e` → `b 0x23a0e6` (16-bit Thumb-2 B.T2,
- *         PC = addr + 4, `offset = 0x23a0e6 - 0x23a0d6 = 0x10`,
+ *       - arm64: `b 0x3362bc`,
+ *         `imm26 = (0x3362bc - 0x33629c) >> 2 = 8` → `0x14000008` → `08 00 00 14`.
+ *       - v7a: `b 0x23a5b6` (16-bit Thumb-2 B.T2,
+ *         PC = addr + 4, `offset = 0x23a5b6 - 0x23a5a6 = 0x10`,
  *         `imm11 = 0x10 >> 1 = 8`) → `0xE008` → `08 E0`.
  *
  * Updating for a new version: `nm -D libfancade.so | rg
@@ -157,30 +157,30 @@ private const val PATCH_NAME = "Remove ads & free rewards"
  */
 private val adSites: HexPatchBuilder.() -> Unit = {
     // ── arm64-v8a ────────────────────────────────────────────────────────────
-    // ad_rewarded_is_loaded @0x33610c -> mov w0, #1 ; ret
-    "FD 7B BF A9 FD 03 00 91 9B 06 0B 94 88 21 02 B0 1F 00 00 72" asPatternTo
-        "20 00 80 52 C0 03 5F D6 9B 06 0B 94 88 21 02 B0 1F 00 00 72" inFile LIB_ARM64
+    // ad_rewarded_is_loaded @0x33622c -> mov w0, #1 ; ret
+    "FD 7B BF A9 FD 03 00 91 0F 07 0B 94 88 21 02 B0 1F 00 00 72" asPatternTo
+        "20 00 80 52 C0 03 5F D6 0F 07 0B 94 88 21 02 B0 1F 00 00 72" inFile LIB_ARM64
 
-    // app_gems_for_ad_available @0x33e9ac -> mov w0, #1 ; ret
-    "FD 7B BF A9 FD 03 00 91 57 EF 0A 94 E8 03 00 2A E0 03 1F 2A" asPatternTo
-        "20 00 80 52 C0 03 5F D6 57 EF 0A 94 E8 03 00 2A E0 03 1F 2A" inFile LIB_ARM64
+    // app_gems_for_ad_available @0x33eaf4 -> mov w0, #1 ; ret
+    "FD 7B BF A9 FD 03 00 91 C1 EF 0A 94 E8 03 00 2A E0 03 1F 2A" asPatternTo
+        "20 00 80 52 C0 03 5F D6 C1 EF 0A 94 E8 03 00 2A E0 03 1F 2A" inFile LIB_ARM64
 
-    // ad_rewarded_show @0x33616c: b.hi bail -> b 0x33619c (set state 7 + call ad_rewarded_show_os)
-    "93 21 02 B0 68 2E 40 B9 08 15 00 51 1F 05 00 71 68 07 00 54" asPatternTo
-        "93 21 02 B0 68 2E 40 B9 08 15 00 51 1F 05 00 71 08 00 00 14" inFile LIB_ARM64
+    // ad_rewarded_show @0x33628c: b.hi bail -> b 0x3362bc (set state 7 + call ad_rewarded_show_os)
+    "93 21 02 B0 68 3E 43 B9 08 15 00 51 1F 05 00 71 68 07 00 54" asPatternTo
+        "93 21 02 B0 68 3E 43 B9 08 15 00 51 1F 05 00 71 08 00 00 14" inFile LIB_ARM64
 
     // ── armeabi-v7a (Thumb) ──────────────────────────────────────────────────
-    // ad_rewarded_is_loaded @0x23a448 -> movs r0, #1 ; bx lr
-    "80 B5 6F 46 56 F2 E8 E9 05 49 06 22" asPatternTo
-        "01 20 70 47 56 F2 E8 E9 05 49 06 22" inFile LIB_ARM32
+    // ad_rewarded_is_loaded @0x23a558 -> movs r0, #1 ; bx lr
+    "80 B5 6F 46 56 F2 C0 EA 05 49 06 22" asPatternTo
+        "01 20 70 47 56 F2 C0 EA 05 49 06 22" inFile LIB_ARM32
 
-    // app_gems_for_ad_available @0x241f38 -> movs r0, #1 ; bx lr
-    "80 B5 6F 46 51 F2 08 EA 01 46 00 20" asPatternTo
-        "01 20 70 47 51 F2 08 EA 01 46 00 20" inFile LIB_ARM32
+    // app_gems_for_ad_available @0x242090 -> movs r0, #1 ; bx lr
+    "80 B5 6F 46 51 F2 BC EA 01 46 00 20" asPatternTo
+        "01 20 70 47 51 F2 BC EA 01 46 00 20" inFile LIB_ARM32
 
-    // ad_rewarded_show @0x23a492: bhi bail -> b 0x23a4a6 (set state 7 + call ad_rewarded_show_os)
-    "20 68 05 38 01 28 2C D8 56 F2 C4 E9" asPatternTo
-        "20 68 05 38 01 28 08 E0 56 F2 C4 E9" inFile LIB_ARM32
+    // ad_rewarded_show @0x23a5a2: bhi bail -> b 0x23a5b6 (set state 7 + call ad_rewarded_show_os)
+    "20 68 05 38 01 28 2C D8 56 F2 9C EA" asPatternTo
+        "20 68 05 38 01 28 08 E0 56 F2 9C EA" inFile LIB_ARM32
 }
 
 /**
