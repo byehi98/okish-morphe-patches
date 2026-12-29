@@ -76,7 +76,7 @@ val crazyGamesRemoveAdsPatch = rawResourcePatch(
     execute {
         val asset = get("assets/ExternalPaymentScript.js", true)
         val original = asset.readText()
-        val marker = "/* crazygames-ads-patch:v1 */"
+        val marker = "/* crazygames-ads-patch:v2 */"
 
         if (original.contains(marker)) {
             println("CrazyGames ads: shim already present in assets/ExternalPaymentScript.js")
@@ -138,21 +138,39 @@ private const val AD_SHIM = """
     }, 400);
   }
 
+  // The portal's FakeAdsGate probes for ad blockers on Android. Seen variants:
+  //   - old (bundled 1.8.x): posts synthetic `requestAd` to this same window
+  //     with a `probeId`, followed immediately by `adRequestProbeEnd`;
+  //   - current live portal (1.9.0 era): creates a hidden same-origin
+  //     `about:blank` iframe that posts `requestAd` to its parent and then a
+  //     random nonce string.
+  // It expects its own listener to see the probe `requestAd`; if it is
+  // stopped, FakeAdsGate treats that as an ad blocker and renders the
+  // "Time to update" ForceUpdateScreen. Real game ad requests always come
+  // from a game iframe loaded from an http(s) src, so leave same-window
+  // messages and hidden about:blank probe iframes untouched.
+  function isProbeSender(event) {
+    var source = event.source;
+    if (!source || source === window) return true;
+    try {
+      var frame = source.frameElement;
+      if (!frame || frame.tagName !== "IFRAME") return false;
+      var hidden = !!(frame.style && frame.style.display === "none");
+      var blank = !frame.getAttribute("src") &&
+        !!source.location && source.location.href === "about:blank";
+      return hidden && blank;
+    } catch (e) {
+      return false;
+    }
+  }
+
   // Capture phase: runs before the gameframe bundle's own window listener, so
   // stopImmediatePropagation prevents the request from reaching the portal.
   window.addEventListener("message", function (event) {
     var data = event.data;
     if (!data || typeof data !== "object") return;
     if (data.messageTarget === "sdk") return;
-
-    // The portal's FakeAdsGate mounts on Android and posts a synthetic
-    // `requestAd` to this same window with a `probeId`, followed immediately by
-    // `adRequestProbeEnd`. It expects its own window listener to see both; if
-    // the `requestAd` is stopped, it treats that as an ad blocker and renders
-    // the "Time to update" ForceUpdateScreen inside FakeAdsGate (this is what
-    // appeared on the second launch). Real game ad requests come from an
-    // iframe, so leave same-window probe messages untouched.
-    if (event.source === window || typeof data.probeId === "string") return;
+    if (typeof data.probeId === "string" || isProbeSender(event)) return;
 
     var adType = null;
     if (data.type === "requestAd" && data.data && typeof data.data.adType === "string") {
