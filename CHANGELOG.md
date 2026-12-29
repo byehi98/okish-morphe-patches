@@ -1,3 +1,9 @@
+## [1.59.0-dev.5](https://github.com/byehi98/okish-morphe-patches/compare/v1.59.0-dev.4...v1.59.0-dev.5) (2026-12-29)
+
+### 🚀 Updated App Support
+
+* **AppUsage:** Update patches for 6.21 and new obfuscation ([a6ee1b3](https://github.com/byehi98/okish-morphe-patches/commit/a6ee1b3e08641d76b9c3f470dcb0d9f17f2003b6))
+
 ## [1.59.0-dev.4](https://github.com/byehi98/okish-morphe-patches/compare/v1.59.0-dev.3...v1.59.0-dev.4) (2026-12-28)
 
 ### ✨ New Features
