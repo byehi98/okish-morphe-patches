@@ -1,3 +1,9 @@
+## [1.59.1-dev.1](https://github.com/byehi98/okish-morphe-patches/compare/v1.59.0...v1.59.1-dev.1) (2026-12-30)
+
+### 🐛 Bug Fixes
+
+* **crazygames:** Patch live portal installer check in Utilities plugin ([616bac6](https://github.com/byehi98/okish-morphe-patches/commit/616bac6982825900617f9567924dfb59a06a12c4))
+
 ## [1.59.0](https://github.com/byehi98/okish-morphe-patches/compare/v1.58.0...v1.59.0) (2026-12-29)
 
 ### ✨ New Features
