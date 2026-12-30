@@ -42,8 +42,9 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 @Suppress("unused")
 val crazyGamesInstallerTamperPatch = bytecodePatch(
     name = "Bypass installer tamper check",
-    description = "Disables the installer-package blacklist in CrazyGamesApplication.onCreate and " +
-        "in the portal's document-start bundle. Without it, an APK installed by Morphe Manager " +
+    description = "Disables the installer-package blacklist in CrazyGamesApplication.onCreate, " +
+        "Utilities.getInstallSource() (used by the live portal) and the portal's " +
+        "document-start bundle. Without it, an APK installed by Morphe Manager " +
         "(installer app.morphe.manager) is killed during startup and, if it survives, shows " +
         "the \"Time to update\" wall. adb-installed builds are unaffected. No gameplay impact.",
     default = true,
@@ -136,6 +137,39 @@ val crazyGamesInstallerTamperPatch = bytecodePatch(
 
         // matchResult = false → `if-eqz` skips finishAndRemoveTask/killProcess.
         method.replaceInstruction(moveResultIndex, "const/4 v$resultRegister, 0x0")
+
+        // ── Live portal installer check (Utilities.getInstallSource) ─────────
+        // The live portal hashes `Utilities.getInstallSource().source` directly
+        // and renders UpdateScreen from React state, bypassing the old
+        // __cgForceUpdateNeeded flag/event shim. Null the source string in the
+        // native Capacitor plugin so Morphe Manager installs look like adb ones.
+        val sourceMethod = UtilitiesInstallSourceFingerprint.method
+        val sourceInstructions = sourceMethod.implementation?.instructions
+            ?: error("CrazyGames installer tamper: getInstallSource has no implementation")
+
+        val sourceStringIndex = sourceMethod.indexOfFirstStringInstructionOrThrow("source")
+
+        // Find the move-result-object that captures the installer package
+        // string before the JSON `source` field is populated. Its producer is
+        // a static helper returning a String (Context in, String out).
+        val sourceMoveResultIndex = (sourceStringIndex - 1 downTo 0).firstOrNull { index ->
+            val instruction = sourceInstructions[index]
+            if (instruction.opcode != Opcode.MOVE_RESULT_OBJECT) return@firstOrNull false
+            val previous = sourceInstructions.getOrNull(index - 1)
+            if (previous?.opcode != Opcode.INVOKE_STATIC) return@firstOrNull false
+            val reference = (previous as ReferenceInstruction).reference as? MethodReference
+                ?: return@firstOrNull false
+            reference.returnType == "Ljava/lang/String;"
+        } ?: error(
+            "CrazyGames installer tamper: installer source move-result not found in " +
+                "getInstallSource — the plugin was restructured, review the fingerprint",
+        )
+
+        val sourceRegister =
+            sourceMethod.getInstruction<OneRegisterInstruction>(sourceMoveResultIndex).registerA
+
+        // null source → JSONObject omits "source", matching an adb install.
+        sourceMethod.replaceInstruction(sourceMoveResultIndex, "const/4 v$sourceRegister, 0x0")
     }
 }
 

@@ -67,3 +67,43 @@ internal object InstallerTamperFingerprint : Fingerprint(
         string("ddf3401cac0d92a767306e43ec35eaeb"),
     ),
 )
+
+// ── Capacitor Utilities.getInstallSource() (live portal blacklist) ───────────
+// The current live portal performs the same installer blacklist check in JS, but
+// without setting `window.__cgForceUpdateNeeded` / dispatching
+// `cg_force_update_needed`. Instead it renders the ForceUpdateScreen directly
+// from React state:
+//
+//   let [info, blacklisted] = await Promise.all([
+//     App.getInfo(),
+//     (async () => hashMatches((await Utilities.getInstallSource()).source))()
+//   ]);
+//   blacklisted || !isVersionAtLeast(info.version, "1.7.3")
+//     ? renderUpdateScreen()
+//     : renderApp();
+//
+// adb-installed builds have no installer source, so the hash check returns
+// false. Morphe Manager installs return `source = "app.morphe.manager"`, whose
+// sha256(salt + source) is the blacklist entry, so the app shows "Time to
+// update" even after the native onCreate check and the document-start shim are
+// patched.
+//
+// Natively this is implemented in the (unobfuscated) Capacitor plugin
+// `com.crazygames.capacitor.utilities.UtilitiesPlugin.getInstallSource`, which
+// calls an obfuscated helper for the installer package and puts it into the
+// JSON field `source`. Patching the move-result of that helper call to null
+// makes the JSON omit `source`, exactly matching an adb install.
+//
+// smali: smali_classes2/com/crazygames/capacitor/utilities/UtilitiesPlugin.smali
+internal object UtilitiesInstallSourceFingerprint : Fingerprint(
+    definingClass = "Lcom/crazygames/capacitor/utilities/UtilitiesPlugin;",
+    name = "getInstallSource",
+    returnType = "V",
+    parameters = listOf("Ln73;"),
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    filters = listOf(
+        string("source"),
+        string("signingCertificateSha256"),
+        string("Unable to read the install source"),
+    ),
+)

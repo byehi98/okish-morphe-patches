@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.59.0",
+  "version": "1.59.1-dev.1",
   "patches": [
     {
       "name": "AD Instant Rewards",
@@ -423,7 +423,7 @@
     },
     {
       "name": "Bypass installer tamper check",
-      "description": "Disables the installer-package blacklist in CrazyGamesApplication.onCreate and in the portal's document-start bundle. Without it, an APK installed by Morphe Manager (installer app.morphe.manager) is killed during startup and, if it survives, shows the \"Time to update\" wall. adb-installed builds are unaffected. No gameplay impact.",
+      "description": "Disables the installer-package blacklist in CrazyGamesApplication.onCreate, Utilities.getInstallSource() (used by the live portal) and the portal's document-start bundle. Without it, an APK installed by Morphe Manager (installer app.morphe.manager) is killed during startup and, if it survives, shows the \"Time to update\" wall. adb-installed builds are unaffected. No gameplay impact.",
       "default": true,
       "dependencies": [
         "ResourcePatch"

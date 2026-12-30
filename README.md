@@ -35,7 +35,7 @@ Direct URL:
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
-> **[v1.59.0](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.59.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;208 patches total
+> **[v1.59.1-dev.1](https://github.com/byehi98/okish-morphe-patches/releases/tag/v1.59.1-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;208 patches total
 <details>
 <summary>📦 Into the Dead 2&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
 <br>
@@ -149,7 +149,7 @@ Direct URL:
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
 | [Bypass PairIP license check](#bypass-pairip-license-check) | Disables PairIP (com.pairip.licensecheck) verification: no install-source check, no Play licensing bind, no paywall and no delayed process exit. Required for sideloaded or re-signed APKs, which PairIP would otherwise close after 30 seconds with LicenseActivity plus System.exit(0). |  |
-| [Bypass installer tamper check](#bypass-installer-tamper-check) | Disables the installer-package blacklist in CrazyGamesApplication.onCreate and in the portal's document-start bundle. Without it, an APK installed by Morphe Manager (installer app.morphe.manager) is killed during startup and, if it survives, shows the "Time to update" wall. adb-installed builds are unaffected. No gameplay impact. |  |
+| [Bypass installer tamper check](#bypass-installer-tamper-check) | Disables the installer-package blacklist in CrazyGamesApplication.onCreate, Utilities.getInstallSource() (used by the live portal) and the portal's document-start bundle. Without it, an APK installed by Morphe Manager (installer app.morphe.manager) is killed during startup and, if it survives, shows the "Time to update" wall. adb-installed builds are unaffected. No gameplay impact. |  |
 | [Google login via Morphe MicroG](#google-login-via-morphe-microg) | Redirects Google Play Services to Morphe MicroG (app.morphe.android.gms), spoofs the original package + signing certificate for Google's OAuth check, and forces the legacy Google Sign-In flow, so "Continue with Google" works on a re-signed build. Requires Morphe MicroG installed and signed in; the patched app must replace the Play install. Does not help with stock GMS; the email login needs no patch. |  |
 | [Remove ads and unlock ad rewards](#remove-ads-and-unlock-ad-rewards) | Suppresses every midroll and rewarded ad (native AdMob and Web ad providers) and answers the game's ad request locally, so rewards are granted without watching a video. No ad request ever reaches the portal or AdMob. |  |
 
